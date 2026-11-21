@@ -1,0 +1,205 @@
+<title>Head Growth</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+  /* Layout: barra de marca fixa no topo, cabeçalho curto com contagem, busca + filtros, grade de projetos. */
+  :root {
+    --bg: #f7f5f5;
+    --surface: #ffffff;
+    --surface-2: #f0eded;
+    --fg: #1b1516;
+    --muted: #6b6163;
+    --line: #e2dcdc;
+    --accent: #b81414;
+    --accent-fg: #ffffff;
+    --accent-soft: #b8141414;
+    --glow: #b814140d;
+    --font: 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #131111; --surface: #1b1818; --surface-2: #252121; --fg: #e6e4ea;
+      --muted: #9a9498; --line: #2e2a2a; --accent: #e23a3a; --accent-fg: #ffffff;
+      --accent-soft: #e23a3a26; --glow: #b8141433; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #131111; --surface: #1b1818; --surface-2: #252121; --fg: #e6e4ea;
+    --muted: #9a9498; --line: #2e2a2a; --accent: #e23a3a; --accent-fg: #ffffff;
+    --accent-soft: #e23a3a26; --glow: #b8141433; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--fg);
+    background: radial-gradient(ellipse 80% 420px at 50% -120px, var(--glow), transparent 70%), var(--bg);
+    background-repeat: no-repeat;
+    background-color: var(--bg);
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto; z-index: 10;
+    height: env(safe-area-inset-top, 0px); background: var(--bg);
+  }
+  .wrap {
+    max-width: 1080px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .bar {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-fg);
+    display: grid; place-items: center; font-size: 13px; font-weight: 700; letter-spacing: 0;
+  }
+  .bar-note { color: var(--muted); font-size: 13px; }
+
+  main.wrap { padding-block: 40px 72px; display: flex; flex-direction: column; gap: 28px; }
+
+  .intro { display: flex; flex-direction: column; gap: 8px; }
+  .kicker { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  h1 { margin: 0; font-size: clamp(26px, 4vw, 34px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
+  .intro p.lead { margin: 0; color: var(--muted); max-width: 60ch; }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .search {
+    flex: 1 1 240px; min-width: 0; font: inherit; color: var(--fg);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px;
+  }
+  .search::placeholder { color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+    color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px;
+  }
+  .chip:hover { color: var(--fg); }
+  .chip[aria-pressed="true"] { color: var(--accent-fg); background: var(--accent); border-color: var(--accent); }
+  .search:focus-visible, .chip:focus-visible, .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+  .card {
+    display: flex; flex-direction: column; gap: 14px; min-width: 0;
+    padding: 22px; border-radius: 14px; text-decoration: none; color: inherit;
+    background: var(--surface); border: 1px solid var(--line);
+    transition: border-color 160ms, transform 160ms;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .tag { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 4px 8px; }
+  .kind { font-size: 12px; color: var(--muted); }
+  .card h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .card-foot {
+    margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .open { color: var(--fg); font-weight: 600; }
+  .card:hover .open { color: var(--accent); }
+
+  .empty { margin: 0; padding: 32px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">HG</span>Head Growth</div>
+    <span class="bar-note" id="count"></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p class="kicker">Reprotel</p>
+    <h1>Todos os projetos em um só lugar</h1>
+    <p class="lead">Relatórios, dashboards e ferramentas criados no Claude. Cada projeto abre em uma nova aba.</p>
+  </section>
+
+  <section class="tools" aria-label="Filtrar projetos">
+    <input class="search" id="busca" type="search" placeholder="Buscar projeto" aria-label="Buscar projeto">
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <p class="empty" id="vazio" hidden>Nenhum projeto encontrado. Limpe a busca ou escolha outra categoria.</p>
+</main>
+
+<script>
+  // Para adicionar um projeto, inclua um item nesta lista.
+  const PROJETOS = [
+    {
+      nome: "Intel de Produção",
+      descricao: "Gargalos de produção por lista do ClickUp: em que etapa do funil as tarefas mais travam e quem concentra o maior tempo parado por tarefa.",
+      categoria: "Produção",
+      tipo: "Relatório",
+      fonte: "ClickUp",
+      atualizado: "21/11/2026",
+      url: "https://claude.ai/artifact/WU8iuSdhrJ9UD5r2uF6Bi8"
+    },
+    {
+      nome: "Análise das Dailys",
+      descricao: "Dashboard de acompanhamento das reuniões diárias da Reprotel.",
+      categoria: "Rituais",
+      tipo: "Dashboard",
+      fonte: "Reuniões",
+      atualizado: "18/11/2026",
+      url: "https://claude.ai/artifact/DsppcXjMzSy3g2R5bE4KcA"
+    }
+  ];
+
+  const grid = document.getElementById("grid");
+  const chips = document.getElementById("chips");
+  const busca = document.getElementById("busca");
+  const vazio = document.getElementById("vazio");
+  const count = document.getElementById("count");
+  let categoria = "Todos";
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  ["Todos", ...new Set(PROJETOS.map(p => p.categoria))].forEach(c => {
+    const b = el("button", "chip", c);
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(c === categoria));
+    b.addEventListener("click", () => {
+      categoria = c;
+      chips.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      render();
+    });
+    chips.appendChild(b);
+  });
+
+  function render() {
+    const q = busca.value.trim().toLowerCase();
+    const lista = PROJETOS.filter(p =>
+      (categoria === "Todos" || p.categoria === categoria) &&
+      (!q || (p.nome + " " + p.descricao + " " + p.fonte + " " + p.tipo).toLowerCase().includes(q))
+    );
+    grid.replaceChildren(...lista.map(p => {
+      const a = el("a", "card");
+      a.href = p.url; a.target = "_blank"; a.rel = "noopener";
+      const top = el("div", "card-top");
+      top.append(el("span", "tag", p.categoria), el("span", "kind", p.tipo + " · " + p.fonte));
+      const foot = el("div", "card-foot");
+      foot.append(el("span", null, "Atualizado em " + p.atualizado), el("span", "open", "Abrir projeto →"));
+      a.append(top, el("h2", null, p.nome), el("p", null, p.descricao), foot);
+      return a;
+    }));
+    vazio.hidden = lista.length > 0;
+    count.textContent = PROJETOS.length + (PROJETOS.length === 1 ? " projeto" : " projetos");
+  }
+
+  busca.addEventListener("input", render);
+  render();
+</script>
