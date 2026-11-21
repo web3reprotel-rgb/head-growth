@@ -105,6 +105,24 @@
   .alerta p { margin: 0; font-size: 13px; color: var(--muted); }
   .alerta .origem { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+  .view { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; }
+  .tile { padding: 16px; display: flex; flex-direction: column; gap: 2px; }
+  .tile b { font-family: var(--display); font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile b.crit { color: var(--crit); } .tile b.warn { color: var(--warn); }
+  .tile span { font-size: 13px; color: var(--muted); }
+  .note { margin: 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
+  .tbl-wrap { overflow-x: auto; margin: 0 -4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 12px 10px 8px 4px; white-space: nowrap; }
+  td { padding: 11px 10px 11px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+  td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td a { color: var(--fg); font-weight: 600; text-decoration: none; }
+  td a:hover { color: var(--accent); text-decoration: underline; }
+  td.over { color: var(--crit); font-weight: 600; }
+  td small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+  .dono { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 2px 8px; background: var(--hover); white-space: nowrap; }
+
   .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
   h2 { margin: 0; font-size: 16px; font-weight: 600; }
   .card-head span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -143,6 +161,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>
         Início <span class="n" id="n-todos"></span>
       </button>
+      <button type="button" id="nav-sites" data-view="sites" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 9h18M7 13h6M7 16h4"/></svg>
+        Web Sites <span class="n" id="n-sites"></span>
+      </button>
     </nav>
     <nav class="nav" id="nav-cats" aria-label="Categorias">
       <p class="nav-title">Categorias</p>
@@ -151,6 +173,7 @@
   </aside>
 
   <main>
+   <div class="view" id="view-inicio">
     <header>
       <p class="kicker">Head Growth</p>
       <h1 id="saudacao">Olá, Samuel.</h1>
@@ -177,6 +200,43 @@
       <div id="lista"></div>
       <p class="empty" id="vazio" hidden>Nenhum projeto encontrado. Limpe a busca ou volte para Início.</p>
     </section>
+   </div>
+
+   <div class="view" id="view-sites" hidden>
+    <header>
+      <p class="kicker">Web Sites</p>
+      <h1>Criação de sites</h1>
+      <p class="sub" id="sites-resumo"></p>
+    </header>
+    <div class="tiles" id="sites-tiles"></div>
+
+    <section class="card" id="sec-atrasados">
+      <div class="card-head"><h2>Fora do prazo</h2><span id="n-atrasados"></span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Site</th><th>Etapa</th><th>Responsável</th><th class="num">Venceu em</th><th class="num">Atraso</th></tr></thead>
+        <tbody id="tb-atrasados"></tbody>
+      </table></div>
+    </section>
+
+    <section class="card" id="sec-parados">
+      <div class="card-head"><h2>Parados há mais tempo na etapa</h2><span id="n-parados"></span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Site</th><th>Etapa</th><th>Depende de</th><th>Responsável</th><th class="num">Parado há</th></tr></thead>
+        <tbody id="tb-parados"></tbody>
+      </table></div>
+      <p class="note" style="margin-top:14px">Horas corridas desde que o site entrou na etapa atual, incluindo noites e fins de semana. Em vermelho, quem passou do limite: 3 dias em etapa do time, 7 dias aguardando o cliente ou validando o Clarity, 30 dias no pós-publicação.</p>
+    </section>
+
+    <section class="card" id="sec-fila">
+      <div class="card-head"><h2>Na fila, sem iniciar</h2><span id="n-fila"></span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Site</th><th>Responsável</th><th class="num">Vencimento</th><th class="num">Na fila há</th></tr></thead>
+        <tbody id="tb-fila"></tbody>
+      </table></div>
+    </section>
+
+    <p class="note">Fonte: ClickUp, lista Onboard Site, 55 sites abertos. Dados de 21/11/2026 às 19:04; não se atualizam sozinhos.</p>
+   </div>
   </main>
 </div>
 
@@ -219,6 +279,44 @@
     }
   ];
 
+  const SITES = [{"id": "17u86ttrtg6", "nome": "Marechal Plaza Hotel", "etapa": "to do", "resp": "", "venc": null, "atraso": null, "horas": 73}, {"id": "17u86ttrtfz", "nome": "Hotel Ascona", "etapa": "to do", "resp": "", "venc": null, "atraso": null, "horas": 73}, {"id": "17u86ttrrhm", "nome": "Hotel Passarim - Plano Estratégico", "etapa": "aprovação reprotel", "resp": "Marcos Aparecido", "venc": "19/11/2026", "atraso": 2, "horas": 45}, {"id": "17u86ttrpw8", "nome": "Hotel Rural Vale das Nascentes", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 121}, {"id": "17u86ttrpvb", "nome": "Maragogi Praia Hotel", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 121}, {"id": "17u86ttrju4", "nome": "Novo Prado - Novo Site", "etapa": "to do", "resp": "Marcos Aparecido", "venc": "24/11/2026", "atraso": -3, "horas": 197}, {"id": "17u86ttrekx", "nome": "Pousada Belara Ilhabela", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 272}, {"id": "17u86ttrekt", "nome": "Pousada Canoa Ilhabela", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 272}, {"id": "17u86ttrekr", "nome": "Cais do Porto", "etapa": "to do", "resp": "", "venc": "17/01/2027", "atraso": -57, "horas": 272}, {"id": "17u86ttra0f", "nome": "Hotel Extrema Club", "etapa": "to do", "resp": "", "venc": "17/01/2027", "atraso": -57, "horas": 390}, {"id": "17u86ttr5p5", "nome": "Azeda Boutique Hotel", "etapa": "ag. cliente home/cont.", "resp": "Marcos Aparecido", "venc": "04/01/2027", "atraso": -44, "horas": 80}, {"id": "17u86ttqwb7", "nome": "Hotel Durma Bem", "etapa": "to do", "resp": "", "venc": "21/12/2026", "atraso": -30, "horas": 724}, {"id": "17u86ttqwb5", "nome": "Hotel Vale do Jamari", "etapa": "to do", "resp": "", "venc": "17/01/2027", "atraso": -57, "horas": 724}, {"id": "86akunbva", "nome": "Rede Pires", "etapa": "to do", "resp": "", "venc": "09/01/2027", "atraso": -49, "horas": 773}, {"id": "86akunbgh", "nome": "Pousada Villa Monte Verde", "etapa": "conteúdo site", "resp": "Melissa Rocha", "venc": "07/01/2027", "atraso": -47, "horas": 93}, {"id": "86akunb61", "nome": "Le Chataeu", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 773}, {"id": "86akuauqw", "nome": "Hotel Fazenda JeCaVa", "etapa": "to do", "resp": "", "venc": "16/01/2027", "atraso": -56, "horas": 943}, {"id": "86aku8fu8", "nome": "Hotel Saint Michel (Site do Cliente)", "etapa": "check-list site", "resp": "Marcos Aparecido", "venc": "02/01/2027", "atraso": -42, "horas": 58}, {"id": "86aku8frh", "nome": "Pousada Iandê Patacho", "etapa": "apresentação home", "resp": "Marcos Aparecido", "venc": "22/12/2026", "atraso": -31, "horas": 76}, {"id": "86aku8940", "nome": "Pousada Iandê", "etapa": "apresentação home", "resp": "Marcos Aparecido", "venc": "22/12/2026", "atraso": -31, "horas": 98}, {"id": "86aktd55x", "nome": "Novo Site - Apple House Paraty", "etapa": "alterar site", "resp": "Raphael Boff", "venc": null, "atraso": null, "horas": 58}, {"id": "86akracue", "nome": "Pousada Vilarejo Oficial", "etapa": "ag. cliente home/cont.", "resp": "Marcos Aparecido", "venc": "02/01/2027", "atraso": -42, "horas": 293}, {"id": "86akra5qa", "nome": "Parque Hotel", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 1249}, {"id": "86akra3yp", "nome": "Mimo da Mata", "etapa": "to do", "resp": "", "venc": "17/01/2027", "atraso": -57, "horas": 1249}, {"id": "86akr5r2n", "nome": "Casa de Praia", "etapa": "aguardando cliente", "resp": "Marcos Aparecido", "venc": "19/12/2026", "atraso": -28, "horas": 54}, {"id": "86akr5q15", "nome": "POUSADA Casa do Forte", "etapa": "aguardando cliente", "resp": "Marcos Aparecido", "venc": "19/12/2026", "atraso": -28, "horas": 54}, {"id": "86akqxxw9", "nome": "Hotel Pousada Tamandaré", "etapa": "ag. cliente home/cont.", "resp": "Giovanna Lemos", "venc": "08/01/2027", "atraso": -48, "horas": 395}, {"id": "86akqxxfp", "nome": "Hotel Corais de Tambaú", "etapa": "criação de home", "resp": "Raphael Boff", "venc": "02/01/2027", "atraso": -42, "horas": 75}, {"id": "86akqxwvy", "nome": "Hotel Corais de Manaíra", "etapa": "criação de home", "resp": "Raphael Boff", "venc": "15/01/2027", "atraso": -55, "horas": 75}, {"id": "86akquyyd", "nome": "Hotel Catavento", "etapa": "agendar reunião", "resp": "Marcos Aparecido", "venc": "20/12/2026", "atraso": -29, "horas": 125}, {"id": "86akqj06v", "nome": "Estrada Real | Upsell | Site", "etapa": "aprovação reprotel", "resp": "Marcos Aparecido", "venc": "27/11/2026", "atraso": -6, "horas": 54}, {"id": "86akhfz79", "nome": "San Marino Hotel", "etapa": "validar clarity (7 dias)", "resp": "Kaiky Ferreira", "venc": "24/11/2026", "atraso": -3, "horas": 99}, {"id": "86akh5ky4", "nome": "Pousada Terras Altas Visconde Mauá", "etapa": "agendar reunião", "resp": "Marcos Aparecido", "venc": "27/11/2026", "atraso": -6, "horas": 196}, {"id": "86akaqgnu", "nome": "Por do Sol Centro", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 1921}, {"id": "86akap367", "nome": "Irerê | LP voltada para casais/românticos", "etapa": "ag. ajuste cliente h/cont", "resp": "Marcos Aparecido", "venc": "23/11/2026", "atraso": -2, "horas": 77}, {"id": "86ak9qz4x", "nome": "Pôr do Sol", "etapa": "ag. cliente home/cont.", "resp": "Melissa Rocha", "venc": "02/01/2027", "atraso": -42, "horas": 225}, {"id": "86ak9cg2h", "nome": "Pousada Residencial Maragogi", "etapa": "pós-publicação (30 dias)", "resp": "Marcos Aparecido", "venc": "11/12/2026", "atraso": -20, "horas": 247}, {"id": "86ak951a7", "nome": "Da Vinci Hotel", "etapa": "to do", "resp": "", "venc": "17/01/2027", "atraso": -57, "horas": 1953}, {"id": "86ak8jrrr", "nome": "Naalt Hotel", "etapa": "aguardando cliente", "resp": "Marcos Aparecido", "venc": "01/11/2026", "atraso": 20, "horas": 418}, {"id": "86ak4p622", "nome": "Hotel Gallant", "etapa": "validar clarity (7 dias)", "resp": "Kaiky Ferreira", "venc": "20/11/2026", "atraso": 1, "horas": 195}, {"id": "86ak4p5ey", "nome": "Belém Soft hotel", "etapa": "pós-publicação (30 dias)", "resp": "Marcos Aparecido", "venc": "05/12/2026", "atraso": -14, "horas": 390}, {"id": "86ak3ku18", "nome": "Benção Hotel", "etapa": "aguardando cliente", "resp": "Marcos Aparecido", "venc": "03/10/2026", "atraso": 49, "horas": 99}, {"id": "86ak00fqv", "nome": "Anacardier Hotel", "etapa": "aguardando cliente", "resp": "Raphael Boff", "venc": "25/12/2026", "atraso": -34, "horas": 78}, {"id": "86ajxz0bd", "nome": "Hotel Canadá", "etapa": "validar clarity (7 dias)", "resp": "Kaiky Ferreira", "venc": "26/11/2026", "atraso": -5, "horas": 50}, {"id": "86ajvnyrj", "nome": "Rede Locanda", "etapa": "aguardando cliente", "resp": "Raphael Boff", "venc": "15/11/2026", "atraso": 6, "horas": 78}, {"id": "86ajvnyr3", "nome": "Pousada Lençois Maranhense", "etapa": "validar clarity (7 dias)", "resp": "João Guimarães", "venc": "19/11/2026", "atraso": 2, "horas": 386}, {"id": "86ajvnyqu", "nome": "Hotel Dominguez Plaza", "etapa": "check-list site", "resp": "Lane", "venc": "19/11/2026", "atraso": 2, "horas": 107}, {"id": "86ajvnyq5", "nome": "Collegare Hotel", "etapa": "ag. ajuste cliente h/cont", "resp": "Marcos Aparecido", "venc": "15/11/2026", "atraso": 6, "horas": 1208}, {"id": "86ajvnypy", "nome": "VR Pousadas", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 2123}, {"id": "86ajvnypu", "nome": "Pousada Maracabana", "etapa": "validar clarity (7 dias)", "resp": "João Guimarães", "venc": "24/11/2026", "atraso": -3, "horas": 93}, {"id": "86ajvnynx", "nome": "Minha Louca Paixão", "etapa": "apontamento domínio", "resp": "Marcos Aparecido", "venc": "07/10/2026", "atraso": 45, "horas": 221}, {"id": "86ajvnyn4", "nome": "Pousada Figueira da Serra", "etapa": "pós-publicação (30 dias)", "resp": "Marcos Aparecido", "venc": "09/12/2026", "atraso": -18, "horas": 297}, {"id": "86ajvnym0", "nome": "Primar Plaza Hotel", "etapa": "validar clarity (7 dias)", "resp": "João Guimarães", "venc": "19/11/2026", "atraso": 2, "horas": 418}, {"id": "86ajvnykv", "nome": "Hotel Porto Luar", "etapa": "to do", "resp": "", "venc": "16/01/2027", "atraso": -56, "horas": 2123}, {"id": "86ajvnxub", "nome": "Pousada Recanto das Árvores", "etapa": "to do", "resp": "", "venc": "31/12/2026", "atraso": -40, "horas": 2139}];
+  const LIMITE = { "Time": 72, "Cliente": 168, "Clarity": 168, "Pós-publicação": 720 };
+  function dono(e) {
+    if (e === "to do") return "Fila";
+    if (/cliente|domínio/.test(e)) return "Cliente";
+    if (/clarity/.test(e)) return "Clarity";
+    if (/pós-publicação/.test(e)) return "Pós-publicação";
+    return "Time";
+  }
+  SITES.forEach(s => { s.dono = dono(s.etapa); s.estourou = s.dono !== "Fila" && s.horas > LIMITE[s.dono]; });
+  const ATRASADOS = SITES.filter(s => s.atraso > 0).sort((a, b) => b.atraso - a.atraso);
+  const ANDAMENTO = SITES.filter(s => s.dono !== "Fila").sort((a, b) => b.horas - a.horas);
+  const FILA = SITES.filter(s => s.dono === "Fila").sort((a, b) => b.horas - a.horas);
+  const ESTOURADOS = ANDAMENTO.filter(s => s.estourou);
+  const dias = h => Math.round(h / 24);
+  const FILA_ANTIGA = FILA.filter(s => s.horas >= 720);
+
+  ALERTAS.unshift(
+    {
+      nivel: "critico",
+      titulo: ATRASADOS.length + " sites estão fora do prazo de vencimento",
+      detalhe: "O mais atrasado é " + ATRASADOS[0].nome + ", " + ATRASADOS[0].atraso + " dias depois do vencimento, na etapa " + ATRASADOS[0].etapa + ".",
+      projeto: "Web Sites", data: "21/11/2026", view: "web-sites"
+    },
+    {
+      nivel: "critico",
+      titulo: ANDAMENTO[0].nome + " está parado há " + dias(ANDAMENTO[0].horas) + " dias",
+      detalhe: "São " + ANDAMENTO[0].horas.toLocaleString("pt-BR") + " horas na etapa " + ANDAMENTO[0].etapa + ". Ao todo, " + ESTOURADOS.length + " sites em andamento passaram do limite da etapa.",
+      projeto: "Web Sites", data: "21/11/2026", view: "web-sites"
+    },
+    {
+      nivel: "atencao",
+      titulo: FILA.length + " sites aguardam na fila sem iniciar",
+      detalhe: FILA_ANTIGA.length + " deles esperam há mais de 30 dias; o mais antigo, " + FILA[0].nome + ", há " + dias(FILA[0].horas) + " dias.",
+      projeto: "Web Sites", data: "21/11/2026", view: "web-sites"
+    }
+  );
+
   const ICONES = {
     "Relatório": "M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h6",
     "Dashboard": "M4 20V10M10 20V4M16 20v-7M21 20H3"
@@ -255,11 +353,23 @@
     $("nav-cats").appendChild(b);
   });
   const botoes = document.querySelectorAll(".nav button");
-  botoes.forEach(b => b.addEventListener("click", () => {
-    categoria = b.dataset.cat;
+  function ativar(b) {
+    const sites = b.dataset.view === "sites";
     botoes.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    render();
+    $("view-inicio").hidden = sites;
+    $("view-sites").hidden = !sites;
+    if (!sites) { categoria = b.dataset.cat; render(); }
+  }
+  botoes.forEach(b => b.addEventListener("click", () => {
+    ativar(b);
+    const alvo = b.dataset.view === "sites" ? "#web-sites" : "";
+    if (location.hash !== alvo) { try { location.hash = alvo; } catch (e) {} }
   }));
+  function rota() {
+    if (location.hash === "#web-sites") { ativar($("nav-sites")); window.scrollTo(0, 0); }
+    else if (!$("view-sites").hidden) ativar($("nav-inicio"));
+  }
+  window.addEventListener("hashchange", rota);
 
   function filtrados() {
     const q = $("busca").value.trim().toLowerCase();
@@ -292,12 +402,56 @@
   $("n-alertas").textContent = ALERTAS.length + (ALERTAS.length === 1 ? " alerta" : " alertas");
   $("alertas").replaceChildren(...ALERTAS.map(a => {
     const p = PROJETOS.find(x => x.nome === a.projeto);
-    const c = el(p ? "a" : "div", "card alerta");
-    if (p) { c.href = p.url; c.target = "_blank"; c.rel = "noopener"; }
+    const c = el(p || a.view ? "a" : "div", "card alerta");
+    if (a.view) c.href = "#" + a.view;
+    else if (p) { c.href = p.url; c.target = "_blank"; c.rel = "noopener"; }
     c.append(el("span", "sev " + a.nivel, ROTULO[a.nivel] || a.nivel), el("strong", null, a.titulo),
       el("p", null, a.detalhe), el("div", "origem", a.projeto + " · " + a.data));
     return c;
   }));
+
+  function linha(cols) {
+    const tr = el("tr");
+    cols.forEach(c => {
+      const td = el("td", c.cls);
+      if (c.node) td.appendChild(c.node); else td.textContent = c.t;
+      if (c.small) td.appendChild(el("small", null, c.small));
+      tr.appendChild(td);
+    });
+    return tr;
+  }
+  function linkSite(s) {
+    const a = el("a", null, s.nome);
+    a.href = "https://app.clickup.com/t/" + s.id; a.target = "_blank"; a.rel = "noopener";
+    return a;
+  }
+  const quem = s => s.resp || "Sem responsável";
+  const tempo = h => ({ t: dias(h) >= 2 ? dias(h) + " dias" : h + " h", small: dias(h) >= 2 ? h.toLocaleString("pt-BR") + " h" : null });
+
+  $("n-sites").textContent = SITES.length;
+  $("sites-resumo").textContent = SITES.length + " sites abertos no ClickUp: " + ANDAMENTO.length + " em andamento e " + FILA.length + " na fila.";
+  $("sites-tiles").replaceChildren(...[
+    [ATRASADOS.length, "fora do prazo", "crit"],
+    [ESTOURADOS.length, "parados acima do limite da etapa", "crit"],
+    [FILA.length, "na fila sem iniciar", "warn"],
+    [SITES.filter(s => !s.venc).length, "sem data de vencimento", ""]
+  ].map(([n, t, c]) => { const d = el("div", "card tile"); d.append(el("b", c, n), el("span", null, t)); return d; }));
+
+  $("n-atrasados").textContent = ATRASADOS.length + " sites";
+  $("tb-atrasados").replaceChildren(...ATRASADOS.map(s => linha([
+    { node: linkSite(s) }, { t: s.etapa }, { t: quem(s) }, { t: s.venc, cls: "num" },
+    { t: s.atraso + (s.atraso === 1 ? " dia" : " dias"), cls: "num over" }
+  ])));
+  $("n-parados").textContent = ESTOURADOS.length + " de " + ANDAMENTO.length + " acima do limite";
+  $("tb-parados").replaceChildren(...ANDAMENTO.map(s => linha([
+    { node: linkSite(s) }, { t: s.etapa }, { node: el("span", "dono", s.dono) }, { t: quem(s) },
+    Object.assign(tempo(s.horas), { cls: "num" + (s.estourou ? " over" : "") })
+  ])));
+  $("n-fila").textContent = FILA.length + " sites";
+  $("tb-fila").replaceChildren(...FILA.map(s => linha([
+    { node: linkSite(s) }, { t: quem(s) }, { t: s.venc || "Sem data", cls: "num" },
+    Object.assign(tempo(s.horas), { cls: "num" })
+  ])));
 
   $("busca").addEventListener("input", render);
   $("form-busca").addEventListener("submit", e => {
@@ -306,4 +460,5 @@
     if (primeiro) primeiro.click();
   });
   render();
+  rota();
 </script>
