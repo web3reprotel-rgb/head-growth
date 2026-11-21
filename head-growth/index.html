@@ -16,6 +16,8 @@
     --accent-fill: #a81e37;
     --accent-fg: #ffffff;
     --glow: #7a14262e;
+    --crit: #ff6b7d; --crit-bg: #e0354f26;
+    --warn: #f2b84b; --warn-bg: #f2b84b22;
     --display: 'Outfit', 'Inter', ui-sans-serif, system-ui, sans-serif;
     --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
@@ -24,12 +26,14 @@
       color-scheme: light;
       --bg: #f6f4f5; --panel: #ffffff; --card: #ffffff; --hover: #efebed; --fg: #1c181b;
       --muted: #6a6368; --line: #e1dcdf; --accent: #b3152f; --accent-fill: #b3152f; --glow: #b3152f14;
+      --crit: #a3122a; --crit-bg: #b3152f1a; --warn: #8a5a00; --warn-bg: #e9a9002e;
     }
   }
   :root[data-theme="light"] {
     color-scheme: light;
     --bg: #f6f4f5; --panel: #ffffff; --card: #ffffff; --hover: #efebed; --fg: #1c181b;
     --muted: #6a6368; --line: #e1dcdf; --accent: #b3152f; --accent-fill: #b3152f; --glow: #b3152f14;
+    --crit: #a3122a; --crit-bg: #b3152f1a; --warn: #8a5a00; --warn-bg: #e9a9002e;
   }
 
   * { box-sizing: border-box; }
@@ -87,6 +91,19 @@
   }
   .go:hover { filter: brightness(1.12); }
   .go svg { width: 14px; height: 14px; }
+
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+  .sec-head span { font-size: 12px; color: var(--muted); }
+  .alertas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+  .alerta { display: flex; flex-direction: column; gap: 10px; padding: 16px; color: inherit; text-decoration: none; }
+  .alerta:hover { border-color: var(--muted); }
+  .sev { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 999px; padding: 4px 10px; }
+  .sev::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .sev.critico { color: var(--crit); background: var(--crit-bg); }
+  .sev.atencao { color: var(--warn); background: var(--warn-bg); }
+  .alerta strong { font-size: 15px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  .alerta p { margin: 0; font-size: 13px; color: var(--muted); }
+  .alerta .origem { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
   .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
   h2 { margin: 0; font-size: 16px; font-weight: 600; }
@@ -150,6 +167,11 @@
       </div>
     </form>
 
+    <section id="sec-alertas" aria-labelledby="titulo-alertas">
+      <div class="sec-head"><h2 id="titulo-alertas">Alertas</h2><span id="n-alertas"></span></div>
+      <div class="alertas" id="alertas"></div>
+    </section>
+
     <section class="card" aria-live="polite">
       <div class="card-head"><h2 id="titulo-lista">Projetos</h2><span id="contagem"></span></div>
       <div id="lista"></div>
@@ -172,6 +194,28 @@
       descricao: "Dashboard de acompanhamento das reuniões diárias da Reprotel.",
       categoria: "Rituais", tipo: "Dashboard", fonte: "Reuniões", atualizado: "18/11/2026",
       url: "https://claude.ai/artifact/DsppcXjMzSy3g2R5bE4KcA"
+    }
+  ];
+
+  // Alertas tirados dos projetos. "nivel" é "critico" ou "atencao"; "projeto" é o nome do projeto de origem.
+  const ALERTAS = [
+    {
+      nivel: "critico",
+      titulo: "E-mail marketing fica 11 dias parado antes do disparo",
+      detalhe: "A etapa Disparar emkt é a que mais trava no funil de Ads | SM Arte Extra: 11,0 dias em média, em 83 tarefas.",
+      projeto: "Intel de Produção", data: "21/11/2026"
+    },
+    {
+      nivel: "atencao",
+      titulo: "Aprovação da coordenação de ads leva 7 dias por tarefa",
+      detalhe: "203 tarefas passaram pela etapa, com 7,1 dias de espera em média. É o maior tempo total parado da lista.",
+      projeto: "Intel de Produção", data: "21/11/2026"
+    },
+    {
+      nivel: "atencao",
+      titulo: "134 de 276 tarefas do ciclo out–nov ainda estão abertas",
+      detalhe: "A janela do ciclo fecha em 30/11 e 49% das tarefas de Ads | SM Arte Extra não foram concluídas.",
+      projeto: "Intel de Produção", data: "21/11/2026"
     }
   ];
 
@@ -242,6 +286,18 @@
     $("titulo-lista").textContent = categoria === "Todos" ? "Projetos" : categoria;
     $("filtro-atual").textContent = categoria === "Todos" ? "Todos os projetos" : categoria;
   }
+
+  const ROTULO = { critico: "Crítico", atencao: "Atenção" };
+  $("sec-alertas").hidden = ALERTAS.length === 0;
+  $("n-alertas").textContent = ALERTAS.length + (ALERTAS.length === 1 ? " alerta" : " alertas");
+  $("alertas").replaceChildren(...ALERTAS.map(a => {
+    const p = PROJETOS.find(x => x.nome === a.projeto);
+    const c = el(p ? "a" : "div", "card alerta");
+    if (p) { c.href = p.url; c.target = "_blank"; c.rel = "noopener"; }
+    c.append(el("span", "sev " + a.nivel, ROTULO[a.nivel] || a.nivel), el("strong", null, a.titulo),
+      el("p", null, a.detalhe), el("div", "origem", a.projeto + " · " + a.data));
+    return c;
+  }));
 
   $("busca").addEventListener("input", render);
   $("form-busca").addEventListener("submit", e => {
