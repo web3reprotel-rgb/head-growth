@@ -123,6 +123,11 @@
   td small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
   .dono { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 2px 8px; background: var(--hover); white-space: nowrap; }
 
+  .prazo { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; background: var(--hover); }
+  .prazo.critico { color: var(--crit); background: var(--crit-bg); }
+  .prazo.atencao { color: var(--warn); background: var(--warn-bg); }
+  td.nota { color: var(--muted); min-width: 220px; max-width: 420px; }
+
   .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
   h2 { margin: 0; font-size: 16px; font-weight: 600; }
   .card-head span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -164,6 +169,13 @@
       <button type="button" id="nav-sites" data-view="sites" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 9h18M7 13h6M7 16h4"/></svg>
         Web Sites <span class="n" id="n-sites"></span>
+      </button>
+    </nav>
+    <nav class="nav" aria-label="Conteúdo">
+      <p class="nav-title">Conteúdo</p>
+      <button type="button" id="nav-briefing" data-view="briefing" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8a1 1 0 0 1 1 1v15H7V5a1 1 0 0 1 1-1zM10 4V3h4v1M10 10h4M10 14h4"/></svg>
+        Briefing <span class="n" id="n-briefing"></span>
       </button>
     </nav>
     <nav class="nav" id="nav-cats" aria-label="Categorias">
@@ -236,6 +248,26 @@
     </section>
 
     <p class="note">Fonte: ClickUp, lista Onboard Site, 55 sites abertos. Dados de 21/11/2026 às 19:04; não se atualizam sozinhos.</p>
+   </div>
+
+   <div class="view" id="view-briefing" hidden>
+    <header>
+      <p class="kicker">Conteúdo</p>
+      <h1>Briefing</h1>
+      <p class="sub" id="brf-resumo"></p>
+    </header>
+    <div class="tiles" id="brf-tiles"></div>
+
+    <section class="card">
+      <div class="card-head"><h2>Briefings por vencimento</h2><span id="n-brf"></span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Cliente</th><th>Squad</th><th>Responsável</th><th class="num">Vencimento</th><th>Prazo</th><th>Último comentário</th></tr></thead>
+        <tbody id="tb-brf"></tbody>
+      </table></div>
+      <p class="note" style="margin-top:14px">Vencimento próximo é o que vence em até 3 dias. O comentário é o campo Comentários Reprotel da tarefa no ClickUp.</p>
+    </section>
+
+    <p class="note">Fonte: ClickUp, tarefas 01 - Briefing Estratégico da lista Onboard; cliente pelo campo Central de Clientes. Dados de 30/11/2026 às 12:50; não se atualizam sozinhos.</p>
    </div>
   </main>
 </div>
@@ -317,6 +349,26 @@
     }
   );
 
+  const BRIEFINGS = [{"id": "86akunc28", "cliente": "Rede Pires", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "10/11/2026", "venc": "20/11/2026", "dias": -10, "nota": "27/11 [Melissa]: Fotos insuficientes no drive, Douglas solicitou ao cliente"}, {"id": "17u86ttrq37", "cliente": "Maragogi Praia Hotel", "squad": "Squad B", "resp": "Melissa Rocha", "inicio": "16/11/2026", "venc": "26/11/2026", "dias": -4, "nota": "27/11 [Melissa]: Fotos insuficientes no drive"}, {"id": "86ak30n73", "cliente": "Pousada Canoa Ilhabela", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Por conta de outras prioridades só conseguirei dar andamento as tarefas na quarta feira, dia 03/12"}, {"id": "86ak310m9", "cliente": "Pousada Belara Ilhabela", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86akh0ap3", "cliente": "Pôr do Sol Centro", "squad": "Squad B", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Pôr do sol centro: Cliente sem fotos no drive, não preencheu manual, nem briefing de criação."}, {"id": "17u86ttrq6h", "cliente": "Hotel Rural Vale das Nascentes", "squad": "Squad D", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Cliente ainda não preencheu o briefing de criação"}, {"id": "17u86ttrtt5", "cliente": "Hotel Ascona", "squad": "Squad C", "resp": "Melissa Rocha", "inicio": "23/11/2026", "venc": "03/12/2026", "dias": 3, "nota": "27/11 [Melissa]: sem fotos no drive"}, {"id": "86ak951qu", "cliente": "Da Vinci Hotel", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86akk3ew6", "cliente": "Hotel Extrema Club", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Cliente está inadimplente"}, {"id": "86akra486", "cliente": "Mimo da Mata", "squad": "Squad C", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Cliente sem fotos no drive"}, {"id": "17u86ttrttx", "cliente": "Marechal Plaza Hotel", "squad": "Squad D", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Sem fotos no drive"}, {"id": "17u86ttrzk1", "cliente": "Chales Cachoeira da Serra", "squad": "Squad D", "resp": "Melissa Rocha", "inicio": "25/11/2026", "venc": "05/12/2026", "dias": 5, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86akuauwz", "cliente": "Hotel Fazenda JeCaVa", "squad": "Squad C", "resp": "Melissa Rocha", "inicio": "27/11/2026", "venc": "07/12/2026", "dias": 7, "nota": "30/11 [Melissa]: De 79 perguntas do manual de funcionamento, 61 não foram preenchidas, aguardando o preenchimento completo para dar andamento ao projeto."}, {"id": "86ajt5mre", "cliente": "Cais do Porto", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "30/11/2026", "venc": "10/12/2026", "dias": 10, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86aj9jxcv", "cliente": "Hotel Porto Luar", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "30/11/2026", "venc": "10/12/2026", "dias": 10, "nota": "27/11 [Melissa]: Cliente paralizado por inadimplência."}];
+  const PROXIMO = 3; // dias até o vencimento para contar como próximo
+  BRIEFINGS.sort((a, b) => a.dias - b.dias);
+  BRIEFINGS.forEach(b => { b.nivel = b.dias < 0 ? "critico" : b.dias <= PROXIMO ? "atencao" : ""; });
+  const BRF_ATRASADOS = BRIEFINGS.filter(b => b.dias < 0);
+  const BRF_PROXIMOS = BRIEFINGS.filter(b => b.dias >= 0 && b.dias <= PROXIMO);
+  const nomes = l => l.map(b => b.cliente).join(", ");
+  if (BRF_ATRASADOS.length) ALERTAS.unshift({
+    nivel: "critico",
+    titulo: BRF_ATRASADOS.length + (BRF_ATRASADOS.length === 1 ? " briefing está fora do prazo" : " briefings estão fora do prazo"),
+    detalhe: nomes(BRF_ATRASADOS) + ". O mais atrasado venceu há " + (-BRF_ATRASADOS[0].dias) + " dias.",
+    projeto: "Briefing", data: "30/11/2026", view: "briefing"
+  });
+  if (BRF_PROXIMOS.length) ALERTAS.unshift({
+    nivel: "atencao",
+    titulo: BRF_PROXIMOS.length + (BRF_PROXIMOS.length === 1 ? " briefing vence" : " briefings vencem") + " nos próximos " + PROXIMO + " dias",
+    detalhe: nomes(BRF_PROXIMOS) + ".",
+    projeto: "Briefing", data: "30/11/2026", view: "briefing"
+  });
+
   const ICONES = {
     "Relatório": "M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h6",
     "Dashboard": "M4 20V10M10 20V4M16 20v-7M21 20H3"
@@ -353,21 +405,22 @@
     $("nav-cats").appendChild(b);
   });
   const botoes = document.querySelectorAll(".nav button");
+  const VIEWS = { inicio: "", sites: "web-sites", briefing: "briefing" };
   function ativar(b) {
-    const sites = b.dataset.view === "sites";
+    const v = b.dataset.view || "inicio";
     botoes.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    $("view-inicio").hidden = sites;
-    $("view-sites").hidden = !sites;
-    if (!sites) { categoria = b.dataset.cat; render(); }
+    Object.keys(VIEWS).forEach(k => { $("view-" + k).hidden = k !== v; });
+    if (v === "inicio") { categoria = b.dataset.cat; render(); }
   }
   botoes.forEach(b => b.addEventListener("click", () => {
     ativar(b);
-    const alvo = b.dataset.view === "sites" ? "#web-sites" : "";
+    const h = VIEWS[b.dataset.view || "inicio"], alvo = h ? "#" + h : "";
     if (location.hash !== alvo) { try { location.hash = alvo; } catch (e) {} }
   }));
   function rota() {
-    if (location.hash === "#web-sites") { ativar($("nav-sites")); window.scrollTo(0, 0); }
-    else if (!$("view-sites").hidden) ativar($("nav-inicio"));
+    const v = Object.keys(VIEWS).find(k => VIEWS[k] && "#" + VIEWS[k] === location.hash);
+    if (v) { ativar($("nav-" + v)); window.scrollTo(0, 0); }
+    else if ($("view-inicio").hidden) ativar($("nav-inicio"));
   }
   window.addEventListener("hashchange", rota);
 
@@ -451,6 +504,28 @@
   $("tb-fila").replaceChildren(...FILA.map(s => linha([
     { node: linkSite(s) }, { t: quem(s) }, { t: s.venc || "Sem data", cls: "num" },
     Object.assign(tempo(s.horas), { cls: "num" })
+  ])));
+
+  function prazo(b) {
+    const t = b.dias < -1 ? "Vencido há " + (-b.dias) + " dias" : b.dias === -1 ? "Venceu ontem" : b.dias === 0 ? "Vence hoje"
+      : b.dias === 1 ? "Vence amanhã" : "Vence em " + b.dias + " dias";
+    return el("span", "prazo " + b.nivel, t);
+  }
+  function linkBrf(b) {
+    const a = el("a", null, b.cliente);
+    a.href = "https://app.clickup.com/t/" + b.id; a.target = "_blank"; a.rel = "noopener";
+    return a;
+  }
+  $("n-briefing").textContent = BRIEFINGS.length;
+  $("n-brf").textContent = BRIEFINGS.length + " briefings";
+  $("brf-resumo").textContent = BRIEFINGS.length + " briefings estratégicos abertos no ClickUp, todos na etapa inbox.";
+  $("brf-tiles").replaceChildren(...[
+    [BRF_ATRASADOS.length, "fora do prazo", "crit"],
+    [BRF_PROXIMOS.length, "vencem em até " + PROXIMO + " dias", "warn"],
+    [BRIEFINGS.length - BRF_ATRASADOS.length - BRF_PROXIMOS.length, "com prazo folgado", ""]
+  ].map(([n, t, c]) => { const d = el("div", "card tile"); d.append(el("b", c, n), el("span", null, t)); return d; }));
+  $("tb-brf").replaceChildren(...BRIEFINGS.map(b => linha([
+    { node: linkBrf(b) }, { t: b.squad }, { t: b.resp }, { t: b.venc, cls: "num" }, { node: prazo(b) }, { t: b.nota, cls: "nota" }
   ])));
 
   $("busca").addEventListener("input", render);

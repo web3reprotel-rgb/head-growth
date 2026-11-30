@@ -23,7 +23,7 @@ Restrições que valem dentro do Artifact:
 
 **Layout:** `.shell` é um grid com o painel lateral (`.side`) e a coluna central (`main`). Abaixo de 760px o painel vira uma faixa no topo. A página não pode ter rolagem horizontal; tabelas largas ficam dentro de `.tbl-wrap`.
 
-**Views:** cada view é um `<div class="view">` dentro de `main` (`#view-inicio`, `#view-sites`). O menu lateral alterna entre elas pela função `ativar()`, e `rota()` aplica o hash da URL. Botões do menu com `data-cat` filtram os projetos da home; botões com `data-view` abrem uma view.
+**Views:** cada view é um `<div class="view">` dentro de `main` (`#view-inicio`, `#view-sites`, `#view-briefing`). Para criar uma view, adicione o `div`, um botão com `data-view` e `id="nav-<nome>"` no menu e uma entrada em `VIEWS` (nome → hash). O menu lateral alterna entre elas pela função `ativar()`, e `rota()` aplica o hash da URL. Botões do menu com `data-cat` filtram os projetos da home; botões com `data-view` abrem uma view.
 
 **Dados**, todos em constantes no topo do `<script>`:
 
@@ -32,6 +32,8 @@ Restrições que valem dentro do Artifact:
 | `PROJETOS` | Projetos listados na home (nome, descrição, categoria, tipo, fonte, data, url) | Adicionar um item; a categoria nova aparece sozinha no menu |
 | `ALERTAS` | Cards de alerta da home. `nivel` é `critico` ou `atencao`; `projeto` liga ao projeto de origem; `view` liga a uma view interna | Adicionar um item |
 | `SITES` | Retrato da lista do ClickUp com os sites em criação (id, nome, etapa, responsável, vencimento, dias de atraso, horas na etapa atual) | Substituir pelo retrato novo |
+| `BRIEFINGS` | Retrato dos briefings estratégicos abertos (id, cliente, squad, responsável, início, vencimento, dias até vencer, último comentário) | Substituir pelo retrato novo |
+| `PROXIMO` | Dias até o vencimento para contar como próximo (3) | Ajustar o valor |
 | `LIMITE` | Horas máximas aceitas por tipo de etapa antes de marcar em vermelho | Ajustar os valores |
 
 Os três alertas de Web Sites são calculados a partir de `SITES` e inseridos em `ALERTAS` com `unshift`; não são escritos à mão.
@@ -46,6 +48,8 @@ A view Web Sites usa a lista **Onboard Site** (id `901328079778`, espaço Reprot
 4. Trocar `SITES` e atualizar as datas fixas no texto: a nota de fonte no fim da view e o campo `data` dos alertas.
 
 Classificação das etapas (função `dono()`): `to do` é fila; etapas com "cliente" ou "domínio" dependem do cliente; "clarity" e "pós-publicação" são esperas programadas; o resto é etapa do time. Os limites em `LIMITE` (72h time, 168h cliente e Clarity, 720h pós-publicação) foram definidos por nós, não vêm do ClickUp.
+
+A view Briefing (menu Conteúdo) usa a view do ClickUp `e1fq-198993`: tarefas "01 - Briefing Estratégico" da lista Onboard (id `15713331`). Todas têm o mesmo nome, então o cliente vem do campo personalizado **Central de Clientes (Space)** (tipo tasks; usar o `name` do primeiro item, sem o emoji). Para atualizar: buscar as tarefas pela view, abrir cada uma com os campos personalizados, e recalcular `dias` = dias de hoje até o vencimento no fuso America/Sao_Paulo (negativo = vencido). `nota` é o campo "Comentários Reprotel". Os alertas de briefing são calculados a partir de `BRIEFINGS`.
 
 Os alertas do projeto Intel de Produção em `ALERTAS` foram copiados à mão do relatório em 21/11/2026 e também não se atualizam.
 
