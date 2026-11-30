@@ -2,7 +2,7 @@
 <style>
   /* Próximos entregáveis */
   #view-sites .seg { margin-bottom: 18px; }
-  #prox-painel { display: flex; flex-direction: column; gap: 14px; }
+  #prox-painel, #brf-prox { display: flex; flex-direction: column; gap: 14px; }
   .prox-resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .prox-resumo .kpi { cursor: pointer; font: inherit; text-align: left; transition: border-color .2s, transform .2s; }
   .prox-resumo .kpi:hover { transform: translateY(-2px); }
@@ -458,14 +458,14 @@
     <div class="embed" id="cont-embed"><iframe id="cont-frame" title="Conteúdo"></iframe></div>
     <div class="painel-lista view" id="cont-painel" hidden></div>
     <div class="view" id="brf-painel" hidden>
-      <div class="tiles" id="brf-tiles"></div>
+      <div class="painel-lista" id="brf-prox"></div>
       <section class="card">
-        <div class="card-head"><h2>Briefings por vencimento</h2><span id="n-brf"></span></div>
+        <div class="card-head"><h2>Por que cada briefing está parado</h2><span id="n-brf"></span></div>
         <div class="tbl-wrap"><table>
           <thead><tr><th>Cliente</th><th>Squad</th><th>Responsável</th><th class="num">Vencimento</th><th>Prazo</th><th>Último comentário</th></tr></thead>
           <tbody id="tb-brf"></tbody>
         </table></div>
-        <p class="note" style="margin-top:14px">Vencimento próximo é o que vence em até 3 dias. O comentário é o campo Comentários Reprotel da tarefa no ClickUp.</p>
+        <p class="note" id="brf-nota-tab" style="margin-top:14px"></p>
       </section>
     </div>
     <section class="card vazio-pasta" id="cont-vazio" hidden>
@@ -678,8 +678,8 @@
       $("cont-embed").hidden = true; $("cont-vazio").hidden = true; $("cont-modos").hidden = true;
       $("cont-abrir").hidden = false; $("cont-abrir").href = "https://app.clickup.com/460279/v/l/e1fq-198993";
       $("cont-abrir").lastChild.textContent = "Abrir no ClickUp";
-      $("cont-nota").textContent = "Fonte: ClickUp, tarefas 01 - Briefing Estratégico da lista Onboard; cliente pelo campo Central de Clientes. Dados de " + BRF_DADOS_TXT + "; não se atualizam sozinhos.";
-      renderBriefing();
+      $("cont-nota").textContent = "Fonte: ClickUp, tarefas 01 - Briefing Estratégico da lista Onboard; cliente pelo campo Central de Clientes.";
+      abreBriefing();
       return;
     }
     if (c.painel) {
@@ -826,41 +826,6 @@
     $("lista").replaceChildren(...lista.map(p => linhaProjeto(p, false)));
     $("vazio").hidden = lista.length > 0;
     $("contagem").textContent = lista.length + " de " + PROJETOS.length;
-  }
-
-  // Briefings estratégicos (view e1fq-198993 do ClickUp, lista Onboard), lidos em 30/11/2026 às 12:50.
-  // Todas as tarefas têm o mesmo nome; o cliente vem do campo "Central de Clientes (Space)".
-  // dias = dias até o vencimento na data da leitura (negativo = vencido).
-  const BRF_DADOS_TXT = "30/11/2026 às 12:50", BRF_DATA = "30/11/2026";
-  const BRIEFINGS = [{"id": "86akunc28", "cliente": "Rede Pires", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "10/11/2026", "venc": "20/11/2026", "dias": -10, "nota": "27/11 [Melissa]: Fotos insuficientes no drive, Douglas solicitou ao cliente"}, {"id": "17u86ttrq37", "cliente": "Maragogi Praia Hotel", "squad": "Squad B", "resp": "Melissa Rocha", "inicio": "16/11/2026", "venc": "26/11/2026", "dias": -4, "nota": "27/11 [Melissa]: Fotos insuficientes no drive"}, {"id": "86ak30n73", "cliente": "Pousada Canoa Ilhabela", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Por conta de outras prioridades só conseguirei dar andamento as tarefas na quarta feira, dia 03/12"}, {"id": "86ak310m9", "cliente": "Pousada Belara Ilhabela", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86akh0ap3", "cliente": "Pôr do Sol Centro", "squad": "Squad B", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Pôr do sol centro: Cliente sem fotos no drive, não preencheu manual, nem briefing de criação."}, {"id": "17u86ttrq6h", "cliente": "Hotel Rural Vale das Nascentes", "squad": "Squad D", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Cliente ainda não preencheu o briefing de criação"}, {"id": "17u86ttrtt5", "cliente": "Hotel Ascona", "squad": "Squad C", "resp": "Melissa Rocha", "inicio": "23/11/2026", "venc": "03/12/2026", "dias": 3, "nota": "27/11 [Melissa]: sem fotos no drive"}, {"id": "86ak951qu", "cliente": "Da Vinci Hotel", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86akk3ew6", "cliente": "Hotel Extrema Club", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Cliente está inadimplente"}, {"id": "86akra486", "cliente": "Mimo da Mata", "squad": "Squad C", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Cliente sem fotos no drive"}, {"id": "17u86ttrttx", "cliente": "Marechal Plaza Hotel", "squad": "Squad D", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Sem fotos no drive"}, {"id": "17u86ttrzk1", "cliente": "Chales Cachoeira da Serra", "squad": "Squad D", "resp": "Melissa Rocha", "inicio": "25/11/2026", "venc": "05/12/2026", "dias": 5, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86akuauwz", "cliente": "Hotel Fazenda JeCaVa", "squad": "Squad C", "resp": "Melissa Rocha", "inicio": "27/11/2026", "venc": "07/12/2026", "dias": 7, "nota": "30/11 [Melissa]: De 79 perguntas do manual de funcionamento, 61 não foram preenchidas, aguardando o preenchimento completo para dar andamento ao projeto."}, {"id": "86ajt5mre", "cliente": "Cais do Porto", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "30/11/2026", "venc": "10/12/2026", "dias": 10, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86aj9jxcv", "cliente": "Hotel Porto Luar", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "30/11/2026", "venc": "10/12/2026", "dias": 10, "nota": "27/11 [Melissa]: Cliente paralizado por inadimplência."}];
-  const PROXIMO = 3; // dias até o vencimento para contar como próximo
-  BRIEFINGS.sort((a, b) => a.dias - b.dias);
-  BRIEFINGS.forEach(b => { b.nivel = b.dias < 0 ? "critico" : b.dias <= PROXIMO ? "atencao" : ""; });
-  const BRF_ATRASADOS = BRIEFINGS.filter(b => b.dias < 0);
-  const BRF_PROXIMOS = BRIEFINGS.filter(b => b.dias >= 0 && b.dias <= PROXIMO);
-  function alertasBriefing() {
-    const nomes = l => l.map(b => b.cliente).join(", "), r = [];
-    if (BRF_ATRASADOS.length) r.push({ nivel: "critico", projeto: "Briefing", data: BRF_DATA, view: "briefing",
-      titulo: BRF_ATRASADOS.length + (BRF_ATRASADOS.length === 1 ? " briefing está fora do prazo" : " briefings estão fora do prazo"),
-      detalhe: nomes(BRF_ATRASADOS) + ". O mais atrasado venceu há " + (-BRF_ATRASADOS[0].dias) + " dias." });
-    if (BRF_PROXIMOS.length) r.push({ nivel: "atencao", projeto: "Briefing", data: BRF_DATA, view: "briefing",
-      titulo: BRF_PROXIMOS.length + (BRF_PROXIMOS.length === 1 ? " briefing vence" : " briefings vencem") + " nos próximos " + PROXIMO + " dias",
-      detalhe: nomes(BRF_PROXIMOS) + "." });
-    return r;
-  }
-  function renderBriefing() {
-    const prazo = b => el("span", "prazo " + b.nivel, b.dias < -1 ? "Vencido há " + (-b.dias) + " dias" : b.dias === -1 ? "Venceu ontem"
-      : b.dias === 0 ? "Vence hoje" : b.dias === 1 ? "Vence amanhã" : "Vence em " + b.dias + " dias");
-    const link = b => { const a = el("a", null, b.cliente); a.href = "https://app.clickup.com/t/" + b.id; a.target = "_blank"; a.rel = "noopener"; return a; };
-    $("n-brf").textContent = BRIEFINGS.length + " briefings";
-    $("brf-tiles").replaceChildren(...[
-      [BRF_ATRASADOS.length, "fora do prazo", "crit"],
-      [BRF_PROXIMOS.length, "vencem em até " + PROXIMO + " dias", "warn"],
-      [BRIEFINGS.length - BRF_ATRASADOS.length - BRF_PROXIMOS.length, "com prazo folgado", ""]
-    ].map(([n, t, c]) => { const d = el("div", "card tile"); d.append(el("b", c, n), el("span", null, t)); return d; }));
-    $("tb-brf").replaceChildren(...BRIEFINGS.map(b => linha([
-      { node: link(b) }, { t: b.squad, cls: "nw" }, { t: b.resp, cls: "nw" }, { t: b.venc, cls: "num" }, { node: prazo(b) }, { t: b.nota, cls: "nota" }
-    ])));
   }
 
   const ROTULO = { critico: "Crítico", atencao: "Atenção" };
@@ -1333,7 +1298,6 @@
     const g = JSON.parse(localStorage.getItem(PROX_GUARDA) || "null");
     if (g && g.hojeIso >= PROX.hojeIso && Array.isArray(g.dados)) Object.assign(PROX, { dados: g.dados, hojeIso: g.hojeIso, dadosTxt: g.dadosTxt });
   } catch (e) {}
-  const MUITO_PROX = 14, PROX_DIAS = 30;
   function etapaProx(st) {
     st = String(st || "").toLowerCase();
     if (st === "inbox") return ["inbox", "Na fila (inbox) · ainda não começou"];
@@ -1341,7 +1305,7 @@
     if (st.includes("aprova")) return ["aprova", "Em aprovação"];
     return ["prod", "Em produção"];
   }
-  function classificaProx(x, hoje) {
+  function classificaProx(x, hoje, MUITO_PROX = 14, PROX_DIAS = 30) {
     const dias = Math.round((Date.parse(x.entrega + "T00:00:00-03:00") - hoje) / diaMs);
     const [et, etTxt] = etapaProx(x.status);
     let nivel, tag, cls;
@@ -1352,10 +1316,12 @@
     else { nivel = 3; tag = "No prazo"; cls = "ok"; }
     return Object.assign({}, x, { dias, et, etTxt, nivel, tag, cls });
   }
-  let proxFiltro = null;
-  function montaProx() {
-    const raiz = $("prox-painel"), hoje = Date.parse(PROX.hojeIso + "T00:00:00-03:00");
-    const D = PROX.dados.map(x => classificaProx(x, hoje)).sort((a, b) => a.dias - b.dias || a.nome.localeCompare(b.nome));
+  const PROX_CFG = { sites: { src: PROX, raizId: "prox-painel", tlId: "prox-tl", um: "site", varios: "sites", muito: 14, prox: 30, hzMin: 45, guarda: PROX_GUARDA, filtro: null } };
+  function montaProx(cf) {
+    cf = cf || PROX_CFG.sites;
+    const P = cf.src, MUITO_PROX = cf.muito, PROX_DIAS = cf.prox;
+    const raiz = $(cf.raizId), hoje = Date.parse(P.hojeIso + "T00:00:00-03:00");
+    const D = P.dados.map(x => classificaProx(x, hoje, MUITO_PROX, PROX_DIAS)).sort((a, b) => a.dias - b.dias || a.nome.localeCompare(b.nome));
     const cor = c => getComputedStyle(raiz).getPropertyValue(c).trim() || getComputedStyle(document.documentElement).getPropertyValue(c).trim();
     const dm = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
     const quando = x => x.dias < 0 ? "venceu há " + nDias(-x.dias) : x.dias === 0 ? "entrega hoje" : "faltam " + nDias(x.dias);
@@ -1365,12 +1331,12 @@
 
     // barra de atualização
     const barra = el("div", "atualiza"), info = el("p", "sub");
-    info.append(D.length + " sites na view do ClickUp · dados de ", el("b", null, PROX.dadosTxt));
+    info.append(D.length + " " + cf.varios + " na view do ClickUp · dados de ", el("b", null, P.dadosTxt));
     const bt = el("button", "btn-atualiza"); bt.type = "button";
     bt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>';
     bt.append(document.createTextNode("Atualizar agora"));
     const msg = el("p", "atualiza-msg"); msg.setAttribute("role", "status");
-    bt.addEventListener("click", () => atualizarProx(bt, msg));
+    bt.addEventListener("click", () => atualizarProx(bt, msg, cf));
     barra.append(info, bt); raiz.append(barra, msg);
 
     // 1. atenção agora: contagem regressiva dos que pedem ação
@@ -1416,12 +1382,12 @@
       const qt = D.filter(x => x.nivel === g.n).length;
       const c = el("button", "kpi"); c.type = "button";
       c.style.setProperty("--k", "var(" + g.k + ")");
-      c.setAttribute("aria-pressed", String(proxFiltro === g.n));
+      c.setAttribute("aria-pressed", String(cf.filtro === g.n));
       const bar = el("div", "kpi-bar"), i = el("i"); bar.appendChild(i);
       const v = el("span", "kpi-v", semMovimento ? qt : 0); v.dataset.alvo = qt;
       c.append(el("span", "kpi-l", g.l), v, bar, el("span", "kpi-s", g.s));
       requestAnimationFrame(() => { i.style.width = (D.length ? Math.round(qt / D.length * 100) : 0) + "%"; });
-      c.addEventListener("click", () => { proxFiltro = proxFiltro === g.n ? null : g.n; montaProx(); $("prox-tl").scrollIntoView({ behavior: "smooth", block: "start" }); });
+      c.addEventListener("click", () => { cf.filtro = cf.filtro === g.n ? null : g.n; montaProx(cf); $(cf.tlId).scrollIntoView({ behavior: "smooth", block: "start" }); });
       res.appendChild(c);
     });
     raiz.appendChild(res);
@@ -1443,8 +1409,8 @@
       return [s, b];
     };
     const legEt = '<span><i class="lg-crit"></i>Na fila (não começou)</span><span><i style="background:var(--info)"></i>Em produção</span><span><i class="lg-warn"></i>Com o cliente</span>';
-    const [s1, b1] = caixa("Entregas por semana", "quantos sites entregam em cada semana, por etapa", legEt + '<span><i style="background:var(--crit-bg);outline:1px dashed var(--crit)"></i>até ' + MUITO_PROX + ' dias</span>');
-    const [s2, b2] = caixa("Em que etapa estão", "todos os " + D.length + " sites da view");
+    const [s1, b1] = caixa("Entregas por semana", "quantos " + cf.varios + " entregam em cada semana, por etapa", legEt + '<span><i style="background:var(--crit-bg);outline:1px dashed var(--crit)"></i>até ' + MUITO_PROX + ' dias</span>');
+    const [s2, b2] = caixa("Em que etapa estão", "todos os " + D.length + " " + cf.varios + " da view");
     charts.append(s1, s2); raiz.appendChild(charts);
 
     function semanas() {
@@ -1465,7 +1431,7 @@
         if (t < B[0].a) i = 0; if (i < 0) i = B.length - 1;
         B[i].l.push(x);
       });
-      const max = Math.max(4, ...B.map(s => s.l.length)), cw = (W - esq) / B.length, y = v => base - v / max * (base - top);
+      const max = Math.max(4, Math.ceil(Math.max(...B.map(s => s.l.length)) * 1.2)), cw = (W - esq) / B.length, y = v => base - v / max * (base - top);
       const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Sites por semana de entrega" });
       // zona de até 14 dias
       const fimZona = hoje + (MUITO_PROX + 1) * diaMs, xz = esq + Math.min(B.length, (fimZona - B[0].a) / (7 * diaMs)) * cw;
@@ -1486,7 +1452,7 @@
         g.append(sv("text", { x: bx + w / 2, y: base + 18, "text-anchor": "middle", style: i === 0 ? "font-weight:600" : "" }, s.n));
         const fila = s.l.filter(x => x.et === "inbox");
         dica(g, ["Semana de " + dm(new Date(s.a + 12 * 3600000).toISOString().slice(0, 10)),
-          s.l.length + (s.l.length === 1 ? " site" : " sites") + (fila.length ? " · " + fila.length + " ainda na fila" : "") + (s.l.length ? ": " + s.l.slice(0, 5).map(x => x.nome).join(", ") + (s.l.length > 5 ? "…" : "") : "")]);
+          s.l.length + " " + (s.l.length === 1 ? cf.um : cf.varios) + (fila.length ? " · " + fila.length + " ainda na fila" : "") + (s.l.length ? ": " + s.l.slice(0, 5).map(x => x.nome).join(", ") + (s.l.length > 5 ? "…" : "") : "")]);
         svg.append(g);
       });
       svg.append(sv("line", { x1: xHoje, x2: xHoje, y1: top - 16, y2: base, stroke: cor("--fg"), "stroke-width": 1.5, "stroke-dasharray": "3 3" }));
@@ -1513,7 +1479,7 @@
         ang += fr * 2 * Math.PI;
       });
       svg.append(sv("text", { x: cx, y: cy + 4, "text-anchor": "middle", class: "rosca-n" }, D.length));
-      svg.append(sv("text", { x: cx, y: cy + 22, "text-anchor": "middle" }, "sites"));
+      svg.append(sv("text", { x: cx, y: cy + 22, "text-anchor": "middle" }, cf.varios));
       // legenda com valores ao lado
       const lx = cx + R + 28;
       if (W - lx > 120) {
@@ -1533,12 +1499,12 @@
     }
 
     // 4. linha do tempo
-    const card = el("section", "card prox-tl"); card.id = "prox-tl";
+    const card = el("section", "card prox-tl"); card.id = cf.tlId;
     const ch = el("div", "card-head");
-    const vis = D.filter(x => proxFiltro == null || x.nivel === proxFiltro);
-    ch.append(el("h2", null, "Linha do tempo das entregas"), el("span", null, proxFiltro == null ? "do mais urgente ao mais distante" : vis.length + " de " + D.length + " · clique no quadro de novo para ver todos"));
+    const vis = D.filter(x => cf.filtro == null || x.nivel === cf.filtro);
+    ch.append(el("h2", null, "Linha do tempo das entregas"), el("span", null, cf.filtro == null ? "do mais urgente ao mais distante" : vis.length + " de " + D.length + " · clique no quadro de novo para ver todos"));
     card.appendChild(ch);
-    const HZ = Math.max(45, Math.ceil((Math.max(...D.map(x => x.dias), 0) + 3) / 15) * 15), ATRAS = 10;
+    const HZ = Math.max(cf.hzMin, Math.ceil((Math.max(...D.map(x => x.dias), 0) + 3) / 15) * 15), ATRAS = 10;
     const pos = d => (Math.max(-ATRAS, Math.min(HZ, d)) + ATRAS) / (HZ + ATRAS) * 100;
     // régua
     const regua = el("div", "tl-linha tl-regua");
@@ -1574,15 +1540,15 @@
     });
     card.appendChild(corpo);
     card.appendChild(el("p", "note prox-regra", "Em risco = ainda está na fila (inbox) e faltam " + MUITO_PROX + " dias ou menos para a entrega. " +
-      D.filter(x => x.et === "inbox").length + " de " + D.length + " sites ainda não começaram."));
+      D.filter(x => x.et === "inbox").length + " de " + D.length + " " + cf.varios + " ainda não começaram."));
     raiz.appendChild(card);
 
     const desenha = () => { semanas(); rosca(); };
     desenha();
-    if (montaProx.obs) montaProx.obs.disconnect();
+    if (cf.obs) cf.obs.disconnect();
     let ultimo = raiz.clientWidth;
-    montaProx.obs = new ResizeObserver(() => { if (Math.abs(raiz.clientWidth - ultimo) > 4) { ultimo = raiz.clientWidth; desenha(); } });
-    montaProx.obs.observe(raiz);
+    cf.obs = new ResizeObserver(() => { if (Math.abs(raiz.clientWidth - ultimo) > 4) { ultimo = raiz.clientWidth; desenha(); } });
+    cf.obs.observe(raiz);
   }
 
   // leitura ao vivo: a view do ClickUp + o nome do hotel (tarefa-mãe da subtarefa)
@@ -1602,14 +1568,16 @@
     }
     return out;
   }
-  async function atualizarProx(btn, msg) {
+  async function atualizarProx(btn, msg, c) {
+    c = c || PROX_CFG.sites;
+    const P = c.src;
     btn.disabled = true; btn.classList.add("girando"); btn.lastChild.textContent = "Atualizando…"; msg.textContent = ""; msg.className = "atualiza-msg";
     try {
       const mcp = window.claude && typeof window.claude.use === "function" ? await window.claude.use("mcp") : null;
       if (!mcp) throw { code: "sem_mcp" };
       const tarefas = [];
       for (let page = 0; page < 20;) {
-        const r = await mcp.callTool("ClickUp", "clickup_filter_tasks", { view_id: PROX.viewId, fields: ["status", "due_date"], page }, { cache: false });
+        const r = await mcp.callTool("ClickUp", "clickup_filter_tasks", { view_id: P.viewId, fields: ["status", "due_date"], page }, { cache: false });
         const p = lerPayload(r) || {};
         (p.tasks || []).forEach(t => tarefas.push(t));
         if (!p.has_more) break;
@@ -1622,19 +1590,73 @@
       if (maes.length) (await pares(mcp, maes, "tasks[*].[object_id, data.name]")).forEach(([id, n]) => { nome[id] = n; });
       const dados = tarefas.filter(t => t.due_date).map(t => ({
         id: String(t.id),
-        nome: String(nome[raiz[String(t.id)]] || t.name || "").trim(),
+        nome: String((c.nomes && c.nomes[String(t.id)]) || nome[raiz[String(t.id)]] || t.name || "").replace("🏨", "").trim(),
         status: String(t.status || "").trim().toLowerCase(),
         entrega: brt(new Date(+t.due_date)).toISOString().slice(0, 10)
       }));
       const iso = brt(new Date()).toISOString();
       const novo = { dados, hojeIso: iso.slice(0, 10), dadosTxt: iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) + " às " + iso.slice(11, 16) };
-      Object.assign(PROX, novo);
-      try { localStorage.setItem(PROX_GUARDA, JSON.stringify(novo)); } catch (e) {}
-      montaProx();
+      Object.assign(P, novo);
+      try { localStorage.setItem(c.guarda, JSON.stringify(novo)); } catch (e) {}
+      montaProx(c);
+      if (c.depois) c.depois();
     } catch (e) {
       btn.disabled = false; btn.classList.remove("girando"); btn.lastChild.textContent = "Atualizar agora";
       msg.textContent = msgErro(e); msg.className = "atualiza-msg erro";
     }
+  }
+
+  // ---------- Conteúdo › Briefing (view do ClickUp e1fq-198993, tarefas "01 - Briefing Estratégico" da lista Onboard) ----------
+  // Usa o mesmo painel de Próximos entregáveis. Todas as tarefas têm o mesmo nome: o cliente veio do campo
+  // "Central de Clientes (Space)" na leitura de 30/11; ao atualizar pela página, cliente novo usa o nome da tarefa-raiz do onboard.
+  const BRF = {
+    viewId: "e1fq-198993",
+    hojeIso: "2026-11-30", dadosTxt: "30/11/2026 às 12:50",
+    dados: [{"id": "86akunc28", "nome": "Rede Pires", "status": "inbox", "entrega": "2026-11-20"}, {"id": "17u86ttrq37", "nome": "Maragogi Praia Hotel", "status": "inbox", "entrega": "2026-11-26"}, {"id": "86ak30n73", "nome": "Pousada Canoa Ilhabela", "status": "inbox", "entrega": "2026-12-01"}, {"id": "86ak310m9", "nome": "Pousada Belara Ilhabela", "status": "inbox", "entrega": "2026-12-01"}, {"id": "86akh0ap3", "nome": "Pôr do Sol Centro", "status": "inbox", "entrega": "2026-12-01"}, {"id": "17u86ttrq6h", "nome": "Hotel Rural Vale das Nascentes", "status": "inbox", "entrega": "2026-12-01"}, {"id": "17u86ttrtt5", "nome": "Hotel Ascona", "status": "inbox", "entrega": "2026-12-03"}, {"id": "86ak951qu", "nome": "Da Vinci Hotel", "status": "inbox", "entrega": "2026-12-04"}, {"id": "86akk3ew6", "nome": "Hotel Extrema Club", "status": "inbox", "entrega": "2026-12-04"}, {"id": "86akra486", "nome": "Mimo da Mata", "status": "inbox", "entrega": "2026-12-04"}, {"id": "17u86ttrttx", "nome": "Marechal Plaza Hotel", "status": "inbox", "entrega": "2026-12-04"}, {"id": "17u86ttrzk1", "nome": "Chales Cachoeira da Serra", "status": "inbox", "entrega": "2026-12-05"}, {"id": "86akuauwz", "nome": "Hotel Fazenda JeCaVa", "status": "inbox", "entrega": "2026-12-07"}, {"id": "86ajt5mre", "nome": "Cais do Porto", "status": "inbox", "entrega": "2026-12-10"}, {"id": "86aj9jxcv", "nome": "Hotel Porto Luar", "status": "inbox", "entrega": "2026-12-10"}]
+  };
+  // squad, responsável e último comentário (campo "Comentários Reprotel"), lidos em 30/11/2026; não mudam com o botão Atualizar
+  const BRF_EXTRA = {"86akunc28": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Fotos insuficientes no drive, Douglas solicitou ao cliente"}, "17u86ttrq37": {"squad": "Squad B", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Fotos insuficientes no drive"}, "86ak30n73": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Por conta de outras prioridades só conseguirei dar andamento as tarefas na quarta feira, dia 03/12"}, "86ak310m9": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, "86akh0ap3": {"squad": "Squad B", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Pôr do sol centro: Cliente sem fotos no drive, não preencheu manual, nem briefing de criação."}, "17u86ttrq6h": {"squad": "Squad D", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu o briefing de criação"}, "17u86ttrtt5": {"squad": "Squad C", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: sem fotos no drive"}, "86ak951qu": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, "86akk3ew6": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente está inadimplente"}, "86akra486": {"squad": "Squad C", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente sem fotos no drive"}, "17u86ttrttx": {"squad": "Squad D", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Sem fotos no drive"}, "17u86ttrzk1": {"squad": "Squad D", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, "86akuauwz": {"squad": "Squad C", "resp": "Melissa Rocha", "nota": "30/11 [Melissa]: De 79 perguntas do manual de funcionamento, 61 não foram preenchidas, aguardando o preenchimento completo para dar andamento ao projeto."}, "86ajt5mre": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, "86aj9jxcv": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente paralizado por inadimplência."}};
+  const BRF_EXTRA_TXT = "30/11/2026";
+  const BRF_NOMES = {}; BRF.dados.forEach(x => { BRF_NOMES[x.id] = x.nome; });
+  const BRF_GUARDA = "hg-brf-v1";
+  try {
+    const g = JSON.parse(localStorage.getItem(BRF_GUARDA) || "null");
+    if (g && g.hojeIso >= BRF.hojeIso && Array.isArray(g.dados)) Object.assign(BRF, { dados: g.dados, hojeIso: g.hojeIso, dadosTxt: g.dadosTxt });
+  } catch (e) {}
+  PROX_CFG.briefing = { src: BRF, raizId: "brf-prox", tlId: "brf-tl", um: "briefing", varios: "briefings", muito: 3, prox: 7, hzMin: 15,
+    guarda: BRF_GUARDA, filtro: null, nomes: BRF_NOMES, depois: () => { tabelaBriefing(); renderAlertas(); } };
+  function briefingsHoje() {
+    const c = PROX_CFG.briefing, hoje = Date.parse(BRF.hojeIso + "T00:00:00-03:00");
+    return BRF.dados.map(x => classificaProx(x, hoje, c.muito, c.prox)).sort((a, b) => a.dias - b.dias || a.nome.localeCompare(b.nome));
+  }
+  function alertasBriefing() {
+    const c = PROX_CFG.briefing, D = briefingsHoje(), data = dataBR(BRF.hojeIso), r = [];
+    const atr = D.filter(x => x.dias < 0), perto = D.filter(x => x.dias >= 0 && x.dias <= c.muito);
+    const nomes = l => l.slice(0, 5).map(x => x.nome).join(", ") + (l.length > 5 ? " e mais " + (l.length - 5) : "");
+    if (atr.length) r.push({ nivel: "critico", projeto: "Briefing", data, view: "briefing",
+      titulo: atr.length === 1 ? "1 briefing está fora do prazo" : atr.length + " briefings estão fora do prazo",
+      detalhe: nomes(atr) + ". O mais atrasado venceu há " + nDias(-atr[0].dias) + "." });
+    if (perto.length) r.push({ nivel: "atencao", projeto: "Briefing", data, view: "briefing",
+      titulo: (perto.length === 1 ? "1 briefing vence" : perto.length + " briefings vencem") + " em até " + nDias(c.muito),
+      detalhe: nomes(perto) + "." });
+    return r;
+  }
+  function tabelaBriefing() {
+    const D = briefingsHoje();
+    const prazo = x => el("span", "prazo " + (x.dias < 0 ? "critico" : x.dias <= PROX_CFG.briefing.muito ? "atencao" : ""),
+      x.dias < -1 ? "Vencido há " + (-x.dias) + " dias" : x.dias === -1 ? "Venceu ontem" : x.dias === 0 ? "Vence hoje" : x.dias === 1 ? "Vence amanhã" : "Vence em " + x.dias + " dias");
+    const link = x => { const a = el("a", null, x.nome); a.href = "https://app.clickup.com/t/" + x.id; a.target = "_blank"; a.rel = "noopener"; return a; };
+    $("n-brf").textContent = D.length + (D.length === 1 ? " briefing" : " briefings");
+    $("tb-brf").replaceChildren(...D.map(x => {
+      const e = BRF_EXTRA[x.id] || {};
+      return linha([{ node: link(x) }, { t: e.squad || "—", cls: "nw" }, { t: e.resp || "—", cls: "nw" }, { t: dataBR(x.entrega), cls: "num" },
+        { node: prazo(x) }, { t: e.nota || "Sem comentário lido para este briefing.", cls: "nota" }]);
+    }));
+    $("brf-nota-tab").textContent = "Squad, responsável e comentário (campo Comentários Reprotel do ClickUp) foram lidos em " + BRF_EXTRA_TXT + " e não mudam com o botão Atualizar.";
+  }
+  let brfMontado = false;
+  function abreBriefing() {
+    if (!brfMontado) { montaProx(PROX_CFG.briefing); tabelaBriefing(); brfMontado = true; }
   }
 
   // ---------- Web Sites › Andamento das tarefas (view do ClickUp "TEMP | Auditoria Web") ----------

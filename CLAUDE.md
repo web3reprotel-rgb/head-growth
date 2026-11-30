@@ -33,7 +33,9 @@ A página publicada evoluiu em outras sessões além do que este arquivo descrev
 
 - `modos` preenchido: mostra abas do `intel.html` numa moldura.
 - `painel: "<chave>"`: monta um painel de lista a partir de `PAINEIS[chave]` (dados em `LISTAS`), com botão Atualizar que lê o ClickUp.
-- `briefing: true`: mostra `#brf-painel`, preenchido por `renderBriefing()` a partir de `BRIEFINGS`.
+- `briefing: true`: mostra `#brf-painel`, com o mesmo painel de Próximos entregáveis de Web Sites (`montaProx(PROX_CFG.briefing)`) e, abaixo, a tabela de comentários (`tabelaBriefing()`).
+
+**Painel de próximos entregáveis:** `montaProx(cf)` e `atualizarProx(btn, msg, cf)` servem a Web Sites e ao Briefing. Cada uso é uma entrada em `PROX_CFG` (fonte dos dados, elemento raiz, rótulos, limites de dias `muito`/`prox`, chave do `localStorage`). Para outro acompanhamento por vencimento, crie uma entrada nova em vez de copiar a função.
 
 **Dados principais** (constantes no `<script>`):
 
@@ -43,8 +45,9 @@ A página publicada evoluiu em outras sessões além do que este arquivo descrev
 | `ALERTAS` | Alertas escritos à mão. A home junta `alertasSites()`, `alertasBriefing()` e `ALERTAS` em `renderAlertas()` |
 | `SITES`, `LISTAS` | Retratos das listas do ClickUp usados por `PAINEIS` (sites, extras, blog) |
 | `PAINEIS` | Configuração de cada painel de lista: id da lista, ordem dos status, fases, regra de atraso |
-| `BRIEFINGS` | Retrato dos briefings estratégicos (id, cliente, squad, responsável, início, vencimento, `dias` até vencer, `nota`) |
-| `PROXIMO` | Dias até o vencimento para um briefing contar como próximo (3) |
+| `PROX`, `BRF` | Retratos das views de vencimento (id, nome, status, entrega) de Web Sites e do Briefing |
+| `PROX_CFG` | Configuração de cada painel de próximos entregáveis. No Briefing, muito próximo = 3 dias e próximo = 7 dias |
+| `BRF_EXTRA` | Squad, responsável e último comentário de cada briefing, por id da tarefa |
 
 ## Dados do ClickUp
 
@@ -52,12 +55,12 @@ A página publicada evoluiu em outras sessões além do que este arquivo descrev
 - **Extras:** lista Ads | SM - Arte Extra (id `900700974071`). **Blog:** lista WEB - Blog (id `13711713`).
 - **Briefing:** view `e1fq-198993`, tarefas "01 - Briefing Estratégico" da lista Onboard (id `15713331`).
 
-Os painéis de lista se atualizam pelo botão Atualizar. O Briefing é um retrato fixo e não tem esse botão, porque todas as tarefas têm o mesmo nome e o cliente vem do campo personalizado **Central de Clientes (Space)** (tipo tasks; usar o `name` do primeiro item, sem o emoji), que a busca de lista não devolve. Para atualizar o Briefing:
+Os painéis se atualizam pelo botão Atualizar, que lê o ClickUp com o acesso de quem está vendo a página.
 
-1. Buscar as tarefas pela view `e1fq-198993`.
-2. Abrir cada tarefa com os campos personalizados para ler Central de Clientes, Squad (Space) e Comentários Reprotel (vira `nota`).
-3. Recalcular `dias` = dias de hoje até o vencimento no fuso America/Sao_Paulo (negativo = vencido).
-4. Trocar `BRIEFINGS` e as constantes `BRF_DADOS_TXT` e `BRF_DATA`.
+No Briefing todas as tarefas têm o mesmo nome, então o cliente vem do campo personalizado **Central de Clientes (Space)** (tipo tasks; usar o `name` do primeiro item, sem o emoji). Esse campo não vem na busca usada pelo botão Atualizar, então:
+
+- Os nomes lidos do campo ficam em `BRF.dados` e são reaproveitados por id (`BRF_NOMES`). Para tarefa nova, o botão usa o nome da tarefa-raiz do onboard, que é o nome do cliente.
+- `BRF_EXTRA` (squad, responsável, campo Comentários Reprotel) só muda regravando o retrato: buscar as tarefas pela view, abrir cada uma com os campos personalizados e trocar `BRF`, `BRF_EXTRA` e `BRF_EXTRA_TXT`.
 
 ## Regras de conteúdo
 
