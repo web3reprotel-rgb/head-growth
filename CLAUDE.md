@@ -33,9 +33,9 @@ A página publicada evoluiu em outras sessões além do que este arquivo descrev
 
 - `modos` preenchido: mostra abas do `intel.html` numa moldura.
 - `painel: "<chave>"`: monta um painel de lista a partir de `PAINEIS[chave]` (dados em `LISTAS`), com botão Atualizar que lê o ClickUp.
-- `briefing: true`: mostra `#brf-painel`, com o mesmo painel de Próximos entregáveis de Web Sites (`montaProx(PROX_CFG.briefing)`) e, abaixo, a tabela de comentários (`tabelaBriefing()`).
+- `onb: "<chave>"`: painel do Onboard (Briefing, Social ID). `abreOnb(chave)` cria dentro de `#onb-painel` o mesmo painel de Próximos entregáveis de Web Sites (`montaProx(PROX_CFG[chave])`) e, abaixo, a tabela de comentários (`tabelaOnb(chave)`).
 
-**Painel de próximos entregáveis:** `montaProx(cf)` e `atualizarProx(btn, msg, cf)` servem a Web Sites e ao Briefing. Cada uso é uma entrada em `PROX_CFG` (fonte dos dados, elemento raiz, rótulos, limites de dias `muito`/`prox`, chave do `localStorage`). Para outro acompanhamento por vencimento, crie uma entrada nova em vez de copiar a função.
+**Painel de próximos entregáveis:** `montaProx(cf)` e `atualizarProx(btn, msg, cf)` servem a Web Sites e aos painéis do Onboard. Cada uso é uma entrada em `PROX_CFG` (fonte dos dados, elemento raiz, rótulos, limites de dias `muito`/`prox`, chave do `localStorage`). Para outro acompanhamento por vencimento, crie uma entrada nova em vez de copiar a função.
 
 **Dados principais** (constantes no `<script>`):
 
@@ -45,22 +45,25 @@ A página publicada evoluiu em outras sessões além do que este arquivo descrev
 | `ALERTAS` | Alertas escritos à mão. A home junta `alertasSites()`, `alertasBriefing()` e `ALERTAS` em `renderAlertas()` |
 | `SITES`, `LISTAS` | Retratos das listas do ClickUp usados por `PAINEIS` (sites, extras, blog) |
 | `PAINEIS` | Configuração de cada painel de lista: id da lista, ordem dos status, fases, regra de atraso |
-| `PROX`, `BRF` | Retratos das views de vencimento (id, nome, status, entrega) de Web Sites e do Briefing |
-| `PROX_CFG` | Configuração de cada painel de próximos entregáveis. No Briefing, muito próximo = 3 dias e próximo = 7 dias |
-| `BRF_EXTRA` | Squad, responsável e último comentário de cada briefing, por id da tarefa |
+| `PROX` | Retrato da view de vencimento de Web Sites (id, nome, status, entrega) |
+| `ONB` | Painéis do Onboard. Cada chave tem nome, hash, nome da tarefa, `src` (view, data e retrato) e `extra` (squad, responsável e último comentário por id) |
+| `PROX_CFG` | Configuração de cada painel de próximos entregáveis. Nos painéis do Onboard, muito próximo = 3 dias e próximo = 7 dias |
 
 ## Dados do ClickUp
 
 - **Web Sites:** lista Onboard Site (id `901328079778`).
 - **Extras:** lista Ads | SM - Arte Extra (id `900700974071`). **Blog:** lista WEB - Blog (id `13711713`).
 - **Briefing:** view `e1fq-198993`, tarefas "01 - Briefing Estratégico" da lista Onboard (id `15713331`).
+- **Social ID:** view `e1fq-229493`, tarefas "03- Criação do social ID" da mesma lista Onboard.
+
+Para outra etapa do Onboard: crie uma chave em `ONB` e um item em `CONTEUDO` com `onb: "<chave>"`. Os alertas da home saem sozinhos de `alertasOnb()`.
 
 Os painéis se atualizam pelo botão Atualizar, que lê o ClickUp com o acesso de quem está vendo a página.
 
-No Briefing todas as tarefas têm o mesmo nome, então o cliente vem do campo personalizado **Central de Clientes (Space)** (tipo tasks; usar o `name` do primeiro item, sem o emoji). Esse campo não vem na busca usada pelo botão Atualizar, então:
+Nos painéis do Onboard todas as tarefas têm o mesmo nome, então o cliente vem do campo personalizado **Central de Clientes (Space)** (tipo tasks; usar o `name` do primeiro item, sem o emoji). Esse campo não vem na busca usada pelo botão Atualizar, então:
 
-- Os nomes lidos do campo ficam em `BRF.dados` e são reaproveitados por id (`BRF_NOMES`). Para tarefa nova, o botão usa o nome da tarefa-raiz do onboard, que é o nome do cliente.
-- `BRF_EXTRA` (squad, responsável, campo Comentários Reprotel) só muda regravando o retrato: buscar as tarefas pela view, abrir cada uma com os campos personalizados e trocar `BRF`, `BRF_EXTRA` e `BRF_EXTRA_TXT`.
+- Os nomes lidos do campo ficam em `ONB[chave].src.dados` e são reaproveitados por id. Para tarefa nova, o botão usa o nome da tarefa-raiz do onboard, que é o nome do cliente.
+- `extra` (squad, responsável, campo Comentários Reprotel) só muda regravando o retrato: buscar as tarefas pela view, abrir cada uma com os campos personalizados e trocar `src`, `extra` e `extraTxt`. No Social ID o campo de comentário guarda o histórico inteiro, uma linha por data; usar só a primeira linha (a mais recente).
 
 ## Regras de conteúdo
 

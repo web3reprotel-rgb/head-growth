@@ -2,7 +2,7 @@
 <style>
   /* Próximos entregáveis */
   #view-sites .seg { margin-bottom: 18px; }
-  #prox-painel, #brf-prox { display: flex; flex-direction: column; gap: 14px; }
+  #prox-painel, .onb-prox { display: flex; flex-direction: column; gap: 14px; }
   .prox-resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .prox-resumo .kpi { cursor: pointer; font: inherit; text-align: left; transition: border-color .2s, transform .2s; }
   .prox-resumo .kpi:hover { transform: translateY(-2px); }
@@ -457,17 +457,7 @@
     <div class="seg" id="cont-modos" role="tablist" aria-label="O que ver"></div>
     <div class="embed" id="cont-embed"><iframe id="cont-frame" title="Conteúdo"></iframe></div>
     <div class="painel-lista view" id="cont-painel" hidden></div>
-    <div class="view" id="brf-painel" hidden>
-      <div class="painel-lista" id="brf-prox"></div>
-      <section class="card">
-        <div class="card-head"><h2>Por que cada briefing está parado</h2><span id="n-brf"></span></div>
-        <div class="tbl-wrap"><table>
-          <thead><tr><th>Cliente</th><th>Squad</th><th>Responsável</th><th class="num">Vencimento</th><th>Prazo</th><th>Último comentário</th></tr></thead>
-          <tbody id="tb-brf"></tbody>
-        </table></div>
-        <p class="note" id="brf-nota-tab" style="margin-top:14px"></p>
-      </section>
-    </div>
+    <div class="view" id="onb-painel" hidden></div>
     <section class="card vazio-pasta" id="cont-vazio" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>
       <strong>Pasta pronta, ainda sem painel</strong>
@@ -627,8 +617,10 @@
       desc: "Artes extras: o que está atrasado, o que espera o cliente e onde está cada tarefa.", modos: [] },
     { id: "blog", nome: "Blog", lista: "WEB - Blog", painel: "blog",
       desc: "Posts do blog: o que está atrasado, o que espera o cliente e onde está cada post.", modos: [] },
-    { id: "briefing", nome: "Briefing", lista: "Onboard", briefing: true,
-      desc: "Briefings estratégicos abertos por cliente: o que já venceu e o que vence nos próximos dias.", modos: [] }
+    { id: "briefing", nome: "Briefing", lista: "Onboard", onb: "briefing",
+      desc: "Briefings estratégicos abertos por cliente: o que já venceu e o que vence nos próximos dias.", modos: [] },
+    { id: "social-id", nome: "Social ID", lista: "Onboard", onb: "socialid",
+      desc: "Criação do Social ID por cliente: o que já venceu e o que vence nos próximos dias.", modos: [] }
   ];
   CONTEUDO.forEach(c => {
     const b = el("button");
@@ -673,13 +665,14 @@
     $("cont-titulo").textContent = c.nome;
     $("cont-desc").textContent = c.desc;
     $("cont-painel").hidden = !c.painel;
-    $("brf-painel").hidden = !c.briefing;
-    if (c.briefing) {
+    $("onb-painel").hidden = !c.onb;
+    if (c.onb) {
+      const o = ONB[c.onb];
       $("cont-embed").hidden = true; $("cont-vazio").hidden = true; $("cont-modos").hidden = true;
-      $("cont-abrir").hidden = false; $("cont-abrir").href = "https://app.clickup.com/460279/v/l/e1fq-198993";
+      $("cont-abrir").hidden = false; $("cont-abrir").href = "https://app.clickup.com/460279/v/l/" + o.src.viewId;
       $("cont-abrir").lastChild.textContent = "Abrir no ClickUp";
-      $("cont-nota").textContent = "Fonte: ClickUp, tarefas 01 - Briefing Estratégico da lista Onboard; cliente pelo campo Central de Clientes.";
-      abreBriefing();
+      $("cont-nota").textContent = "Fonte: ClickUp, tarefas " + o.tarefa + " da lista Onboard; cliente pelo campo Central de Clientes.";
+      abreOnb(c.onb);
       return;
     }
     if (c.painel) {
@@ -830,7 +823,7 @@
 
   const ROTULO = { critico: "Crítico", atencao: "Atenção" };
   function renderAlertas() {
-    const todos = alertasSites().concat(alertasBriefing(), ALERTAS);
+    const todos = alertasSites().concat(alertasOnb(), ALERTAS);
     $("sec-alertas").hidden = todos.length === 0;
     $("n-alertas").textContent = todos.length + (todos.length === 1 ? " alerta" : " alertas");
     $("alertas").replaceChildren(...todos.map(a => {
@@ -1606,57 +1599,77 @@
     }
   }
 
-  // ---------- Conteúdo › Briefing (view do ClickUp e1fq-198993, tarefas "01 - Briefing Estratégico" da lista Onboard) ----------
-  // Usa o mesmo painel de Próximos entregáveis. Todas as tarefas têm o mesmo nome: o cliente veio do campo
-  // "Central de Clientes (Space)" na leitura de 30/11; ao atualizar pela página, cliente novo usa o nome da tarefa-raiz do onboard.
-  const BRF = {
-    viewId: "e1fq-198993",
-    hojeIso: "2026-11-30", dadosTxt: "30/11/2026 às 12:50",
-    dados: [{"id": "86akunc28", "nome": "Rede Pires", "status": "inbox", "entrega": "2026-11-20"}, {"id": "17u86ttrq37", "nome": "Maragogi Praia Hotel", "status": "inbox", "entrega": "2026-11-26"}, {"id": "86ak30n73", "nome": "Pousada Canoa Ilhabela", "status": "inbox", "entrega": "2026-12-01"}, {"id": "86ak310m9", "nome": "Pousada Belara Ilhabela", "status": "inbox", "entrega": "2026-12-01"}, {"id": "86akh0ap3", "nome": "Pôr do Sol Centro", "status": "inbox", "entrega": "2026-12-01"}, {"id": "17u86ttrq6h", "nome": "Hotel Rural Vale das Nascentes", "status": "inbox", "entrega": "2026-12-01"}, {"id": "17u86ttrtt5", "nome": "Hotel Ascona", "status": "inbox", "entrega": "2026-12-03"}, {"id": "86ak951qu", "nome": "Da Vinci Hotel", "status": "inbox", "entrega": "2026-12-04"}, {"id": "86akk3ew6", "nome": "Hotel Extrema Club", "status": "inbox", "entrega": "2026-12-04"}, {"id": "86akra486", "nome": "Mimo da Mata", "status": "inbox", "entrega": "2026-12-04"}, {"id": "17u86ttrttx", "nome": "Marechal Plaza Hotel", "status": "inbox", "entrega": "2026-12-04"}, {"id": "17u86ttrzk1", "nome": "Chales Cachoeira da Serra", "status": "inbox", "entrega": "2026-12-05"}, {"id": "86akuauwz", "nome": "Hotel Fazenda JeCaVa", "status": "inbox", "entrega": "2026-12-07"}, {"id": "86ajt5mre", "nome": "Cais do Porto", "status": "inbox", "entrega": "2026-12-10"}, {"id": "86aj9jxcv", "nome": "Hotel Porto Luar", "status": "inbox", "entrega": "2026-12-10"}]
+  // ---------- Conteúdo › painéis do Onboard (Briefing, Social ID) ----------
+  // Cada painel lê uma view do ClickUp com tarefas de mesmo nome na lista Onboard e usa o mesmo painel de Próximos entregáveis.
+  // O cliente veio do campo "Central de Clientes (Space)" na leitura; ao atualizar pela página, cliente novo usa o nome da tarefa-raiz do onboard.
+  // extra = squad, responsável e último comentário (campo "Comentários Reprotel"), lidos em extraTxt; não mudam com o botão Atualizar.
+  const ONB = {
+    briefing: { nome: "Briefing", hash: "briefing", tarefa: "01 - Briefing Estratégico", um: "briefing", varios: "briefings", guarda: "hg-brf-v1",
+      src: {"viewId": "e1fq-198993", "hojeIso": "2026-11-30", "dadosTxt": "30/11/2026 às 12:50", "dados": [{"id": "86akunc28", "nome": "Rede Pires", "status": "inbox", "entrega": "2026-11-20"}, {"id": "17u86ttrq37", "nome": "Maragogi Praia Hotel", "status": "inbox", "entrega": "2026-11-26"}, {"id": "86ak30n73", "nome": "Pousada Canoa Ilhabela", "status": "inbox", "entrega": "2026-12-01"}, {"id": "86ak310m9", "nome": "Pousada Belara Ilhabela", "status": "inbox", "entrega": "2026-12-01"}, {"id": "86akh0ap3", "nome": "Pôr do Sol Centro", "status": "inbox", "entrega": "2026-12-01"}, {"id": "17u86ttrq6h", "nome": "Hotel Rural Vale das Nascentes", "status": "inbox", "entrega": "2026-12-01"}, {"id": "17u86ttrtt5", "nome": "Hotel Ascona", "status": "inbox", "entrega": "2026-12-03"}, {"id": "86ak951qu", "nome": "Da Vinci Hotel", "status": "inbox", "entrega": "2026-12-04"}, {"id": "86akk3ew6", "nome": "Hotel Extrema Club", "status": "inbox", "entrega": "2026-12-04"}, {"id": "86akra486", "nome": "Mimo da Mata", "status": "inbox", "entrega": "2026-12-04"}, {"id": "17u86ttrttx", "nome": "Marechal Plaza Hotel", "status": "inbox", "entrega": "2026-12-04"}, {"id": "17u86ttrzk1", "nome": "Chales Cachoeira da Serra", "status": "inbox", "entrega": "2026-12-05"}, {"id": "86akuauwz", "nome": "Hotel Fazenda JeCaVa", "status": "inbox", "entrega": "2026-12-07"}, {"id": "86ajt5mre", "nome": "Cais do Porto", "status": "inbox", "entrega": "2026-12-10"}, {"id": "86aj9jxcv", "nome": "Hotel Porto Luar", "status": "inbox", "entrega": "2026-12-10"}]},
+      extra: {"86akunc28": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Fotos insuficientes no drive, Douglas solicitou ao cliente"}, "17u86ttrq37": {"squad": "Squad B", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Fotos insuficientes no drive"}, "86ak30n73": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Por conta de outras prioridades só conseguirei dar andamento as tarefas na quarta feira, dia 03/12"}, "86ak310m9": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, "86akh0ap3": {"squad": "Squad B", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Pôr do sol centro: Cliente sem fotos no drive, não preencheu manual, nem briefing de criação."}, "17u86ttrq6h": {"squad": "Squad D", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu o briefing de criação"}, "17u86ttrtt5": {"squad": "Squad C", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: sem fotos no drive"}, "86ak951qu": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, "86akk3ew6": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente está inadimplente"}, "86akra486": {"squad": "Squad C", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente sem fotos no drive"}, "17u86ttrttx": {"squad": "Squad D", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Sem fotos no drive"}, "17u86ttrzk1": {"squad": "Squad D", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, "86akuauwz": {"squad": "Squad C", "resp": "Melissa Rocha", "nota": "30/11 [Melissa]: De 79 perguntas do manual de funcionamento, 61 não foram preenchidas, aguardando o preenchimento completo para dar andamento ao projeto."}, "86ajt5mre": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, "86aj9jxcv": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente paralizado por inadimplência."}}, extraTxt: "30/11/2026" },
+    socialid: { nome: "Social ID", hash: "social-id", tarefa: "03- Criação do social ID", um: "Social ID", varios: "Social IDs", guarda: "hg-sid-v1",
+      src: {"viewId": "e1fq-229493", "hojeIso": "2026-11-30", "dadosTxt": "30/11/2026 às 13:18", "dados": [{"id": "86ajt5mrj", "nome": "Cais do Porto", "status": "inbox", "entrega": "2026-12-10"}, {"id": "86ak30n7f", "nome": "Pousada Canoa Ilhabela", "status": "inbox", "entrega": "2026-12-01"}, {"id": "86ak310mf", "nome": "Pousada Belara Ilhabela", "status": "inbox", "entrega": "2026-12-01"}, {"id": "86ak951qz", "nome": "Da Vinci Hotel", "status": "inbox", "entrega": "2026-12-04"}, {"id": "86akh0apg", "nome": "Pôr do Sol Centro", "status": "inbox", "entrega": "2026-12-01"}, {"id": "86akk3ewf", "nome": "Hotel Extrema Club", "status": "inbox", "entrega": "2026-12-04"}, {"id": "86akqxybf", "nome": "Hotel Pousada Tamandaré", "status": "inbox", "entrega": "2026-10-27"}, {"id": "86akra48e", "nome": "Mimo da Mata", "status": "inbox", "entrega": "2026-12-04"}, {"id": "86akra60d", "nome": "Parque Hotel", "status": "inbox", "entrega": "2026-12-10"}, {"id": "86aku3dnw", "nome": "Novo Sol", "status": "inbox", "entrega": "2026-11-23"}, {"id": "86aku8hf1", "nome": "Hotel Saint Michel", "status": "inbox", "entrega": "2026-11-13"}, {"id": "86akuaux0", "nome": "Hotel Fazenda JeCaVa", "status": "inbox", "entrega": "2026-12-07"}, {"id": "86akunbku", "nome": "Pousada Praia dos Carneiros", "status": "inbox", "entrega": "2026-11-13"}, {"id": "86akunbt0", "nome": "Pousada Villa Monte Verde", "status": "inbox", "entrega": "2026-11-18"}, {"id": "86akunc2e", "nome": "Rede Pires", "status": "inbox", "entrega": "2026-11-20"}, {"id": "17u86ttqwmg", "nome": "Hotel Vale do Jamari", "status": "inbox", "entrega": "2026-12-04"}, {"id": "17u86ttrq3b", "nome": "Maragogi Praia Hotel", "status": "inbox", "entrega": "2026-11-26"}, {"id": "17u86ttrq6p", "nome": "Hotel Rural Vale das Nascentes", "status": "inbox", "entrega": "2026-12-01"}, {"id": "17u86ttrtta", "nome": "Hotel Ascona", "status": "inbox", "entrega": "2026-12-03"}, {"id": "17u86ttrtu0", "nome": "Marechal Plaza Hotel", "status": "inbox", "entrega": "2026-12-04"}, {"id": "17u86ttrzk2", "nome": "Chales Cachoeira da Serra", "status": "inbox", "entrega": "2026-12-05"}]},
+      extra: {"86ajt5mrj": {"squad": "Squad A", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "86ak30n7f": {"squad": "Squad A", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "86ak310mf": {"squad": "Squad A", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "86ak951qz": {"squad": "Squad A", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "86akh0apg": {"squad": "Squad B", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "86akk3ewf": {"squad": "Squad A", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "86akqxybf": {"squad": "Squad D", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando fotos do cliente"}, "86akra48e": {"squad": "Squad C", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "86akra60d": {"squad": "Squad C", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Cliente não possui imagens, somente PDFs. Aguardando imagens -  https://rai.reprotel.com.br/comunicacao/topicos-clientes/92c4de16-d595-439f-a695-644e728c22b0"}, "86aku3dnw": {"squad": "Squad A", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "86aku8hf1": {"squad": "Squad B", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando manual de marca"}, "86akuaux0": {"squad": "Squad C", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "86akunbku": {"squad": "Squad C", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "86akunbt0": {"squad": "Squad B", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "86akunc2e": {"squad": "Squad A", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "17u86ttqwmg": {"squad": "Squad B", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Prazo de entrega até 30/11"}, "17u86ttrq3b": {"squad": "Squad B", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "17u86ttrq6p": {"squad": "Squad D", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "17u86ttrtta": {"squad": "Squad C", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "17u86ttrtu0": {"squad": "Squad D", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}, "17u86ttrzk2": {"squad": "Squad D", "resp": "Giovanna Lemos", "nota": "27/11 - Giovanna - Aguardando concepção de copy"}}, extraTxt: "30/11/2026" }
   };
-  // squad, responsável e último comentário (campo "Comentários Reprotel"), lidos em 30/11/2026; não mudam com o botão Atualizar
-  const BRF_EXTRA = {"86akunc28": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Fotos insuficientes no drive, Douglas solicitou ao cliente"}, "17u86ttrq37": {"squad": "Squad B", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Fotos insuficientes no drive"}, "86ak30n73": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Por conta de outras prioridades só conseguirei dar andamento as tarefas na quarta feira, dia 03/12"}, "86ak310m9": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, "86akh0ap3": {"squad": "Squad B", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Pôr do sol centro: Cliente sem fotos no drive, não preencheu manual, nem briefing de criação."}, "17u86ttrq6h": {"squad": "Squad D", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu o briefing de criação"}, "17u86ttrtt5": {"squad": "Squad C", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: sem fotos no drive"}, "86ak951qu": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, "86akk3ew6": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente está inadimplente"}, "86akra486": {"squad": "Squad C", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente sem fotos no drive"}, "17u86ttrttx": {"squad": "Squad D", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Sem fotos no drive"}, "17u86ttrzk1": {"squad": "Squad D", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, "86akuauwz": {"squad": "Squad C", "resp": "Melissa Rocha", "nota": "30/11 [Melissa]: De 79 perguntas do manual de funcionamento, 61 não foram preenchidas, aguardando o preenchimento completo para dar andamento ao projeto."}, "86ajt5mre": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, "86aj9jxcv": {"squad": "Squad A", "resp": "Melissa Rocha", "nota": "27/11 [Melissa]: Cliente paralizado por inadimplência."}};
-  const BRF_EXTRA_TXT = "30/11/2026";
-  const BRF_NOMES = {}; BRF.dados.forEach(x => { BRF_NOMES[x.id] = x.nome; });
-  const BRF_GUARDA = "hg-brf-v1";
-  try {
-    const g = JSON.parse(localStorage.getItem(BRF_GUARDA) || "null");
-    if (g && g.hojeIso >= BRF.hojeIso && Array.isArray(g.dados)) Object.assign(BRF, { dados: g.dados, hojeIso: g.hojeIso, dadosTxt: g.dadosTxt });
-  } catch (e) {}
-  PROX_CFG.briefing = { src: BRF, raizId: "brf-prox", tlId: "brf-tl", um: "briefing", varios: "briefings", muito: 3, prox: 7, hzMin: 15,
-    guarda: BRF_GUARDA, filtro: null, nomes: BRF_NOMES, depois: () => { tabelaBriefing(); renderAlertas(); } };
-  function briefingsHoje() {
-    const c = PROX_CFG.briefing, hoje = Date.parse(BRF.hojeIso + "T00:00:00-03:00");
-    return BRF.dados.map(x => classificaProx(x, hoje, c.muito, c.prox)).sort((a, b) => a.dias - b.dias || a.nome.localeCompare(b.nome));
+  Object.keys(ONB).forEach(k => {
+    const o = ONB[k];
+    o.nomes = {}; o.src.dados.forEach(x => { o.nomes[x.id] = x.nome; });
+    try {
+      const g = JSON.parse(localStorage.getItem(o.guarda) || "null");
+      if (g && g.hojeIso >= o.src.hojeIso && Array.isArray(g.dados)) Object.assign(o.src, { dados: g.dados, hojeIso: g.hojeIso, dadosTxt: g.dadosTxt });
+    } catch (e) {}
+    PROX_CFG[k] = { src: o.src, raizId: "onb-prox-" + k, tlId: "onb-tl-" + k, um: o.um, varios: o.varios, muito: 3, prox: 7, hzMin: 15,
+      guarda: o.guarda, filtro: null, nomes: o.nomes, depois: () => { tabelaOnb(k); renderAlertas(); } };
+  });
+  function onbHoje(k) {
+    const c = PROX_CFG[k], P = ONB[k].src, hoje = Date.parse(P.hojeIso + "T00:00:00-03:00");
+    return P.dados.map(x => classificaProx(x, hoje, c.muito, c.prox)).sort((a, b) => a.dias - b.dias || a.nome.localeCompare(b.nome));
   }
-  function alertasBriefing() {
-    const c = PROX_CFG.briefing, D = briefingsHoje(), data = dataBR(BRF.hojeIso), r = [];
-    const atr = D.filter(x => x.dias < 0), perto = D.filter(x => x.dias >= 0 && x.dias <= c.muito);
-    const nomes = l => l.slice(0, 5).map(x => x.nome).join(", ") + (l.length > 5 ? " e mais " + (l.length - 5) : "");
-    if (atr.length) r.push({ nivel: "critico", projeto: "Briefing", data, view: "briefing",
-      titulo: atr.length === 1 ? "1 briefing está fora do prazo" : atr.length + " briefings estão fora do prazo",
-      detalhe: nomes(atr) + ". O mais atrasado venceu há " + nDias(-atr[0].dias) + "." });
-    if (perto.length) r.push({ nivel: "atencao", projeto: "Briefing", data, view: "briefing",
-      titulo: (perto.length === 1 ? "1 briefing vence" : perto.length + " briefings vencem") + " em até " + nDias(c.muito),
-      detalhe: nomes(perto) + "." });
+  function alertasOnb() {
+    const r = [];
+    Object.keys(ONB).forEach(k => {
+      const o = ONB[k], c = PROX_CFG[k], D = onbHoje(k), data = dataBR(o.src.hojeIso);
+      const atr = D.filter(x => x.dias < 0), perto = D.filter(x => x.dias >= 0 && x.dias <= c.muito);
+      const nomes = l => l.slice(0, 5).map(x => x.nome).join(", ") + (l.length > 5 ? " e mais " + (l.length - 5) : "");
+      const qt = n => n + " " + (n === 1 ? o.um : o.varios);
+      if (atr.length) r.push({ nivel: "critico", projeto: o.nome, data, view: o.hash,
+        titulo: qt(atr.length) + (atr.length === 1 ? " está" : " estão") + " fora do prazo",
+        detalhe: nomes(atr) + ". O mais atrasado venceu há " + nDias(-atr[0].dias) + "." });
+      if (perto.length) r.push({ nivel: "atencao", projeto: o.nome, data, view: o.hash,
+        titulo: qt(perto.length) + (perto.length === 1 ? " vence" : " vencem") + " em até " + nDias(c.muito),
+        detalhe: nomes(perto) + "." });
+    });
     return r;
   }
-  function tabelaBriefing() {
-    const D = briefingsHoje();
-    const prazo = x => el("span", "prazo " + (x.dias < 0 ? "critico" : x.dias <= PROX_CFG.briefing.muito ? "atencao" : ""),
+  function tabelaOnb(k) {
+    const o = ONB[k], D = onbHoje(k);
+    const prazo = x => el("span", "prazo " + (x.dias < 0 ? "critico" : x.dias <= PROX_CFG[k].muito ? "atencao" : ""),
       x.dias < -1 ? "Vencido há " + (-x.dias) + " dias" : x.dias === -1 ? "Venceu ontem" : x.dias === 0 ? "Vence hoje" : x.dias === 1 ? "Vence amanhã" : "Vence em " + x.dias + " dias");
     const link = x => { const a = el("a", null, x.nome); a.href = "https://app.clickup.com/t/" + x.id; a.target = "_blank"; a.rel = "noopener"; return a; };
-    $("n-brf").textContent = D.length + (D.length === 1 ? " briefing" : " briefings");
-    $("tb-brf").replaceChildren(...D.map(x => {
-      const e = BRF_EXTRA[x.id] || {};
+    $("onb-n-" + k).textContent = D.length + " " + (D.length === 1 ? o.um : o.varios);
+    $("onb-tb-" + k).replaceChildren(...D.map(x => {
+      const e = o.extra[x.id] || {};
       return linha([{ node: link(x) }, { t: e.squad || "—", cls: "nw" }, { t: e.resp || "—", cls: "nw" }, { t: dataBR(x.entrega), cls: "num" },
-        { node: prazo(x) }, { t: e.nota || "Sem comentário lido para este briefing.", cls: "nota" }]);
+        { node: prazo(x) }, { t: e.nota || "Sem comentário registrado no ClickUp.", cls: "nota" }]);
     }));
-    $("brf-nota-tab").textContent = "Squad, responsável e comentário (campo Comentários Reprotel do ClickUp) foram lidos em " + BRF_EXTRA_TXT + " e não mudam com o botão Atualizar.";
+    $("onb-nota-" + k).textContent = "Squad, responsável e comentário (campo Comentários Reprotel do ClickUp) foram lidos em " + o.extraTxt + " e não mudam com o botão Atualizar.";
   }
-  let brfMontado = false;
-  function abreBriefing() {
-    if (!brfMontado) { montaProx(PROX_CFG.briefing); tabelaBriefing(); brfMontado = true; }
+  function abreOnb(k) {
+    const o = ONB[k];
+    Object.keys(ONB).forEach(x => { const n = $("onb-" + x); if (n) n.hidden = x !== k; });
+    if (o.montado) return;
+    const box = el("div", "view"); box.id = "onb-" + k;
+    const prox = el("div", "painel-lista onb-prox"); prox.id = "onb-prox-" + k;
+    const card = el("section", "card"), head = el("div", "card-head"), cnt = el("span"); cnt.id = "onb-n-" + k;
+    head.append(el("h2", null, "Por que cada " + o.um + " está parado"), cnt);
+    const wrap = el("div", "tbl-wrap"), tb = el("table"), th = el("thead"), tr = el("tr"), body = el("tbody");
+    [["Cliente"], ["Squad"], ["Responsável"], ["Vencimento", "num"], ["Prazo"], ["Último comentário"]].forEach(([t, c]) => tr.appendChild(el("th", c, t)));
+    body.id = "onb-tb-" + k; th.appendChild(tr); tb.append(th, body); wrap.appendChild(tb);
+    const nota = el("p", "note"); nota.id = "onb-nota-" + k; nota.style.marginTop = "14px";
+    card.append(head, wrap, nota);
+    box.append(prox, card);
+    $("onb-painel").appendChild(box);
+    montaProx(PROX_CFG[k]); tabelaOnb(k); o.montado = true;
   }
 
   // ---------- Web Sites › Andamento das tarefas (view do ClickUp "TEMP | Auditoria Web") ----------
