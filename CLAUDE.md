@@ -71,4 +71,4 @@ Não há testes. Depois de alterar o script, extraia o conteúdo do `<script>` e
 
 ## Git
 
-Branch de trabalho: `claude/head-growth-platform-lke6fe`.
+Repositório: `web3reprotel-rgb/head-growth`, branch `main`.
