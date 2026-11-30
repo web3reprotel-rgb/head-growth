@@ -21,37 +21,43 @@ Restrições que valem dentro do Artifact:
 
 ## Organização do código
 
+A página publicada evoluiu em outras sessões além do que este arquivo descrevia. Antes de publicar, leia sempre a versão que está no ar: se ela for mais nova que o repositório, parta dela, senão o trabalho de outra sessão é sobrescrito.
+
+**Arquivos do artifact:** `index.html` (este repositório) e `intel.html`, uma cópia do painel Intel de Produção que só existe no artifact e é carregada dentro de Conteúdo. Publicar só o `index.html` mantém o `intel.html`. O artifact declara a capacidade `mcp` com o ClickUp, usada pelo botão Atualizar dos painéis; não passar `capabilities` no publish mantém essa declaração.
+
 **Layout:** `.shell` é um grid com o painel lateral (`.side`) e a coluna central (`main`). Abaixo de 760px o painel vira uma faixa no topo. A página não pode ter rolagem horizontal; tabelas largas ficam dentro de `.tbl-wrap`.
 
-**Views:** cada view é um `<div class="view">` dentro de `main` (`#view-inicio`, `#view-sites`, `#view-briefing`). Para criar uma view, adicione o `div`, um botão com `data-view` e `id="nav-<nome>"` no menu e uma entrada em `VIEWS` (nome → hash). O menu lateral alterna entre elas pela função `ativar()`, e `rota()` aplica o hash da URL. Botões do menu com `data-cat` filtram os projetos da home; botões com `data-view` abrem uma view.
+**Views:** `#view-inicio`, `#view-sites` (com abas internas), `#view-conteudo` e `#view-pasta`. A função `mostrar()` alterna entre elas e `rota()` aplica o hash da URL (`#web-sites`, o `id` de um item de `CONTEUDO`, ou o `id` de um projeto).
 
-**Dados**, todos em constantes no topo do `<script>`:
+**Conteúdo:** o submenu é gerado a partir de `CONTEUDO`. Cada item abre de um de três jeitos, decididos em `abrirConteudo()`:
 
-| Constante | O que é | Como alterar |
-|---|---|---|
-| `PROJETOS` | Projetos listados na home (nome, descrição, categoria, tipo, fonte, data, url) | Adicionar um item; a categoria nova aparece sozinha no menu |
-| `ALERTAS` | Cards de alerta da home. `nivel` é `critico` ou `atencao`; `projeto` liga ao projeto de origem; `view` liga a uma view interna | Adicionar um item |
-| `SITES` | Retrato da lista do ClickUp com os sites em criação (id, nome, etapa, responsável, vencimento, dias de atraso, horas na etapa atual) | Substituir pelo retrato novo |
-| `BRIEFINGS` | Retrato dos briefings estratégicos abertos (id, cliente, squad, responsável, início, vencimento, dias até vencer, último comentário) | Substituir pelo retrato novo |
-| `PROXIMO` | Dias até o vencimento para contar como próximo (3) | Ajustar o valor |
-| `LIMITE` | Horas máximas aceitas por tipo de etapa antes de marcar em vermelho | Ajustar os valores |
+- `modos` preenchido: mostra abas do `intel.html` numa moldura.
+- `painel: "<chave>"`: monta um painel de lista a partir de `PAINEIS[chave]` (dados em `LISTAS`), com botão Atualizar que lê o ClickUp.
+- `briefing: true`: mostra `#brf-painel`, preenchido por `renderBriefing()` a partir de `BRIEFINGS`.
 
-Os três alertas de Web Sites são calculados a partir de `SITES` e inseridos em `ALERTAS` com `unshift`; não são escritos à mão.
+**Dados principais** (constantes no `<script>`):
+
+| Constante | O que é |
+|---|---|
+| `PROJETOS` | Projetos listados na home e nas pastas de Categorias |
+| `ALERTAS` | Alertas escritos à mão. A home junta `alertasSites()`, `alertasBriefing()` e `ALERTAS` em `renderAlertas()` |
+| `SITES`, `LISTAS` | Retratos das listas do ClickUp usados por `PAINEIS` (sites, extras, blog) |
+| `PAINEIS` | Configuração de cada painel de lista: id da lista, ordem dos status, fases, regra de atraso |
+| `BRIEFINGS` | Retrato dos briefings estratégicos (id, cliente, squad, responsável, início, vencimento, `dias` até vencer, `nota`) |
+| `PROXIMO` | Dias até o vencimento para um briefing contar como próximo (3) |
 
 ## Dados do ClickUp
 
-A view Web Sites usa a lista **Onboard Site** (id `901328079778`, espaço Reprotel | Operacional). Os dados são um retrato fixo, sem atualização automática. Para atualizar:
+- **Web Sites:** lista Onboard Site (id `901328079778`).
+- **Extras:** lista Ads | SM - Arte Extra (id `900700974071`). **Blog:** lista WEB - Blog (id `13711713`).
+- **Briefing:** view `e1fq-198993`, tarefas "01 - Briefing Estratégico" da lista Onboard (id `15713331`).
 
-1. Buscar as tarefas abertas da lista, sem subtarefas (nome, status, responsável, vencimento).
-2. Buscar o tempo em status de cada tarefa e usar `current_status.since`.
-3. Recalcular por site: `horas` = horas corridas desde `since`; `atraso` = dias entre hoje e o vencimento, no fuso America/Sao_Paulo (positivo = vencido).
-4. Trocar `SITES` e atualizar as datas fixas no texto: a nota de fonte no fim da view e o campo `data` dos alertas.
+Os painéis de lista se atualizam pelo botão Atualizar. O Briefing é um retrato fixo e não tem esse botão, porque todas as tarefas têm o mesmo nome e o cliente vem do campo personalizado **Central de Clientes (Space)** (tipo tasks; usar o `name` do primeiro item, sem o emoji), que a busca de lista não devolve. Para atualizar o Briefing:
 
-Classificação das etapas (função `dono()`): `to do` é fila; etapas com "cliente" ou "domínio" dependem do cliente; "clarity" e "pós-publicação" são esperas programadas; o resto é etapa do time. Os limites em `LIMITE` (72h time, 168h cliente e Clarity, 720h pós-publicação) foram definidos por nós, não vêm do ClickUp.
-
-A view Briefing (menu Conteúdo) usa a view do ClickUp `e1fq-198993`: tarefas "01 - Briefing Estratégico" da lista Onboard (id `15713331`). Todas têm o mesmo nome, então o cliente vem do campo personalizado **Central de Clientes (Space)** (tipo tasks; usar o `name` do primeiro item, sem o emoji). Para atualizar: buscar as tarefas pela view, abrir cada uma com os campos personalizados, e recalcular `dias` = dias de hoje até o vencimento no fuso America/Sao_Paulo (negativo = vencido). `nota` é o campo "Comentários Reprotel". Os alertas de briefing são calculados a partir de `BRIEFINGS`.
-
-Os alertas do projeto Intel de Produção em `ALERTAS` foram copiados à mão do relatório em 21/11/2026 e também não se atualizam.
+1. Buscar as tarefas pela view `e1fq-198993`.
+2. Abrir cada tarefa com os campos personalizados para ler Central de Clientes, Squad (Space) e Comentários Reprotel (vira `nota`).
+3. Recalcular `dias` = dias de hoje até o vencimento no fuso America/Sao_Paulo (negativo = vencido).
+4. Trocar `BRIEFINGS` e as constantes `BRF_DADOS_TXT` e `BRF_DATA`.
 
 ## Regras de conteúdo
 

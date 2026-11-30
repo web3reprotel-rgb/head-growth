@@ -1,4 +1,90 @@
 <title>Head Growth</title>
+<style>
+  /* Próximos entregáveis */
+  #view-sites .seg { margin-bottom: 18px; }
+  #prox-painel { display: flex; flex-direction: column; gap: 14px; }
+  .prox-resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .prox-resumo .kpi { cursor: pointer; font: inherit; text-align: left; transition: border-color .2s, transform .2s; }
+  .prox-resumo .kpi:hover { transform: translateY(-2px); }
+  .prox-resumo .kpi[aria-pressed="true"] { border-color: var(--k); box-shadow: inset 0 0 0 1px var(--k); }
+  .prox-foco { display: flex; flex-direction: column; gap: 10px; }
+  .prox-foco-head { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+  .prox-foco-head h2 { margin: 0; font-size: 17px; }
+  .prox-foco-head span { font-size: 12.5px; color: var(--muted); }
+  .prox-foco-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .foco-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: var(--fg); text-decoration: none; animation: sobe .55s cubic-bezier(.2,.8,.2,1) both; transition: transform .2s; }
+  .foco-card:hover { transform: translateY(-2px); }
+  .foco-card.risco { border-color: color-mix(in srgb, var(--crit) 45%, var(--line)); background: linear-gradient(120deg, var(--crit-bg), var(--card) 75%); }
+  .foco-card.perto { border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+  .foco-card .anel { width: 72px; height: 72px; flex: none; }
+  .anel-arco { transition: stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); }
+  .anel-n { font-family: var(--display); font-size: 22px; font-weight: 700; }
+  .anel-s { font-size: 10px; fill: var(--muted); }
+  .foco-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; align-items: flex-start; }
+  .foco-tx b { font-size: 15.5px; }
+  .foco-tx .tag { grid-column: auto; grid-row: auto; padding: 3px 10px; font-size: 11.5px; }
+  .foco-meta { font-size: 12.5px; color: var(--muted); }
+  @keyframes sobe { from { opacity: 0; transform: translateY(8px); } }
+  .prox-charts .chart { min-width: 0; }
+  .zona-t { font-size: 11px; font-weight: 600; fill: var(--muted); }
+  .rosca-n { font-family: var(--display); font-size: 30px; font-weight: 700; fill: var(--fg); }
+  .rosca-l { font-size: 12.5px; fill: var(--muted); }
+  .rosca-v { font-family: var(--display); font-size: 17px; font-weight: 700; }
+  .prox-tl { padding-bottom: 14px; }
+  .tl-linha { display: grid; grid-template-columns: minmax(160px, 230px) minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 9px 6px; border-radius: 10px; }
+  .tl-corpo .tl-linha:nth-child(odd) { background: color-mix(in srgb, var(--hover) 55%, transparent); }
+  .tl-linha.risco { background: linear-gradient(90deg, var(--crit-bg), transparent 80%) !important; }
+  .tl-info { display: flex; flex-direction: column; min-width: 0; }
+  .tl-info a { color: var(--fg); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-info a:hover { color: var(--accent); text-decoration: underline; }
+  .tl-et { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .tl-et i { width: 8px; height: 8px; border-radius: 50%; }
+  .tl-track { position: relative; height: 30px; }
+  .tl-corpo .tl-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--line); border-radius: 2px; }
+  .tl-corpo .tl-track::after { content: ""; position: absolute; top: -9px; bottom: -9px; left: var(--x0); width: calc(var(--x14) - var(--x0)); background: color-mix(in srgb, var(--crit) 7%, transparent); border-left: 1.5px dashed color-mix(in srgb, var(--fg) 45%, transparent); pointer-events: none; }
+  .tl-fill { position: absolute; top: 50%; height: 6px; margin-top: -3px; border-radius: 6px; background: var(--k); opacity: .85; transform-origin: left center; animation: cresceX .9s cubic-bezier(.2,.8,.2,1) both; }
+  .tl-ponto { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 3px var(--card); animation: surge .5s ease both; z-index: 1; }
+  .tl-linha.risco .tl-ponto { animation: surge .5s ease both, pulsa 1.8s ease-in-out .6s infinite; }
+  @keyframes pulsa { 50% { box-shadow: 0 0 0 3px var(--card), 0 0 0 9px color-mix(in srgb, var(--crit) 25%, transparent); } }
+  .tl-rot { position: absolute; top: 50%; transform: translate(12px, -50%); display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; z-index: 2; }
+  .tl-corpo .tl-track, .tl-regua .tl-track { margin-right: 190px; }
+  .tl-rot { background: var(--card); padding: 1px 5px; border-radius: 6px; }
+  .tl-rot b { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .tl-rot .tag { grid-column: auto; grid-row: auto; padding: 2px 8px; font-size: 11px; }
+  .tl-regua { padding-top: 0; padding-bottom: 0; }
+  .tl-regua .tl-track { height: 26px; }
+  .tl-zona { position: absolute; top: 4px; bottom: 4px; background: color-mix(in srgb, var(--crit) 10%, transparent); border-radius: 6px; }
+  .tl-marca { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .tl-marca.hoje { color: var(--fg); }
+  .tl-marca:last-child { transform: translate(-100%, -50%); }
+  .prox-regra { margin: 10px 6px 0; }
+  @media (max-width: 760px) {
+    .prox-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tl-linha { grid-template-columns: minmax(0, 1fr); }
+    .tl-regua .tl-info { display: none; }
+    .tl-rot .tag { display: none; }
+    .tl-corpo .tl-track, .tl-regua .tl-track { margin-right: 128px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .foco-card, .tl-fill, .tl-ponto, .tl-linha.risco .tl-ponto { animation: none; } .anel-arco { transition: none; } }
+  #and-painel { display: flex; flex-direction: column; gap: 14px; }
+  .rank { gap: 4px; }
+  .rank-lin { display: grid; grid-template-columns: 22px 36px minmax(140px, 220px) minmax(0, 1fr) 40px; align-items: center; gap: 12px; padding: 10px 8px; border: 0; border-radius: 10px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .rank-lin:hover { background: var(--hover); }
+  .rank-lin[aria-pressed="true"] { background: var(--hover); box-shadow: inset 0 0 0 1px var(--line); }
+  .rank-pos { font-family: var(--display); font-weight: 700; color: var(--muted); text-align: center; }
+  .rank-lin:first-of-type .rank-pos { color: var(--accent); }
+  .rank-av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .rank-nome { display: flex; flex-direction: column; min-width: 0; }
+  .rank-nome b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank-nome span { font-size: 12px; color: var(--muted); }
+  .rank-trilho { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; }
+  .rank-trilho i { display: block; height: 100%; transform-origin: left center; animation: cresceX .9s cubic-bezier(.2,.8,.2,1) both; }
+  .rank-trilho i:first-child { border-radius: 7px 0 0 7px; } .rank-trilho i:last-child { border-radius: 0 7px 7px 0; }
+  .rank-tot { font-family: var(--display); font-size: 22px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .and-corpo .tl-track::after { border-left: 0; border-right: 1.5px dashed color-mix(in srgb, var(--fg) 45%, transparent); }
+  @media (max-width: 760px) { .rank-lin { grid-template-columns: 18px 32px minmax(0, 1fr) 34px; } .rank-trilho { grid-column: 3 / 5; grid-row: 2; } .rank-av { width: 32px; height: 32px; } }
+  @media (prefers-reduced-motion: reduce) { .rank-trilho i { animation: none; } }
+</style>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap">
 <style>
@@ -120,13 +206,13 @@
   td a { color: var(--fg); font-weight: 600; text-decoration: none; }
   td a:hover { color: var(--accent); text-decoration: underline; }
   td.over { color: var(--crit); font-weight: 600; }
-  td small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
-  .dono { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 2px 8px; background: var(--hover); white-space: nowrap; }
-
   .prazo { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; background: var(--hover); }
   .prazo.critico { color: var(--crit); background: var(--crit-bg); }
   .prazo.atencao { color: var(--warn); background: var(--warn-bg); }
+  td.nw { white-space: nowrap; }
   td.nota { color: var(--muted); min-width: 220px; max-width: 420px; }
+  td small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+  .dono { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 2px 8px; background: var(--hover); white-space: nowrap; }
 
   .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
   h2 { margin: 0; font-size: 16px; font-weight: 600; }
@@ -144,6 +230,134 @@
   .btn { flex: none; font-size: 13px; font-weight: 500; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
   .row:hover .btn { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-fg); }
   .empty { margin: 0; padding: 20px 0 4px; color: var(--muted); }
+
+  /* ---- web sites ---- */
+  .resp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+  .resp a { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; color: inherit; text-decoration: none; border-top: 4px solid var(--c); }
+  .resp a:hover { border-color: var(--muted); border-top-color: var(--c); }
+  .resp b { font-family: var(--display); font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--c); }
+  .resp strong { font-size: 16px; font-weight: 600; }
+  .resp span { font-size: 13.5px; color: var(--muted); }
+  .sec-note { margin: 10px 0 0; }
+  .lista-sites { display: flex; flex-direction: column; }
+  .site { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .site:last-child { border-bottom: 0; padding-bottom: 0; }
+  .site a { color: var(--fg); font-weight: 600; font-size: 15px; text-decoration: none; overflow-wrap: anywhere; }
+  .site a:hover { color: var(--accent); text-decoration: underline; }
+  .site .meta { grid-column: 1; font-size: 13px; color: var(--muted); }
+  .site .meta b { color: var(--fg); font-weight: 500; }
+  .tag { grid-column: 2; grid-row: 1 / span 2; justify-self: end; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 5px 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tag.crit { color: var(--crit); background: var(--crit-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.ok { color: var(--muted); background: var(--hover); }
+  .vazio-ok { margin: 14px 0 0; color: var(--muted); }
+  details.gaveta > summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; }
+  details.gaveta > summary::-webkit-details-marker { display: none; }
+  details.gaveta > summary::before { content: "+ "; color: var(--accent); }
+  details.gaveta[open] > summary::before { content: "– "; }
+  details.gaveta[open] > summary { margin-bottom: 8px; }
+
+  /* ---- web sites: visual de painel ---- */
+  #view-sites, .painel-lista { --ok: #3ccf7a; --info: #6f8cff; }
+  :root[data-theme="light"] #view-sites, :root[data-theme="light"] .painel-lista { --ok: #138a4a; --info: #3554d1; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) #view-sites, :root:not([data-theme="dark"]) .painel-lista { --ok: #138a4a; --info: #3554d1; } }
+  .lista-sites.curta > .site:nth-child(n+9) { display: none; }
+  .mais { align-self: flex-start; margin-top: 12px; font: inherit; font-size: 13px; font-weight: 600; color: var(--fg); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  .mais:hover { border-color: var(--accent); color: var(--accent); }
+  .atualiza { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+  .atualiza .sub { margin: 0; }
+  .atualiza .sub b { color: var(--fg); font-weight: 600; }
+  .btn-atualiza { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  .btn-atualiza:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn-atualiza:disabled { opacity: .7; cursor: progress; }
+  .btn-atualiza svg { width: 15px; height: 15px; }
+  .btn-atualiza.girando svg { animation: gira 1s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .atualiza-msg { margin: -10px 0 0; font-size: 13px; color: var(--muted); min-height: 0; }
+  .atualiza-msg:empty { display: none; }
+  .atualiza-msg.erro { color: var(--crit); }
+  @media (prefers-reduced-motion: reduce) { .btn-atualiza.girando svg { animation: none; } }
+
+  .ticker { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 0 0 14px; height: 42px; overflow: hidden; }
+  .ticker-tag { flex: none; display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .ticker-tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pisca 1.8s ease-in-out infinite; }
+  @keyframes pisca { 50% { opacity: .25; } }
+  .ticker-win { flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+  .ticker-track { display: inline-flex; gap: 0; white-space: nowrap; animation: passa var(--dur, 60s) linear infinite; }
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+  .ticker-track span { font-size: 13.5px; color: var(--muted); padding: 0 22px; position: relative; }
+  .ticker-track span::after { content: ""; position: absolute; right: -2px; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: var(--line); transform: translateY(-50%); }
+  .ticker-track b { color: var(--fg); font-weight: 600; }
+  .ticker-track b.crit { color: var(--crit); } .ticker-track b.warn { color: var(--warn); }
+  @keyframes passa { to { transform: translateX(-50%); } }
+
+  .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; color: inherit; text-decoration: none; }
+  a.kpi:hover { border-color: var(--muted); }
+  .kpi-l { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .kpi-v { font-family: var(--display); font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--k, var(--fg)); }
+  .kpi-bar { height: 4px; border-radius: 999px; background: var(--hover); overflow: hidden; margin-top: 4px; }
+  .kpi-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--k, var(--muted)); transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
+  .kpi-s { font-size: 12px; color: var(--muted); }
+  .kpi-s b { color: var(--k, var(--fg)); font-weight: 700; }
+
+  .charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .chart { padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .ch-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
+  .ch-head span { font-size: 12px; color: var(--muted); }
+  .ch-body { position: relative; min-height: 120px; }
+  .ch-body svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .ch-body svg, .ch-body svg rect, .ch-body svg text { stroke: none; stroke-width: 0; }
+  .ch-body .grid-l { stroke: var(--line); stroke-width: 1; }
+  .ch-body text { font-family: var(--font); fill: var(--muted); font-size: 11px; }
+  .ch-body .v { fill: var(--fg); font-weight: 700; font-size: 12px; }
+  .grid-l { stroke: var(--line); stroke-dasharray: 2 4; }
+  .bar { transform-box: fill-box; transform-origin: left center; animation: cresceX .9s cubic-bezier(.2,.8,.2,1) both; }
+  .col { transform-box: fill-box; transform-origin: center bottom; animation: cresceY .9s cubic-bezier(.2,.8,.2,1) both; }
+  .fade { animation: surge .6s ease both; }
+  @keyframes cresceX { from { transform: scaleX(0); } }
+  @keyframes cresceY { from { transform: scaleY(0); } }
+  @keyframes surge { from { opacity: 0; } }
+  .hit { cursor: pointer; }
+  .hit:hover rect { filter: brightness(1.18); }
+  .legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+  .legenda span { display: inline-flex; align-items: center; gap: 7px; }
+  .legenda i { width: 10px; height: 10px; border-radius: 3px; }
+  .lg-crit { background: var(--crit); } .lg-warn { background: var(--warn); } .lg-ok { background: var(--ok); }
+  .lg-line { width: 16px !important; height: 0 !important; border-top: 2px dashed var(--crit); border-radius: 0 !important; }
+  .tip { position: fixed; z-index: 30; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; line-height: 1.45; box-shadow: 0 10px 30px #0006; opacity: 0; transition: opacity .12s; max-width: 260px; }
+  .tip.on { opacity: 1; }
+  .tip strong { display: block; font-size: 13px; }
+
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .charts { grid-template-columns: minmax(0, 1fr); } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi-v { font-size: 28px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track { animation: none; } .ticker-win { overflow-x: auto; }
+    .bar, .col, .fade, .ticker-tag i { animation: none; } .kpi-bar i { transition: none; }
+  }
+
+  /* ---- pasta: painel aberto dentro da plataforma ---- */
+  .pasta-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 20px; flex-wrap: wrap; }
+  .pasta-head > div { min-width: 0; }
+  a.go { text-decoration: none; }
+  .embed { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--card); }
+  .embed iframe { display: block; width: 100%; height: 70vh; border: 0; }
+
+  .nav .seta { width: 14px; height: 14px; margin-left: auto; color: var(--muted); transition: transform .15s; }
+  .nav button[aria-expanded="true"] .seta { transform: rotate(90deg); }
+  .subnav { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 4px 19px; padding-left: 10px; border-left: 1px solid var(--line); }
+  .subnav button { padding: 7px 10px; font-size: 13.5px; }
+  .subnav button .ponto { width: 7px; height: 7px; border-radius: 2px; background: var(--muted); flex: none; }
+  .subnav button[aria-pressed="true"] .ponto { background: var(--accent); }
+  .seg { display: inline-flex; align-self: flex-start; gap: 4px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .seg button { font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 9px; padding: 8px 16px; cursor: pointer; }
+  .seg button:hover { color: var(--fg); }
+  .seg button[aria-selected="true"] { background: var(--accent-fill); color: var(--accent-fg); }
+  .vazio-pasta { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 48px 20px; border-style: dashed; }
+  .vazio-pasta svg { width: 34px; height: 34px; color: var(--muted); }
+  .vazio-pasta strong { font-size: 16px; }
+  .vazio-pasta p { margin: 0; color: var(--muted); max-width: 52ch; }
+  @media (max-width: 760px) { .subnav { flex-direction: row; flex-wrap: wrap; margin: 0; padding: 0; border: 0; width: 100%; } }
 
   button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -170,13 +384,11 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 9h18M7 13h6M7 16h4"/></svg>
         Web Sites <span class="n" id="n-sites"></span>
       </button>
-    </nav>
-    <nav class="nav" aria-label="Conteúdo">
-      <p class="nav-title">Conteúdo</p>
-      <button type="button" id="nav-briefing" data-view="briefing" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8a1 1 0 0 1 1 1v15H7V5a1 1 0 0 1 1-1zM10 4V3h4v1M10 10h4M10 14h4"/></svg>
-        Briefing <span class="n" id="n-briefing"></span>
+      <button type="button" id="nav-conteudo" data-grupo="conteudo" aria-pressed="false" aria-expanded="false" aria-controls="sub-conteudo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 11h8M8 15h8M8 7h4"/></svg>
+        Conteúdo <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </button>
+      <div class="subnav" id="sub-conteudo" hidden></div>
     </nav>
     <nav class="nav" id="nav-cats" aria-label="Categorias">
       <p class="nav-title">Categorias</p>
@@ -210,64 +422,77 @@
     <section class="card" aria-live="polite">
       <div class="card-head"><h2 id="titulo-lista">Projetos</h2><span id="contagem"></span></div>
       <div id="lista"></div>
-      <p class="empty" id="vazio" hidden>Nenhum projeto encontrado. Limpe a busca ou volte para Início.</p>
+      <p class="empty" id="vazio" hidden>Nenhum projeto encontrado. Limpe a busca.</p>
     </section>
    </div>
 
    <div class="view" id="view-sites" hidden>
-    <header>
-      <p class="kicker">Web Sites</p>
-      <h1>Criação de sites</h1>
-      <p class="sub" id="sites-resumo"></p>
+    <header class="ws-head">
+      <div>
+        <p class="kicker">Web Sites</p>
+        <h1 id="ws-titulo">Quais sites estão atrasados e quais esperam o cliente?</h1>
+      </div>
     </header>
-    <div class="tiles" id="sites-tiles"></div>
-
-    <section class="card" id="sec-atrasados">
-      <div class="card-head"><h2>Fora do prazo</h2><span id="n-atrasados"></span></div>
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>Site</th><th>Etapa</th><th>Responsável</th><th class="num">Venceu em</th><th class="num">Atraso</th></tr></thead>
-        <tbody id="tb-atrasados"></tbody>
-      </table></div>
-    </section>
-
-    <section class="card" id="sec-parados">
-      <div class="card-head"><h2>Parados há mais tempo na etapa</h2><span id="n-parados"></span></div>
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>Site</th><th>Etapa</th><th>Depende de</th><th>Responsável</th><th class="num">Parado há</th></tr></thead>
-        <tbody id="tb-parados"></tbody>
-      </table></div>
-      <p class="note" style="margin-top:14px">Horas corridas desde que o site entrou na etapa atual, incluindo noites e fins de semana. Em vermelho, quem passou do limite: 3 dias em etapa do time, 7 dias aguardando o cliente ou validando o Clarity, 30 dias no pós-publicação.</p>
-    </section>
-
-    <section class="card" id="sec-fila">
-      <div class="card-head"><h2>Na fila, sem iniciar</h2><span id="n-fila"></span></div>
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>Site</th><th>Responsável</th><th class="num">Vencimento</th><th class="num">Na fila há</th></tr></thead>
-        <tbody id="tb-fila"></tbody>
-      </table></div>
-    </section>
-
-    <p class="note">Fonte: ClickUp, lista Onboard Site, 55 sites abertos. Dados de 21/11/2026 às 19:04; não se atualizam sozinhos.</p>
+    <div class="seg" id="ws-abas" role="tablist" aria-label="O que ver em Web Sites">
+      <button type="button" role="tab" data-aba="painel" aria-selected="true">Atrasos e cliente</button>
+      <button type="button" role="tab" data-aba="proximos" aria-selected="false">Próximos entregáveis</button>
+      <button type="button" role="tab" data-aba="andamento" aria-selected="false">Andamento das tarefas</button>
+    </div>
+    <div class="painel-lista view" id="sites-painel"></div>
+    <div class="painel-lista view" id="prox-painel" hidden></div>
+    <div class="painel-lista view" id="and-painel" hidden></div>
    </div>
 
-   <div class="view" id="view-briefing" hidden>
-    <header>
-      <p class="kicker">Conteúdo</p>
-      <h1>Briefing</h1>
-      <p class="sub" id="brf-resumo"></p>
+   <div class="view" id="view-conteudo" hidden>
+    <header class="pasta-head">
+      <div>
+        <p class="kicker">Conteúdo</p>
+        <h1 id="cont-titulo"></h1>
+        <p class="sub" id="cont-desc"></p>
+      </div>
+      <a class="go" id="cont-abrir" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>Abrir em nova aba
+      </a>
     </header>
-    <div class="tiles" id="brf-tiles"></div>
-
-    <section class="card">
-      <div class="card-head"><h2>Briefings por vencimento</h2><span id="n-brf"></span></div>
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>Cliente</th><th>Squad</th><th>Responsável</th><th class="num">Vencimento</th><th>Prazo</th><th>Último comentário</th></tr></thead>
-        <tbody id="tb-brf"></tbody>
-      </table></div>
-      <p class="note" style="margin-top:14px">Vencimento próximo é o que vence em até 3 dias. O comentário é o campo Comentários Reprotel da tarefa no ClickUp.</p>
+    <div class="seg" id="cont-modos" role="tablist" aria-label="O que ver"></div>
+    <div class="embed" id="cont-embed"><iframe id="cont-frame" title="Conteúdo"></iframe></div>
+    <div class="painel-lista view" id="cont-painel" hidden></div>
+    <div class="view" id="brf-painel" hidden>
+      <div class="tiles" id="brf-tiles"></div>
+      <section class="card">
+        <div class="card-head"><h2>Briefings por vencimento</h2><span id="n-brf"></span></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Cliente</th><th>Squad</th><th>Responsável</th><th class="num">Vencimento</th><th>Prazo</th><th>Último comentário</th></tr></thead>
+          <tbody id="tb-brf"></tbody>
+        </table></div>
+        <p class="note" style="margin-top:14px">Vencimento próximo é o que vence em até 3 dias. O comentário é o campo Comentários Reprotel da tarefa no ClickUp.</p>
+      </section>
+    </div>
+    <section class="card vazio-pasta" id="cont-vazio" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>
+      <strong>Pasta pronta, ainda sem painel</strong>
+      <p id="cont-vazio-txt"></p>
     </section>
+    <p class="note" id="cont-nota"></p>
+   </div>
 
-    <p class="note">Fonte: ClickUp, tarefas 01 - Briefing Estratégico da lista Onboard; cliente pelo campo Central de Clientes. Dados de 30/11/2026 às 12:50; não se atualizam sozinhos.</p>
+   <div class="view" id="view-pasta" hidden>
+    <header class="pasta-head">
+      <div>
+        <p class="kicker">Categoria</p>
+        <h1 id="pasta-titulo"></h1>
+        <p class="sub" id="pasta-desc"></p>
+      </div>
+      <a class="go" id="pasta-abrir" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>Abrir em nova aba
+      </a>
+    </header>
+    <div class="embed" id="pasta-embed" hidden><iframe id="pasta-frame" title=""></iframe></div>
+    <section class="card" id="pasta-link" hidden>
+      <div class="card-head"><h2>Painel</h2><span>abre em outra aba</span></div>
+      <div id="pasta-lista"></div>
+    </section>
+    <p class="note" id="pasta-nota"></p>
    </div>
   </main>
 </div>
@@ -276,16 +501,22 @@
   // Para adicionar um projeto, inclua um item nesta lista.
   const PROJETOS = [
     {
+      id: "intel-de-producao",
       nome: "Intel de Produção",
-      descricao: "Gargalos de produção por lista do ClickUp: em que etapa do funil as tarefas mais travam e quem concentra o maior tempo parado.",
-      categoria: "Produção", tipo: "Relatório", fonte: "ClickUp", atualizado: "21/11/2026",
-      url: "https://claude.ai/artifact/WU8iuSdhrJ9UD5r2uF6Bi8"
+      descricao: "Onde as tarefas travam e se as metas do mês vão ser batidas, com os gráficos abertos aqui dentro.",
+      tipo: "Relatório", fonte: "ClickUp", atualizado: "23/11/2026",
+      url: "https://claude.ai/artifact/WU8iuSdhrJ9UD5r2uF6Bi8",
+      // cópia do painel publicada junto com esta página (arquivo intel.html)
+      embed: "intel.html",
+      nota: "Esta é uma cópia do painel feita em 23/11/2026 às 09h. O original se atualiza sozinho quatro vezes por dia; para ver o mais recente, use \"Abrir em nova aba\"."
     },
     {
+      id: "analise-das-dailys",
       nome: "Análise das Dailys",
-      descricao: "Dashboard de acompanhamento das reuniões diárias da Reprotel.",
-      categoria: "Rituais", tipo: "Dashboard", fonte: "Reuniões", atualizado: "18/11/2026",
-      url: "https://claude.ai/artifact/DsppcXjMzSy3g2R5bE4KcA"
+      descricao: "Notas das reuniões diárias de WEB e de Conteúdo e a condução de cada coordenador.",
+      tipo: "Dashboard", fonte: "Reuniões", atualizado: "18/11/2026",
+      url: "https://claude.ai/artifact/DsppcXjMzSy3g2R5bE4KcA",
+      nota: "Este painel ainda não abre aqui dentro: ele usa um formato de dashboard que só roda na página própria."
     }
   ];
 
@@ -311,63 +542,40 @@
     }
   ];
 
-  const SITES = [{"id": "17u86ttrtg6", "nome": "Marechal Plaza Hotel", "etapa": "to do", "resp": "", "venc": null, "atraso": null, "horas": 73}, {"id": "17u86ttrtfz", "nome": "Hotel Ascona", "etapa": "to do", "resp": "", "venc": null, "atraso": null, "horas": 73}, {"id": "17u86ttrrhm", "nome": "Hotel Passarim - Plano Estratégico", "etapa": "aprovação reprotel", "resp": "Marcos Aparecido", "venc": "19/11/2026", "atraso": 2, "horas": 45}, {"id": "17u86ttrpw8", "nome": "Hotel Rural Vale das Nascentes", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 121}, {"id": "17u86ttrpvb", "nome": "Maragogi Praia Hotel", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 121}, {"id": "17u86ttrju4", "nome": "Novo Prado - Novo Site", "etapa": "to do", "resp": "Marcos Aparecido", "venc": "24/11/2026", "atraso": -3, "horas": 197}, {"id": "17u86ttrekx", "nome": "Pousada Belara Ilhabela", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 272}, {"id": "17u86ttrekt", "nome": "Pousada Canoa Ilhabela", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 272}, {"id": "17u86ttrekr", "nome": "Cais do Porto", "etapa": "to do", "resp": "", "venc": "17/01/2027", "atraso": -57, "horas": 272}, {"id": "17u86ttra0f", "nome": "Hotel Extrema Club", "etapa": "to do", "resp": "", "venc": "17/01/2027", "atraso": -57, "horas": 390}, {"id": "17u86ttr5p5", "nome": "Azeda Boutique Hotel", "etapa": "ag. cliente home/cont.", "resp": "Marcos Aparecido", "venc": "04/01/2027", "atraso": -44, "horas": 80}, {"id": "17u86ttqwb7", "nome": "Hotel Durma Bem", "etapa": "to do", "resp": "", "venc": "21/12/2026", "atraso": -30, "horas": 724}, {"id": "17u86ttqwb5", "nome": "Hotel Vale do Jamari", "etapa": "to do", "resp": "", "venc": "17/01/2027", "atraso": -57, "horas": 724}, {"id": "86akunbva", "nome": "Rede Pires", "etapa": "to do", "resp": "", "venc": "09/01/2027", "atraso": -49, "horas": 773}, {"id": "86akunbgh", "nome": "Pousada Villa Monte Verde", "etapa": "conteúdo site", "resp": "Melissa Rocha", "venc": "07/01/2027", "atraso": -47, "horas": 93}, {"id": "86akunb61", "nome": "Le Chataeu", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 773}, {"id": "86akuauqw", "nome": "Hotel Fazenda JeCaVa", "etapa": "to do", "resp": "", "venc": "16/01/2027", "atraso": -56, "horas": 943}, {"id": "86aku8fu8", "nome": "Hotel Saint Michel (Site do Cliente)", "etapa": "check-list site", "resp": "Marcos Aparecido", "venc": "02/01/2027", "atraso": -42, "horas": 58}, {"id": "86aku8frh", "nome": "Pousada Iandê Patacho", "etapa": "apresentação home", "resp": "Marcos Aparecido", "venc": "22/12/2026", "atraso": -31, "horas": 76}, {"id": "86aku8940", "nome": "Pousada Iandê", "etapa": "apresentação home", "resp": "Marcos Aparecido", "venc": "22/12/2026", "atraso": -31, "horas": 98}, {"id": "86aktd55x", "nome": "Novo Site - Apple House Paraty", "etapa": "alterar site", "resp": "Raphael Boff", "venc": null, "atraso": null, "horas": 58}, {"id": "86akracue", "nome": "Pousada Vilarejo Oficial", "etapa": "ag. cliente home/cont.", "resp": "Marcos Aparecido", "venc": "02/01/2027", "atraso": -42, "horas": 293}, {"id": "86akra5qa", "nome": "Parque Hotel", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 1249}, {"id": "86akra3yp", "nome": "Mimo da Mata", "etapa": "to do", "resp": "", "venc": "17/01/2027", "atraso": -57, "horas": 1249}, {"id": "86akr5r2n", "nome": "Casa de Praia", "etapa": "aguardando cliente", "resp": "Marcos Aparecido", "venc": "19/12/2026", "atraso": -28, "horas": 54}, {"id": "86akr5q15", "nome": "POUSADA Casa do Forte", "etapa": "aguardando cliente", "resp": "Marcos Aparecido", "venc": "19/12/2026", "atraso": -28, "horas": 54}, {"id": "86akqxxw9", "nome": "Hotel Pousada Tamandaré", "etapa": "ag. cliente home/cont.", "resp": "Giovanna Lemos", "venc": "08/01/2027", "atraso": -48, "horas": 395}, {"id": "86akqxxfp", "nome": "Hotel Corais de Tambaú", "etapa": "criação de home", "resp": "Raphael Boff", "venc": "02/01/2027", "atraso": -42, "horas": 75}, {"id": "86akqxwvy", "nome": "Hotel Corais de Manaíra", "etapa": "criação de home", "resp": "Raphael Boff", "venc": "15/01/2027", "atraso": -55, "horas": 75}, {"id": "86akquyyd", "nome": "Hotel Catavento", "etapa": "agendar reunião", "resp": "Marcos Aparecido", "venc": "20/12/2026", "atraso": -29, "horas": 125}, {"id": "86akqj06v", "nome": "Estrada Real | Upsell | Site", "etapa": "aprovação reprotel", "resp": "Marcos Aparecido", "venc": "27/11/2026", "atraso": -6, "horas": 54}, {"id": "86akhfz79", "nome": "San Marino Hotel", "etapa": "validar clarity (7 dias)", "resp": "Kaiky Ferreira", "venc": "24/11/2026", "atraso": -3, "horas": 99}, {"id": "86akh5ky4", "nome": "Pousada Terras Altas Visconde Mauá", "etapa": "agendar reunião", "resp": "Marcos Aparecido", "venc": "27/11/2026", "atraso": -6, "horas": 196}, {"id": "86akaqgnu", "nome": "Por do Sol Centro", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 1921}, {"id": "86akap367", "nome": "Irerê | LP voltada para casais/românticos", "etapa": "ag. ajuste cliente h/cont", "resp": "Marcos Aparecido", "venc": "23/11/2026", "atraso": -2, "horas": 77}, {"id": "86ak9qz4x", "nome": "Pôr do Sol", "etapa": "ag. cliente home/cont.", "resp": "Melissa Rocha", "venc": "02/01/2027", "atraso": -42, "horas": 225}, {"id": "86ak9cg2h", "nome": "Pousada Residencial Maragogi", "etapa": "pós-publicação (30 dias)", "resp": "Marcos Aparecido", "venc": "11/12/2026", "atraso": -20, "horas": 247}, {"id": "86ak951a7", "nome": "Da Vinci Hotel", "etapa": "to do", "resp": "", "venc": "17/01/2027", "atraso": -57, "horas": 1953}, {"id": "86ak8jrrr", "nome": "Naalt Hotel", "etapa": "aguardando cliente", "resp": "Marcos Aparecido", "venc": "01/11/2026", "atraso": 20, "horas": 418}, {"id": "86ak4p622", "nome": "Hotel Gallant", "etapa": "validar clarity (7 dias)", "resp": "Kaiky Ferreira", "venc": "20/11/2026", "atraso": 1, "horas": 195}, {"id": "86ak4p5ey", "nome": "Belém Soft hotel", "etapa": "pós-publicação (30 dias)", "resp": "Marcos Aparecido", "venc": "05/12/2026", "atraso": -14, "horas": 390}, {"id": "86ak3ku18", "nome": "Benção Hotel", "etapa": "aguardando cliente", "resp": "Marcos Aparecido", "venc": "03/10/2026", "atraso": 49, "horas": 99}, {"id": "86ak00fqv", "nome": "Anacardier Hotel", "etapa": "aguardando cliente", "resp": "Raphael Boff", "venc": "25/12/2026", "atraso": -34, "horas": 78}, {"id": "86ajxz0bd", "nome": "Hotel Canadá", "etapa": "validar clarity (7 dias)", "resp": "Kaiky Ferreira", "venc": "26/11/2026", "atraso": -5, "horas": 50}, {"id": "86ajvnyrj", "nome": "Rede Locanda", "etapa": "aguardando cliente", "resp": "Raphael Boff", "venc": "15/11/2026", "atraso": 6, "horas": 78}, {"id": "86ajvnyr3", "nome": "Pousada Lençois Maranhense", "etapa": "validar clarity (7 dias)", "resp": "João Guimarães", "venc": "19/11/2026", "atraso": 2, "horas": 386}, {"id": "86ajvnyqu", "nome": "Hotel Dominguez Plaza", "etapa": "check-list site", "resp": "Lane", "venc": "19/11/2026", "atraso": 2, "horas": 107}, {"id": "86ajvnyq5", "nome": "Collegare Hotel", "etapa": "ag. ajuste cliente h/cont", "resp": "Marcos Aparecido", "venc": "15/11/2026", "atraso": 6, "horas": 1208}, {"id": "86ajvnypy", "nome": "VR Pousadas", "etapa": "to do", "resp": "", "venc": "15/01/2027", "atraso": -55, "horas": 2123}, {"id": "86ajvnypu", "nome": "Pousada Maracabana", "etapa": "validar clarity (7 dias)", "resp": "João Guimarães", "venc": "24/11/2026", "atraso": -3, "horas": 93}, {"id": "86ajvnynx", "nome": "Minha Louca Paixão", "etapa": "apontamento domínio", "resp": "Marcos Aparecido", "venc": "07/10/2026", "atraso": 45, "horas": 221}, {"id": "86ajvnyn4", "nome": "Pousada Figueira da Serra", "etapa": "pós-publicação (30 dias)", "resp": "Marcos Aparecido", "venc": "09/12/2026", "atraso": -18, "horas": 297}, {"id": "86ajvnym0", "nome": "Primar Plaza Hotel", "etapa": "validar clarity (7 dias)", "resp": "João Guimarães", "venc": "19/11/2026", "atraso": 2, "horas": 418}, {"id": "86ajvnykv", "nome": "Hotel Porto Luar", "etapa": "to do", "resp": "", "venc": "16/01/2027", "atraso": -56, "horas": 2123}, {"id": "86ajvnxub", "nome": "Pousada Recanto das Árvores", "etapa": "to do", "resp": "", "venc": "31/12/2026", "atraso": -40, "horas": 2139}];
-  const LIMITE = { "Time": 72, "Cliente": 168, "Clarity": 168, "Pós-publicação": 720 };
-  function dono(e) {
-    if (e === "to do") return "Fila";
-    if (/cliente|domínio/.test(e)) return "Cliente";
-    if (/clarity/.test(e)) return "Clarity";
-    if (/pós-publicação/.test(e)) return "Pós-publicação";
-    return "Time";
+  // Lista "Onboard Site" do ClickUp (901328079778), lida em 23/11/2026 às 09:27.
+  // ordem = posição do status no fluxo; horas = tempo no status atual na hora da leitura.
+  const DADOS_DE = "2026-11-23", DADOS_TXT = "23/11/2026 às 09:27";
+  const SITES = [{"id": "17u86ttrtg6", "nome": "Marechal Plaza Hotel", "etapa": "to do", "ordem": 0, "resp": "", "venc": null, "horas": 111}, {"id": "17u86ttrtfz", "nome": "Hotel Ascona", "etapa": "to do", "ordem": 0, "resp": "", "venc": null, "horas": 111}, {"id": "17u86ttrrhm", "nome": "Hotel Passarim - Plano Estratégico", "etapa": "aprovação reprotel", "ordem": 14, "resp": "Marcos Aparecido", "venc": "2026-11-23", "horas": 83}, {"id": "17u86ttrpw8", "nome": "Hotel Rural Vale das Nascentes", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-15", "horas": 159}, {"id": "17u86ttrpvb", "nome": "Maragogi Praia Hotel", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-15", "horas": 159}, {"id": "17u86ttrju4", "nome": "Novo Prado - Novo Site", "etapa": "to do", "ordem": 0, "resp": "Marcos Aparecido", "venc": "2026-11-24", "horas": 235}, {"id": "17u86ttrekx", "nome": "Pousada Belara Ilhabela", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-15", "horas": 310}, {"id": "17u86ttrekt", "nome": "Pousada Canoa Ilhabela", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-15", "horas": 310}, {"id": "17u86ttrekr", "nome": "Cais do Porto", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-17", "horas": 310}, {"id": "17u86ttra0f", "nome": "Hotel Extrema Club", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-17", "horas": 428}, {"id": "17u86ttr5p5", "nome": "Azeda Boutique Hotel", "etapa": "ag. cliente home/cont.", "ordem": 7, "resp": "Marcos Aparecido", "venc": "2027-01-04", "horas": 118}, {"id": "17u86ttqwb7", "nome": "Hotel Durma Bem", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2026-12-21", "horas": 762}, {"id": "17u86ttqwb5", "nome": "Hotel Vale do Jamari", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-17", "horas": 762}, {"id": "86akunbva", "nome": "Rede Pires", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-09", "horas": 811}, {"id": "86akunbgh", "nome": "Pousada Villa Monte Verde", "etapa": "alterar texto site", "ordem": 9, "resp": "Melissa Rocha", "venc": "2027-01-07", "horas": 0}, {"id": "86akunb61", "nome": "Le Chataeu", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-15", "horas": 811}, {"id": "86akuauqw", "nome": "Hotel Fazenda JeCaVa", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-16", "horas": 982}, {"id": "86aku8fu8", "nome": "Hotel Saint Michel (Site do Cliente)", "etapa": "check-list site", "ordem": 23, "resp": "Marcos Aparecido", "venc": "2027-01-02", "horas": 96}, {"id": "86aku8frh", "nome": "Pousada Iandê Patacho", "etapa": "apresentação home", "ordem": 6, "resp": "Marcos Aparecido", "venc": "2026-12-22", "horas": 115}, {"id": "86aku8940", "nome": "Pousada Iandê", "etapa": "apresentação home", "ordem": 6, "resp": "Marcos Aparecido", "venc": "2026-12-22", "horas": 136}, {"id": "86aktd55x", "nome": "Novo Site - Apple House Paraty", "etapa": "alterar site", "ordem": 15, "resp": "Raphael Boff", "venc": null, "horas": 96}, {"id": "86akracue", "nome": "Pousada Vilarejo Oficial", "etapa": "ag. cliente home/cont.", "ordem": 7, "resp": "Marcos Aparecido", "venc": "2027-01-02", "horas": 331}, {"id": "86akra5qa", "nome": "Parque Hotel", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-15", "horas": 1287}, {"id": "86akra3yp", "nome": "Mimo da Mata", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-17", "horas": 1287}, {"id": "86akr5r2n", "nome": "Casa de Praia", "etapa": "aguardando cliente", "ordem": 20, "resp": "Marcos Aparecido", "venc": "2026-12-19", "horas": 92}, {"id": "86akr5q15", "nome": "POUSADA Casa do Forte", "etapa": "aguardando cliente", "ordem": 20, "resp": "Marcos Aparecido", "venc": "2026-12-19", "horas": 92}, {"id": "86akqxxw9", "nome": "Hotel Pousada Tamandaré", "etapa": "ag. cliente home/cont.", "ordem": 7, "resp": "Giovanna Lemos", "venc": "2027-01-08", "horas": 434}, {"id": "86akqxxfp", "nome": "Hotel Corais de Tambaú", "etapa": "criação de home", "ordem": 5, "resp": "Raphael Boff", "venc": "2027-01-02", "horas": 114}, {"id": "86akqxwvy", "nome": "Hotel Corais de Manaíra", "etapa": "criação de home", "ordem": 5, "resp": "Raphael Boff", "venc": "2027-01-15", "horas": 114}, {"id": "86akquyyd", "nome": "Hotel Catavento", "etapa": "agendar reunião", "ordem": 16, "resp": "Marcos Aparecido", "venc": "2026-12-20", "horas": 163}, {"id": "86akqj06v", "nome": "Estrada Real | Upsell | Site", "etapa": "aprovação reprotel", "ordem": 14, "resp": "Marcos Aparecido", "venc": "2026-11-27", "horas": 92}, {"id": "86akhfz79", "nome": "San Marino Hotel", "etapa": "validar clarity (7 dias)", "ordem": 24, "resp": "Kaiky Ferreira", "venc": "2026-11-24", "horas": 138}, {"id": "86akh5ky4", "nome": "Pousada Terras Altas Visconde Mauá", "etapa": "agendar reunião", "ordem": 16, "resp": "Marcos Aparecido", "venc": "2026-11-27", "horas": 234}, {"id": "86akaqgnu", "nome": "Por do Sol Centro", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-15", "horas": 1959}, {"id": "86akap367", "nome": "Irerê | LP voltada para casais/românticos", "etapa": "ag. ajuste cliente h/cont", "ordem": 11, "resp": "Marcos Aparecido", "venc": "2026-11-25", "horas": 116}, {"id": "86ak9qz4x", "nome": "Pôr do Sol", "etapa": "ag. cliente home/cont.", "ordem": 7, "resp": "Melissa Rocha", "venc": "2027-01-02", "horas": 263}, {"id": "86ak9cg2h", "nome": "Pousada Residencial Maragogi", "etapa": "pós-publicação (30 dias)", "ordem": 25, "resp": "Marcos Aparecido", "venc": "2026-12-11", "horas": 286}, {"id": "86ak951a7", "nome": "Da Vinci Hotel", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-17", "horas": 1992}, {"id": "86ak8jrrr", "nome": "Naalt Hotel", "etapa": "aguardando cliente", "ordem": 20, "resp": "Marcos Aparecido", "venc": "2026-11-01", "horas": 457}, {"id": "86ak4p622", "nome": "Hotel Gallant", "etapa": "validar clarity (7 dias)", "ordem": 24, "resp": "Kaiky Ferreira", "venc": "2026-11-20", "horas": 234}, {"id": "86ak4p5ey", "nome": "Belém Soft hotel", "etapa": "pós-publicação (30 dias)", "ordem": 25, "resp": "Marcos Aparecido", "venc": "2026-12-05", "horas": 428}, {"id": "86ak3ku18", "nome": "Benção Hotel", "etapa": "aguardando cliente", "ordem": 20, "resp": "Marcos Aparecido", "venc": "2026-10-03", "horas": 137}, {"id": "86ak00fqv", "nome": "Anacardier Hotel", "etapa": "aguardando cliente", "ordem": 20, "resp": "Raphael Boff", "venc": "2026-12-25", "horas": 117}, {"id": "86ajxz0bd", "nome": "Hotel Canadá", "etapa": "validar clarity (7 dias)", "ordem": 24, "resp": "Kaiky Ferreira", "venc": "2026-11-26", "horas": 88}, {"id": "86ajvnyrj", "nome": "Rede Locanda", "etapa": "aguardando cliente", "ordem": 20, "resp": "Raphael Boff", "venc": "2026-11-15", "horas": 117}, {"id": "86ajvnyr3", "nome": "Pousada Lençois Maranhense", "etapa": "pós-publicação (30 dias)", "ordem": 25, "resp": "João Guimarães", "venc": "2026-12-23", "horas": 0}, {"id": "86ajvnyqu", "nome": "Hotel Dominguez Plaza", "etapa": "check-list site", "ordem": 23, "resp": "Lane", "venc": "2026-11-19", "horas": 145}, {"id": "86ajvnyq5", "nome": "Collegare Hotel", "etapa": "ag. ajuste cliente h/cont", "ordem": 11, "resp": "Marcos Aparecido", "venc": "2026-11-15", "horas": 1246}, {"id": "86ajvnypy", "nome": "VR Pousadas", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-15", "horas": 2161}, {"id": "86ajvnypu", "nome": "Pousada Maracabana", "etapa": "validar clarity (7 dias)", "ordem": 24, "resp": "João Guimarães", "venc": "2026-11-24", "horas": 132}, {"id": "86ajvnynx", "nome": "Minha Louca Paixão", "etapa": "apontamento domínio", "ordem": 21, "resp": "Marcos Aparecido", "venc": "2026-10-07", "horas": 260}, {"id": "86ajvnyn4", "nome": "Pousada Figueira da Serra", "etapa": "pós-publicação (30 dias)", "ordem": 25, "resp": "Marcos Aparecido", "venc": "2026-12-09", "horas": 336}, {"id": "86ajvnym0", "nome": "Primar Plaza Hotel", "etapa": "pós-publicação (30 dias)", "ordem": 25, "resp": "João Guimarães", "venc": "2026-12-23", "horas": 0}, {"id": "86ajvnykv", "nome": "Hotel Porto Luar", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2027-01-16", "horas": 2161}, {"id": "86ajvnxub", "nome": "Pousada Recanto das Árvores", "etapa": "to do", "ordem": 0, "resp": "", "venc": "2026-12-31", "horas": 2177}];
+
+  // Fluxo da lista: antes do 12 ("desenvolvimento site") o site ainda não foi feito.
+  const DEV = 12;
+  const COM_CLIENTE = { 7: "Aprovar a home e o conteúdo", 11: "Aprovar os ajustes da home e do conteúdo", 20: "Aprovar o site pronto" };
+  function fase(o) {
+    if (o <= 1) return "Não começou";
+    if (o <= 4) return "Escrevendo o conteúdo";
+    if (o <= 6) return "Criando a home";
+    if (o === 7) return "Cliente aprovando home e conteúdo";
+    if (o <= 10) return "Ajustando home e conteúdo";
+    if (o === 11) return "Cliente aprovando os ajustes";
+    if (o <= 13) return "Desenvolvendo o site";
+    if (o <= 19) return "Revisão e ajustes do site";
+    if (o === 20) return "Cliente aprovando o site";
+    if (o === 21) return "Falta apontar o domínio";
+    return "Publicado";
   }
-  SITES.forEach(s => { s.dono = dono(s.etapa); s.estourou = s.dono !== "Fila" && s.horas > LIMITE[s.dono]; });
-  const ATRASADOS = SITES.filter(s => s.atraso > 0).sort((a, b) => b.atraso - a.atraso);
-  const ANDAMENTO = SITES.filter(s => s.dono !== "Fila").sort((a, b) => b.horas - a.horas);
-  const FILA = SITES.filter(s => s.dono === "Fila").sort((a, b) => b.horas - a.horas);
-  const ESTOURADOS = ANDAMENTO.filter(s => s.estourou);
-  const dias = h => Math.round(h / 24);
-  const FILA_ANTIGA = FILA.filter(s => s.horas >= 720);
-
-  ALERTAS.unshift(
-    {
-      nivel: "critico",
-      titulo: ATRASADOS.length + " sites estão fora do prazo de vencimento",
-      detalhe: "O mais atrasado é " + ATRASADOS[0].nome + ", " + ATRASADOS[0].atraso + " dias depois do vencimento, na etapa " + ATRASADOS[0].etapa + ".",
-      projeto: "Web Sites", data: "21/11/2026", view: "web-sites"
-    },
-    {
-      nivel: "critico",
-      titulo: ANDAMENTO[0].nome + " está parado há " + dias(ANDAMENTO[0].horas) + " dias",
-      detalhe: "São " + ANDAMENTO[0].horas.toLocaleString("pt-BR") + " horas na etapa " + ANDAMENTO[0].etapa + ". Ao todo, " + ESTOURADOS.length + " sites em andamento passaram do limite da etapa.",
-      projeto: "Web Sites", data: "21/11/2026", view: "web-sites"
-    },
-    {
-      nivel: "atencao",
-      titulo: FILA.length + " sites aguardam na fila sem iniciar",
-      detalhe: FILA_ANTIGA.length + " deles esperam há mais de 30 dias; o mais antigo, " + FILA[0].nome + ", há " + dias(FILA[0].horas) + " dias.",
-      projeto: "Web Sites", data: "21/11/2026", view: "web-sites"
-    }
-  );
-
-  const BRIEFINGS = [{"id": "86akunc28", "cliente": "Rede Pires", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "10/11/2026", "venc": "20/11/2026", "dias": -10, "nota": "27/11 [Melissa]: Fotos insuficientes no drive, Douglas solicitou ao cliente"}, {"id": "17u86ttrq37", "cliente": "Maragogi Praia Hotel", "squad": "Squad B", "resp": "Melissa Rocha", "inicio": "16/11/2026", "venc": "26/11/2026", "dias": -4, "nota": "27/11 [Melissa]: Fotos insuficientes no drive"}, {"id": "86ak30n73", "cliente": "Pousada Canoa Ilhabela", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Por conta de outras prioridades só conseguirei dar andamento as tarefas na quarta feira, dia 03/12"}, {"id": "86ak310m9", "cliente": "Pousada Belara Ilhabela", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86akh0ap3", "cliente": "Pôr do Sol Centro", "squad": "Squad B", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Pôr do sol centro: Cliente sem fotos no drive, não preencheu manual, nem briefing de criação."}, {"id": "17u86ttrq6h", "cliente": "Hotel Rural Vale das Nascentes", "squad": "Squad D", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Cliente ainda não preencheu o briefing de criação"}, {"id": "17u86ttrtt5", "cliente": "Hotel Ascona", "squad": "Squad C", "resp": "Melissa Rocha", "inicio": "23/11/2026", "venc": "03/12/2026", "dias": 3, "nota": "27/11 [Melissa]: sem fotos no drive"}, {"id": "86ak951qu", "cliente": "Da Vinci Hotel", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86akk3ew6", "cliente": "Hotel Extrema Club", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Cliente está inadimplente"}, {"id": "86akra486", "cliente": "Mimo da Mata", "squad": "Squad C", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Cliente sem fotos no drive"}, {"id": "17u86ttrttx", "cliente": "Marechal Plaza Hotel", "squad": "Squad D", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Sem fotos no drive"}, {"id": "17u86ttrzk1", "cliente": "Chales Cachoeira da Serra", "squad": "Squad D", "resp": "Melissa Rocha", "inicio": "25/11/2026", "venc": "05/12/2026", "dias": 5, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86akuauwz", "cliente": "Hotel Fazenda JeCaVa", "squad": "Squad C", "resp": "Melissa Rocha", "inicio": "27/11/2026", "venc": "07/12/2026", "dias": 7, "nota": "30/11 [Melissa]: De 79 perguntas do manual de funcionamento, 61 não foram preenchidas, aguardando o preenchimento completo para dar andamento ao projeto."}, {"id": "86ajt5mre", "cliente": "Cais do Porto", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "30/11/2026", "venc": "10/12/2026", "dias": 10, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86aj9jxcv", "cliente": "Hotel Porto Luar", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "30/11/2026", "venc": "10/12/2026", "dias": 10, "nota": "27/11 [Melissa]: Cliente paralizado por inadimplência."}];
-  const PROXIMO = 3; // dias até o vencimento para contar como próximo
-  BRIEFINGS.sort((a, b) => a.dias - b.dias);
-  BRIEFINGS.forEach(b => { b.nivel = b.dias < 0 ? "critico" : b.dias <= PROXIMO ? "atencao" : ""; });
-  const BRF_ATRASADOS = BRIEFINGS.filter(b => b.dias < 0);
-  const BRF_PROXIMOS = BRIEFINGS.filter(b => b.dias >= 0 && b.dias <= PROXIMO);
-  const nomes = l => l.map(b => b.cliente).join(", ");
-  if (BRF_ATRASADOS.length) ALERTAS.unshift({
-    nivel: "critico",
-    titulo: BRF_ATRASADOS.length + (BRF_ATRASADOS.length === 1 ? " briefing está fora do prazo" : " briefings estão fora do prazo"),
-    detalhe: nomes(BRF_ATRASADOS) + ". O mais atrasado venceu há " + (-BRF_ATRASADOS[0].dias) + " dias.",
-    projeto: "Briefing", data: "30/11/2026", view: "briefing"
+  const diaMs = 86400000;
+  const hojeMs = Date.parse(DADOS_DE + "T00:00:00-03:00");
+  SITES.forEach(s => {
+    s.atraso = s.venc ? Math.round((hojeMs - Date.parse(s.venc + "T00:00:00-03:00")) / diaMs) : null;
+    s.fase = fase(s.ordem);
+    s.diasEtapa = s.horas == null ? null : Math.floor(s.horas / 24);
   });
-  if (BRF_PROXIMOS.length) ALERTAS.unshift({
-    nivel: "atencao",
-    titulo: BRF_PROXIMOS.length + (BRF_PROXIMOS.length === 1 ? " briefing vence" : " briefings vencem") + " nos próximos " + PROXIMO + " dias",
-    detalhe: nomes(BRF_PROXIMOS) + ".",
-    projeto: "Briefing", data: "30/11/2026", view: "briefing"
-  });
+  const ATRASADOS = SITES.filter(s => s.atraso > 0 && s.ordem < DEV).sort((a, b) => b.atraso - a.atraso);
+  const ATRASADOS_FEITOS = SITES.filter(s => s.atraso > 0 && s.ordem >= DEV);
+  const CLIENTE = SITES.filter(s => COM_CLIENTE[s.ordem]).sort((a, b) => (b.horas || 0) - (a.horas || 0));
+  const CLIENTE_7 = CLIENTE.filter(s => s.diasEtapa >= 7);
+  const dataBR = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "Sem data";
+  const nDias = n => n + (n === 1 ? " dia" : " dias");
 
   const ICONES = {
     "Relatório": "M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h6",
@@ -376,7 +584,6 @@
   const PASTA = "M3 7a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z";
 
   const $ = id => document.getElementById(id);
-  let categoria = "Todos";
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -398,77 +605,285 @@
   $("resumo").textContent = plural(PROJETOS.length) + " centralizados aqui.";
   $("n-todos").textContent = PROJETOS.length;
 
-  [...new Set(PROJETOS.map(p => p.categoria))].forEach(c => {
+  // cada projeto é uma pasta em Categorias
+  PROJETOS.forEach(p => {
     const b = el("button");
-    b.type = "button"; b.dataset.cat = c; b.setAttribute("aria-pressed", "false");
-    b.append(icone(PASTA), c, el("span", "n", PROJETOS.filter(p => p.categoria === c).length));
+    b.type = "button"; b.dataset.pasta = p.id; b.setAttribute("aria-pressed", "false");
+    b.append(icone(PASTA), p.nome);
     $("nav-cats").appendChild(b);
   });
-  const botoes = document.querySelectorAll(".nav button");
-  const VIEWS = { inicio: "", sites: "web-sites", briefing: "briefing" };
-  function ativar(b) {
-    const v = b.dataset.view || "inicio";
-    botoes.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    Object.keys(VIEWS).forEach(k => { $("view-" + k).hidden = k !== v; });
-    if (v === "inicio") { categoria = b.dataset.cat; render(); }
+  let botoes = document.querySelectorAll(".nav button");
+
+  // pastas de Conteúdo: cada uma mostra as abas certas do painel Intel
+  const INTEL_URL = "https://claude.ai/artifact/WU8iuSdhrJ9UD5r2uF6Bi8";
+  const CONTEUDO = [
+    { id: "cont-plan", nome: "Cont. Plan", lista: "Ads | SM - Cont. Plan.",
+      desc: "Planejamento de conteúdo: onde as tarefas travam e se o planejamento do mês fica pronto no prazo.",
+      modos: [["Onde trava", "conteudo"], ["Meta do mês", "meta-conteudo"]] },
+    { id: "cont-art", nome: "Cont. Art", lista: "Ads & Emkt | Arte Plan.",
+      desc: "Artes planejadas: onde as tarefas travam e se as cinco metas do mês vão ser batidas.",
+      modos: [["Onde trava", "arte-planejada"], ["Meta do mês", "meta-arte"]] },
+    { id: "extras", nome: "Extras", lista: "Ads | SM - Arte Extra", painel: "extras",
+      desc: "Artes extras: o que está atrasado, o que espera o cliente e onde está cada tarefa.", modos: [] },
+    { id: "blog", nome: "Blog", lista: "WEB - Blog", painel: "blog",
+      desc: "Posts do blog: o que está atrasado, o que espera o cliente e onde está cada post.", modos: [] },
+    { id: "briefing", nome: "Briefing", lista: "Onboard", briefing: true,
+      desc: "Briefings estratégicos abertos por cliente: o que já venceu e o que vence nos próximos dias.", modos: [] }
+  ];
+  CONTEUDO.forEach(c => {
+    const b = el("button");
+    b.type = "button"; b.dataset.cont = c.id; b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "ponto"), c.nome);
+    $("sub-conteudo").appendChild(b);
+  });
+  const subnav = $("sub-conteudo"), navCont = $("nav-conteudo");
+  function abreMenuConteudo(aberto) { subnav.hidden = !aberto; navCont.setAttribute("aria-expanded", String(aberto)); }
+
+  // liga uma moldura com o painel Intel: tema, altura automática e, se pedido, sem a barra de abas
+  function ligaMoldura(fr, semAbas) {
+    let obs = null;
+    fr.addEventListener("load", () => {
+      try {
+        const d = fr.contentDocument;
+        if (!d || !d.body || !fr.getAttribute("src")) return;
+        if (semAbas) {
+          const st = d.createElement("style");
+          st.textContent = ".app .tabbar, .app .hero-kicker { display: none !important; } .app.simple .wrap { padding-top: 22px; }";
+          d.head.appendChild(st);
+        }
+        const tema = document.documentElement.getAttribute("data-theme");
+        if (tema) d.documentElement.setAttribute("data-theme", tema);
+        const wrap = d.querySelector(".app .wrap"), app = d.querySelector(".app");
+        const ajusta = () => {
+          const alto = wrap && app
+            ? wrap.offsetTop + wrap.offsetHeight + (parseFloat(d.defaultView.getComputedStyle(app).paddingBottom) || 0)
+            : d.documentElement.scrollHeight;
+          fr.style.height = Math.ceil(alto) + "px";
+        };
+        if (obs) obs.disconnect();
+        obs = new ResizeObserver(ajusta);
+        obs.observe(wrap || d.body);
+        ajusta();
+      } catch (e) {}
+    });
+  }
+  const contFrame = $("cont-frame");
+  ligaMoldura(contFrame, true);
+  function abrirConteudo(c, modo) {
+    $("cont-titulo").textContent = c.nome;
+    $("cont-desc").textContent = c.desc;
+    $("cont-painel").hidden = !c.painel;
+    $("brf-painel").hidden = !c.briefing;
+    if (c.briefing) {
+      $("cont-embed").hidden = true; $("cont-vazio").hidden = true; $("cont-modos").hidden = true;
+      $("cont-abrir").hidden = false; $("cont-abrir").href = "https://app.clickup.com/460279/v/l/e1fq-198993";
+      $("cont-abrir").lastChild.textContent = "Abrir no ClickUp";
+      $("cont-nota").textContent = "Fonte: ClickUp, tarefas 01 - Briefing Estratégico da lista Onboard; cliente pelo campo Central de Clientes. Dados de " + BRF_DADOS_TXT + "; não se atualizam sozinhos.";
+      renderBriefing();
+      return;
+    }
+    if (c.painel) {
+      $("cont-embed").hidden = true; $("cont-vazio").hidden = true; $("cont-modos").hidden = true;
+      $("cont-abrir").hidden = false; $("cont-abrir").href = "https://app.clickup.com/460279/v/li/" + PAINEIS[c.painel].listaId;
+      $("cont-abrir").lastChild.textContent = "Abrir no ClickUp";
+      $("cont-nota").textContent = "";
+      abrePainel(c.painel);
+      return;
+    }
+    $("cont-abrir").lastChild.textContent = "Abrir em nova aba";
+    const temPainel = c.modos.length > 0;
+    $("cont-embed").hidden = !temPainel;
+    $("cont-vazio").hidden = temPainel;
+    $("cont-modos").hidden = c.modos.length < 2;
+    $("cont-abrir").hidden = !temPainel;
+    $("cont-nota").textContent = temPainel ? "Lista do ClickUp: " + c.lista + ". Cópia do painel Intel de Produção de 23/11/2026 às 09h." : "";
+    if (!temPainel) { $("cont-vazio-txt").textContent = "Me diga de qual lista do ClickUp vêm os posts do blog que eu monto o painel aqui."; return; }
+    const atual = c.modos.find(m => m[1] === modo) || c.modos[0];
+    $("cont-abrir").href = INTEL_URL + "#" + atual[1];
+    $("cont-modos").replaceChildren(...c.modos.map(m => {
+      const b = el("button", null, m[0]);
+      b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(m === atual));
+      b.addEventListener("click", () => abrirConteudo(c, m[1]));
+      return b;
+    }));
+    const src = "intel.html#" + atual[1];
+    if (contFrame.getAttribute("src") === null) { contFrame.setAttribute("src", src); return; }
+    try {
+      if (contFrame.contentWindow && contFrame.contentDocument && contFrame.contentDocument.readyState !== "loading" && contFrame.contentDocument.querySelector(".app")) {
+        contFrame.contentWindow.location.hash = atual[1];
+        contFrame.contentWindow.scrollTo(0, 0);
+        return;
+      }
+    } catch (e) {}
+    contFrame.setAttribute("src", src);
+  }
+
+  const frame = $("pasta-frame");
+  let observador = null;
+  frame.addEventListener("load", () => {
+    try {
+      const d = frame.contentDocument;
+      if (!d || !d.body || !frame.getAttribute("src")) return;
+      const tema = document.documentElement.getAttribute("data-theme");
+      if (tema) d.documentElement.setAttribute("data-theme", tema);
+      // a moldura acompanha a altura do painel, para a página rolar como uma só
+      const wrap = d.querySelector(".app .wrap");
+      const app = d.querySelector(".app");
+      const ajusta = () => {
+        const alto = wrap && app
+          ? wrap.offsetTop + wrap.offsetHeight + (parseFloat(d.defaultView.getComputedStyle(app).paddingBottom) || 0)
+          : d.documentElement.scrollHeight;
+        frame.style.height = Math.ceil(alto) + "px";
+      };
+      if (observador) observador.disconnect();
+      observador = new ResizeObserver(ajusta);
+      observador.observe(wrap || d.body);
+      ajusta();
+    } catch (e) {}
+  });
+
+  function abrirPasta(p) {
+    $("pasta-titulo").textContent = p.nome;
+    $("pasta-desc").textContent = p.descricao;
+    $("pasta-abrir").href = p.url;
+    $("pasta-nota").textContent = p.nota || "";
+    $("pasta-embed").hidden = !p.embed;
+    $("pasta-link").hidden = !!p.embed;
+    if (p.embed) {
+      frame.title = p.nome;
+      if (frame.getAttribute("src") !== p.embed) { frame.style.height = ""; frame.setAttribute("src", p.embed); }
+    } else {
+      $("pasta-lista").replaceChildren(linhaProjeto(p, true));
+    }
+  }
+
+  botoes = document.querySelectorAll(".nav button");
+  function mostrar(view, botao, projeto) {
+    botoes.forEach(x => x.setAttribute("aria-pressed", String(x === botao || (view === "conteudo" && x === navCont))));
+    $("view-inicio").hidden = view !== "inicio";
+    $("view-sites").hidden = view !== "sites";
+    $("view-pasta").hidden = view !== "pasta";
+    $("view-conteudo").hidden = view !== "conteudo";
+    if (view === "conteudo") { abreMenuConteudo(true); abrirConteudo(projeto); }
+    if (view === "pasta" && projeto) abrirPasta(projeto);
+    if (view === "inicio") render();
+  }
+  function alvoDe(b) {
+    if (b.dataset.view === "sites") return "#web-sites";
+    if (b.dataset.cont) return "#" + b.dataset.cont;
+    if (b.dataset.grupo === "conteudo") return "#" + CONTEUDO[0].id;
+    if (b.dataset.pasta) return "#" + b.dataset.pasta;
+    return "";
+  }
+  function rota() {
+    const h = String(location.hash || "").replace(/^#/, "");
+    const p = PROJETOS.find(x => x.id === h);
+    const c = CONTEUDO.find(x => x.id === h || (h === "conteudo" && x === CONTEUDO[0]));
+    if (h === "web-sites" || h === "proximos-entregaveis" || h === "andamento-tarefas") { mostrar("sites", $("nav-sites")); abaSites({ "proximos-entregaveis": "proximos", "andamento-tarefas": "andamento" }[h] || "painel"); }
+    else if (c) mostrar("conteudo", document.querySelector('.nav button[data-cont="' + c.id + '"]'), c);
+    else if (p) mostrar("pasta", document.querySelector('.nav button[data-pasta="' + p.id + '"]'), p);
+    else mostrar("inicio", $("nav-inicio"));
+    window.scrollTo(0, 0);
   }
   botoes.forEach(b => b.addEventListener("click", () => {
-    ativar(b);
-    const h = VIEWS[b.dataset.view || "inicio"], alvo = h ? "#" + h : "";
-    if (location.hash !== alvo) { try { location.hash = alvo; } catch (e) {} }
+    // clicar em "Conteúdo" já aberto só fecha o submenu
+    if (b === navCont && !$("view-conteudo").hidden) { abreMenuConteudo(subnav.hidden); return; }
+    const alvo = alvoDe(b);
+    if (location.hash === alvo || (!alvo && !location.hash)) { rota(); return; }
+    try { location.hash = alvo; } catch (e) {}
+    // onde o endereço não muda (algumas visualizações), troca a tela direto
+    if (String(location.hash || "") !== alvo) {
+      const p = PROJETOS.find(x => x.id === b.dataset.pasta);
+      const c = CONTEUDO.find(x => x.id === b.dataset.cont) || (b === navCont ? CONTEUDO[0] : null);
+      if (c) mostrar("conteudo", document.querySelector('.nav button[data-cont="' + c.id + '"]'), c);
+      else mostrar(b.dataset.view === "sites" ? "sites" : p ? "pasta" : "inicio", b, p);
+    }
   }));
-  function rota() {
-    const v = Object.keys(VIEWS).find(k => VIEWS[k] && "#" + VIEWS[k] === location.hash);
-    if (v) { ativar($("nav-" + v)); window.scrollTo(0, 0); }
-    else if ($("view-inicio").hidden) ativar($("nav-inicio"));
-  }
   window.addEventListener("hashchange", rota);
 
   function filtrados() {
     const q = $("busca").value.trim().toLowerCase();
     return PROJETOS.filter(p =>
-      (categoria === "Todos" || p.categoria === categoria) &&
-      (!q || (p.nome + " " + p.descricao + " " + p.fonte + " " + p.tipo + " " + p.categoria).toLowerCase().includes(q))
+      !q || (p.nome + " " + p.descricao + " " + p.fonte + " " + p.tipo).toLowerCase().includes(q)
     );
+  }
+
+  // linha de um projeto: na Home abre a pasta aqui dentro; "fora" abre o original em outra aba
+  function linhaProjeto(p, fora) {
+    const a = el("a", "row");
+    if (fora) { a.href = p.url; a.target = "_blank"; a.rel = "noopener"; }
+    else a.href = "#" + p.id;
+    const ic = el("span", "row-icon"); ic.appendChild(icone(ICONES[p.tipo] || PASTA));
+    const t = el("div", "row-text");
+    t.append(el("strong", null, p.nome), el("p", null, p.descricao),
+      el("div", "row-meta", p.tipo + " · " + p.fonte + " · atualizado em " + p.atualizado));
+    a.append(ic, t, el("span", "btn", "Abrir"));
+    return a;
   }
 
   function render() {
     const lista = filtrados();
-    $("lista").replaceChildren(...lista.map(p => {
-      const a = el("a", "row");
-      a.href = p.url; a.target = "_blank"; a.rel = "noopener";
-      const ic = el("span", "row-icon"); ic.appendChild(icone(ICONES[p.tipo] || PASTA));
-      const t = el("div", "row-text");
-      t.append(el("strong", null, p.nome), el("p", null, p.descricao),
-        el("div", "row-meta", p.categoria + " · " + p.tipo + " · " + p.fonte + " · atualizado em " + p.atualizado));
-      a.append(ic, t, el("span", "btn", "Abrir"));
-      return a;
-    }));
+    $("lista").replaceChildren(...lista.map(p => linhaProjeto(p, false)));
     $("vazio").hidden = lista.length > 0;
     $("contagem").textContent = lista.length + " de " + PROJETOS.length;
-    $("titulo-lista").textContent = categoria === "Todos" ? "Projetos" : categoria;
-    $("filtro-atual").textContent = categoria === "Todos" ? "Todos os projetos" : categoria;
+  }
+
+  // Briefings estratégicos (view e1fq-198993 do ClickUp, lista Onboard), lidos em 30/11/2026 às 12:50.
+  // Todas as tarefas têm o mesmo nome; o cliente vem do campo "Central de Clientes (Space)".
+  // dias = dias até o vencimento na data da leitura (negativo = vencido).
+  const BRF_DADOS_TXT = "30/11/2026 às 12:50", BRF_DATA = "30/11/2026";
+  const BRIEFINGS = [{"id": "86akunc28", "cliente": "Rede Pires", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "10/11/2026", "venc": "20/11/2026", "dias": -10, "nota": "27/11 [Melissa]: Fotos insuficientes no drive, Douglas solicitou ao cliente"}, {"id": "17u86ttrq37", "cliente": "Maragogi Praia Hotel", "squad": "Squad B", "resp": "Melissa Rocha", "inicio": "16/11/2026", "venc": "26/11/2026", "dias": -4, "nota": "27/11 [Melissa]: Fotos insuficientes no drive"}, {"id": "86ak30n73", "cliente": "Pousada Canoa Ilhabela", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Por conta de outras prioridades só conseguirei dar andamento as tarefas na quarta feira, dia 03/12"}, {"id": "86ak310m9", "cliente": "Pousada Belara Ilhabela", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86akh0ap3", "cliente": "Pôr do Sol Centro", "squad": "Squad B", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Pôr do sol centro: Cliente sem fotos no drive, não preencheu manual, nem briefing de criação."}, {"id": "17u86ttrq6h", "cliente": "Hotel Rural Vale das Nascentes", "squad": "Squad D", "resp": "Melissa Rocha", "inicio": "21/11/2026", "venc": "01/12/2026", "dias": 1, "nota": "27/11 [Melissa]: Cliente ainda não preencheu o briefing de criação"}, {"id": "17u86ttrtt5", "cliente": "Hotel Ascona", "squad": "Squad C", "resp": "Melissa Rocha", "inicio": "23/11/2026", "venc": "03/12/2026", "dias": 3, "nota": "27/11 [Melissa]: sem fotos no drive"}, {"id": "86ak951qu", "cliente": "Da Vinci Hotel", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86akk3ew6", "cliente": "Hotel Extrema Club", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Cliente está inadimplente"}, {"id": "86akra486", "cliente": "Mimo da Mata", "squad": "Squad C", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Cliente sem fotos no drive"}, {"id": "17u86ttrttx", "cliente": "Marechal Plaza Hotel", "squad": "Squad D", "resp": "Melissa Rocha", "inicio": "24/11/2026", "venc": "04/12/2026", "dias": 4, "nota": "27/11 [Melissa]: Sem fotos no drive"}, {"id": "17u86ttrzk1", "cliente": "Chales Cachoeira da Serra", "squad": "Squad D", "resp": "Melissa Rocha", "inicio": "25/11/2026", "venc": "05/12/2026", "dias": 5, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86akuauwz", "cliente": "Hotel Fazenda JeCaVa", "squad": "Squad C", "resp": "Melissa Rocha", "inicio": "27/11/2026", "venc": "07/12/2026", "dias": 7, "nota": "30/11 [Melissa]: De 79 perguntas do manual de funcionamento, 61 não foram preenchidas, aguardando o preenchimento completo para dar andamento ao projeto."}, {"id": "86ajt5mre", "cliente": "Cais do Porto", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "30/11/2026", "venc": "10/12/2026", "dias": 10, "nota": "27/11 [Melissa]: Cliente ainda não preencheu manual de funcionamento, nem o briefing de criação (sem fotos no drive)"}, {"id": "86aj9jxcv", "cliente": "Hotel Porto Luar", "squad": "Squad A", "resp": "Melissa Rocha", "inicio": "30/11/2026", "venc": "10/12/2026", "dias": 10, "nota": "27/11 [Melissa]: Cliente paralizado por inadimplência."}];
+  const PROXIMO = 3; // dias até o vencimento para contar como próximo
+  BRIEFINGS.sort((a, b) => a.dias - b.dias);
+  BRIEFINGS.forEach(b => { b.nivel = b.dias < 0 ? "critico" : b.dias <= PROXIMO ? "atencao" : ""; });
+  const BRF_ATRASADOS = BRIEFINGS.filter(b => b.dias < 0);
+  const BRF_PROXIMOS = BRIEFINGS.filter(b => b.dias >= 0 && b.dias <= PROXIMO);
+  function alertasBriefing() {
+    const nomes = l => l.map(b => b.cliente).join(", "), r = [];
+    if (BRF_ATRASADOS.length) r.push({ nivel: "critico", projeto: "Briefing", data: BRF_DATA, view: "briefing",
+      titulo: BRF_ATRASADOS.length + (BRF_ATRASADOS.length === 1 ? " briefing está fora do prazo" : " briefings estão fora do prazo"),
+      detalhe: nomes(BRF_ATRASADOS) + ". O mais atrasado venceu há " + (-BRF_ATRASADOS[0].dias) + " dias." });
+    if (BRF_PROXIMOS.length) r.push({ nivel: "atencao", projeto: "Briefing", data: BRF_DATA, view: "briefing",
+      titulo: BRF_PROXIMOS.length + (BRF_PROXIMOS.length === 1 ? " briefing vence" : " briefings vencem") + " nos próximos " + PROXIMO + " dias",
+      detalhe: nomes(BRF_PROXIMOS) + "." });
+    return r;
+  }
+  function renderBriefing() {
+    const prazo = b => el("span", "prazo " + b.nivel, b.dias < -1 ? "Vencido há " + (-b.dias) + " dias" : b.dias === -1 ? "Venceu ontem"
+      : b.dias === 0 ? "Vence hoje" : b.dias === 1 ? "Vence amanhã" : "Vence em " + b.dias + " dias");
+    const link = b => { const a = el("a", null, b.cliente); a.href = "https://app.clickup.com/t/" + b.id; a.target = "_blank"; a.rel = "noopener"; return a; };
+    $("n-brf").textContent = BRIEFINGS.length + " briefings";
+    $("brf-tiles").replaceChildren(...[
+      [BRF_ATRASADOS.length, "fora do prazo", "crit"],
+      [BRF_PROXIMOS.length, "vencem em até " + PROXIMO + " dias", "warn"],
+      [BRIEFINGS.length - BRF_ATRASADOS.length - BRF_PROXIMOS.length, "com prazo folgado", ""]
+    ].map(([n, t, c]) => { const d = el("div", "card tile"); d.append(el("b", c, n), el("span", null, t)); return d; }));
+    $("tb-brf").replaceChildren(...BRIEFINGS.map(b => linha([
+      { node: link(b) }, { t: b.squad, cls: "nw" }, { t: b.resp, cls: "nw" }, { t: b.venc, cls: "num" }, { node: prazo(b) }, { t: b.nota, cls: "nota" }
+    ])));
   }
 
   const ROTULO = { critico: "Crítico", atencao: "Atenção" };
-  $("sec-alertas").hidden = ALERTAS.length === 0;
-  $("n-alertas").textContent = ALERTAS.length + (ALERTAS.length === 1 ? " alerta" : " alertas");
-  $("alertas").replaceChildren(...ALERTAS.map(a => {
-    const p = PROJETOS.find(x => x.nome === a.projeto);
-    const c = el(p || a.view ? "a" : "div", "card alerta");
-    if (a.view) c.href = "#" + a.view;
-    else if (p) { c.href = p.url; c.target = "_blank"; c.rel = "noopener"; }
-    c.append(el("span", "sev " + a.nivel, ROTULO[a.nivel] || a.nivel), el("strong", null, a.titulo),
-      el("p", null, a.detalhe), el("div", "origem", a.projeto + " · " + a.data));
-    return c;
-  }));
+  function renderAlertas() {
+    const todos = alertasSites().concat(alertasBriefing(), ALERTAS);
+    $("sec-alertas").hidden = todos.length === 0;
+    $("n-alertas").textContent = todos.length + (todos.length === 1 ? " alerta" : " alertas");
+    $("alertas").replaceChildren(...todos.map(a => {
+      const p = PROJETOS.find(x => x.nome === a.projeto);
+      const c = el(p || a.view ? "a" : "div", "card alerta");
+      if (a.view) c.href = "#" + a.view;
+      else if (p) c.href = "#" + p.id;
+      c.append(el("span", "sev " + a.nivel, ROTULO[a.nivel] || a.nivel), el("strong", null, a.titulo),
+        el("p", null, a.detalhe), el("div", "origem", a.projeto + " · " + a.data));
+      return c;
+    }));
+  }
 
   function linha(cols) {
     const tr = el("tr");
     cols.forEach(c => {
       const td = el("td", c.cls);
       if (c.node) td.appendChild(c.node); else td.textContent = c.t;
-      if (c.small) td.appendChild(el("small", null, c.small));
       tr.appendChild(td);
     });
     return tr;
@@ -479,54 +894,1030 @@
     return a;
   }
   const quem = s => s.resp || "Sem responsável";
-  const tempo = h => ({ t: dias(h) >= 2 ? dias(h) + " dias" : h + " h", small: dias(h) >= 2 ? h.toLocaleString("pt-BR") + " h" : null });
-
-  $("n-sites").textContent = SITES.length;
-  $("sites-resumo").textContent = SITES.length + " sites abertos no ClickUp: " + ANDAMENTO.length + " em andamento e " + FILA.length + " na fila.";
-  $("sites-tiles").replaceChildren(...[
-    [ATRASADOS.length, "fora do prazo", "crit"],
-    [ESTOURADOS.length, "parados acima do limite da etapa", "crit"],
-    [FILA.length, "na fila sem iniciar", "warn"],
-    [SITES.filter(s => !s.venc).length, "sem data de vencimento", ""]
-  ].map(([n, t, c]) => { const d = el("div", "card tile"); d.append(el("b", c, n), el("span", null, t)); return d; }));
-
-  $("n-atrasados").textContent = ATRASADOS.length + " sites";
-  $("tb-atrasados").replaceChildren(...ATRASADOS.map(s => linha([
-    { node: linkSite(s) }, { t: s.etapa }, { t: quem(s) }, { t: s.venc, cls: "num" },
-    { t: s.atraso + (s.atraso === 1 ? " dia" : " dias"), cls: "num over" }
-  ])));
-  $("n-parados").textContent = ESTOURADOS.length + " de " + ANDAMENTO.length + " acima do limite";
-  $("tb-parados").replaceChildren(...ANDAMENTO.map(s => linha([
-    { node: linkSite(s) }, { t: s.etapa }, { node: el("span", "dono", s.dono) }, { t: quem(s) },
-    Object.assign(tempo(s.horas), { cls: "num" + (s.estourou ? " over" : "") })
-  ])));
-  $("n-fila").textContent = FILA.length + " sites";
-  $("tb-fila").replaceChildren(...FILA.map(s => linha([
-    { node: linkSite(s) }, { t: quem(s) }, { t: s.venc || "Sem data", cls: "num" },
-    Object.assign(tempo(s.horas), { cls: "num" })
-  ])));
-
-  function prazo(b) {
-    const t = b.dias < -1 ? "Vencido há " + (-b.dias) + " dias" : b.dias === -1 ? "Venceu ontem" : b.dias === 0 ? "Vence hoje"
-      : b.dias === 1 ? "Vence amanhã" : "Vence em " + b.dias + " dias";
-    return el("span", "prazo " + b.nivel, t);
+  function itemSite(s, metaPartes, tag, cls) {
+    const d = el("div", "site");
+    d.appendChild(linkSite(s));
+    const m = el("div", "meta");
+    metaPartes.forEach((p, i) => {
+      if (i) m.append(" · ");
+      if (typeof p === "string") m.append(p); else m.appendChild(el("b", null, p.b));
+    });
+    d.append(el("span", "tag " + cls, tag), m);
+    return d;
   }
-  function linkBrf(b) {
-    const a = el("a", null, b.cliente);
-    a.href = "https://app.clickup.com/t/" + b.id; a.target = "_blank"; a.rel = "noopener";
-    return a;
+
+  const NS = "http://www.w3.org/2000/svg";
+  function sv(tag, at, txt) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in at) n.setAttribute(k, at[k]);
+    if (txt != null) n.textContent = txt;
+    return n;
   }
-  $("n-briefing").textContent = BRIEFINGS.length;
-  $("n-brf").textContent = BRIEFINGS.length + " briefings";
-  $("brf-resumo").textContent = BRIEFINGS.length + " briefings estratégicos abertos no ClickUp, todos na etapa inbox.";
-  $("brf-tiles").replaceChildren(...[
-    [BRF_ATRASADOS.length, "fora do prazo", "crit"],
-    [BRF_PROXIMOS.length, "vencem em até " + PROXIMO + " dias", "warn"],
-    [BRIEFINGS.length - BRF_ATRASADOS.length - BRF_PROXIMOS.length, "com prazo folgado", ""]
-  ].map(([n, t, c]) => { const d = el("div", "card tile"); d.append(el("b", c, n), el("span", null, t)); return d; }));
-  $("tb-brf").replaceChildren(...BRIEFINGS.map(b => linha([
-    { node: linkBrf(b) }, { t: b.squad }, { t: b.resp }, { t: b.venc, cls: "num" }, { node: prazo(b) }, { t: b.nota, cls: "nota" }
-  ])));
+  const tip = el("div", "tip"); document.body.appendChild(tip);
+  function dica(alvo, html) {
+    alvo.classList.add("hit");
+    alvo.addEventListener("mousemove", e => {
+      tip.replaceChildren(); html.forEach((t, i) => tip.appendChild(i ? document.createTextNode(t) : el("strong", null, t)));
+      const x = Math.min(e.clientX + 14, innerWidth - 270);
+      tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px"; tip.classList.add("on");
+    });
+    alvo.addEventListener("mouseleave", () => tip.classList.remove("on"));
+  }
+  const semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- painel genérico de lista (Extras e Blog), no mesmo formato do Web Sites ----------
+  const LISTAS = {"extras": [{"id": "17u86ttrvz4", "nome": "Pousada Una | ARTE EXTRA | EMKT ATUALIZADO", "etapa": "criar / arte", "ordem": 5, "resp": "Luiz Miguel Ferreira Peres", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttruyv", "nome": "Atibainha | ARTE EXTRA | NATAL E REVEILLON", "etapa": "criar / arte", "ordem": 5, "resp": "Nassibe", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttruyu", "nome": "Villa Real | ARTE EXTRA | NATAL E REVEILLON", "etapa": "criar / arte", "ordem": 5, "resp": "Nassibe", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttruyt", "nome": "Via Contorno | ARTE EXTRA | NATAL E REVEILLON", "etapa": "criar / arte", "ordem": 5, "resp": "Nassibe", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttruyr", "nome": "Estancia Reviver | ARTE EXTRA | NATAL E REVEILLON", "etapa": "criar / arte", "ordem": 5, "resp": "Nassibe", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttruyq", "nome": "Plazza Hotel | ARTE EXTRA | NATAL E REVEILLON", "etapa": "criar / arte", "ordem": 5, "resp": "Nassibe", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttruyp", "nome": "Plaza Mayor | Arte Extra | NATAL E REVEILLON", "etapa": "criar / arte", "ordem": 5, "resp": "Nassibe", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttruyk", "nome": "Namorado | ARTE EXTRA | NATAL E REVEILLON", "etapa": "criar / arte", "ordem": 5, "resp": "Nassibe", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttruyj", "nome": "Marencanto | ARTE EXTRA | NATAL E REVEILLON", "etapa": "criar / arte", "ordem": 5, "resp": "Nassibe", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttruyf", "nome": "Ferraretto | Arte Extra | Natal e Reveillon", "etapa": "criar / arte", "ordem": 5, "resp": "Nassibe", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttruh6", "nome": "Pousada Maracabana | Tarifas de Black", "etapa": "aprovação reprotel", "ordem": 9, "resp": "Cassiane Andrade", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttru92", "nome": "Cerejeiras - Subir vídeos em anúncios", "etapa": "inbox", "ordem": 0, "resp": "Ryan Franco", "venc": null, "dc": null}, {"id": "17u86ttru4p", "nome": "Discovery Canyon | Extra", "etapa": "aprovação coord. ads", "ordem": 19, "resp": "Eduardo Nogueira", "venc": "2026-11-20", "dc": null}, {"id": "17u86ttru47", "nome": "Ok Inn | ARTE EXTRA | CORREÇÃO BLACK", "etapa": "aprovação reprotel", "ordem": 9, "resp": "Ana Monteiro", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttrt6k", "nome": "Canto do Sol | Réveillon", "etapa": "follow 3", "ordem": 13, "resp": "Ryan Franco", "venc": "2026-11-18", "dc": 4}, {"id": "17u86ttrr67", "nome": "HCM Hotel", "etapa": "aprovação reprotel", "ordem": 9, "resp": "Ryan Franco", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttrr5k", "nome": "Dominguez Plaza | Um encanto de Natal", "etapa": "criar / arte", "ordem": 5, "resp": "", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttrqp1", "nome": "Catalina Hotell | Dias de Sol!", "etapa": "aprovação reprotel", "ordem": 9, "resp": "Ryan Franco", "venc": "2026-11-18", "dc": null}, {"id": "17u86ttrqnu", "nome": "Novo Prado | ARTE EXTRA | Divulgação Black Friday", "etapa": "subir ads", "ordem": 17, "resp": "Eduardo Nogueira", "venc": "2026-11-19", "dc": null}, {"id": "17u86ttrnuj", "nome": "Hotel Fita Azul | Arte Extra | Arte Carnaval", "etapa": "aprovação reprotel", "ordem": 9, "resp": "Ana Monteiro", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttrmfk", "nome": "155 Hotel | Arte Extra - Campanha São Silvestre (31/12)", "etapa": "subir ads", "ordem": 17, "resp": "Laura Tischer", "venc": "2026-11-18", "dc": null}, {"id": "17u86ttrme8", "nome": "Apple House | Black Friday", "etapa": "subir ads", "ordem": 17, "resp": "Nicollas Adrian", "venc": "2026-11-17", "dc": null}, {"id": "17u86ttrkzy", "nome": "Chez Pitu Praia Hotel | Arte Extra Natal", "etapa": "subir ads", "ordem": 17, "resp": "Tyago Wiesner", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttrky7", "nome": "Naalt - ExpoIndustrial | NÃO ENVIAR AO CLIENTE", "etapa": "aprovação reprotel", "ordem": 9, "resp": "Ryan Franco", "venc": "2026-11-13", "dc": null}, {"id": "17u86ttrkwk", "nome": "Itapura Eco Resort | Black Friday", "etapa": "aguardando cliente", "ordem": 10, "resp": "Gabriel Calixto", "venc": null, "dc": 5}, {"id": "17u86ttrjq2", "nome": "Ritta Höppner | Ceias (Natal e Ano Novo)", "etapa": "aprovação coord. ads", "ordem": 19, "resp": "Eduardo Nogueira", "venc": "2026-11-20", "dc": null}, {"id": "17u86ttrjpx", "nome": "Pousada Maracabana | Extra", "etapa": "aprovação reprotel", "ordem": 9, "resp": "Cassiane Andrade", "venc": "2026-11-26", "dc": null}, {"id": "17u86ttrjn8", "nome": "Pousada Verde Villas - Arte extra | Paralisado", "etapa": "briefing", "ordem": 2, "resp": "Melissa Rocha", "venc": null, "dc": null}, {"id": "17u86ttrjmh", "nome": "Hotel Fita Azul | ARTE EXTRA | FOCO B2B", "etapa": "correção ia", "ordem": 8, "resp": "Ana Monteiro", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttrhkw", "nome": "Verona Hotel | ARTE EXTRA | EMAIL'S ATRASADOS", "etapa": "subir ads", "ordem": 17, "resp": "Nicollas Adrian", "venc": "2026-11-17", "dc": null}, {"id": "17u86ttrgbf", "nome": "HOTEL Saint Michel | Natal e Réveillon", "etapa": "subir ads", "ordem": 17, "resp": "", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttrg3m", "nome": "Pousada Princesa Isabel | Arte Extra", "etapa": "fatiar emkt", "ordem": 20, "resp": "Erick Rodrigues", "venc": "2026-11-18", "dc": null}, {"id": "17u86ttrg3c", "nome": "Porto Pacuiba | ARTE EXTRA | Feriado 20/11", "etapa": "fatiar emkt", "ordem": 20, "resp": "Erick Rodrigues", "venc": "2026-11-18", "dc": null}, {"id": "17u86ttrfj4", "nome": "Pousada Una | Arte Extra | Novos criativos", "etapa": "aprovação reprotel", "ordem": 9, "resp": "Gabriel Calixto", "venc": "2026-11-16", "dc": null}, {"id": "17u86ttrfbr", "nome": "Larison Ji-Paraná | Extra Pontos Turísticos", "etapa": "criar / arte", "ordem": 5, "resp": "Guilherme Florentino", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttrfbq", "nome": "Larison Economy | Extra Pontos Turísticos", "etapa": "criar / arte", "ordem": 5, "resp": "Guilherme Florentino", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttrfbp", "nome": "Larison Executive | Extra Pontos Turísticos", "etapa": "criar / arte", "ordem": 5, "resp": "Guilherme Florentino", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttrf46", "nome": "La Toscana | ARTE EXTRA | Campanha de Natal", "etapa": "fatiar emkt", "ordem": 20, "resp": "Erick Rodrigues", "venc": "2026-11-18", "dc": null}, {"id": "17u86ttreaj", "nome": "Raio de Sol | Criar anúncio para um evento na região da pousada", "etapa": "subir ads", "ordem": 17, "resp": "Janaina Molina", "venc": "2026-11-14", "dc": null}, {"id": "17u86ttreah", "nome": "Hotel Estoril - EMK Aviso de Mensagens falsas [AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-24", "dc": null}, {"id": "17u86ttrbxq", "nome": "1986 Apparts | Arte Extra", "etapa": "follow 2", "ordem": 12, "resp": "Gabriel Calixto", "venc": "2026-11-10", "dc": 12}, {"id": "17u86ttrbwt", "nome": "Novo Prado - JÁ FOI ENVIADO NA RAI (STATUS NÃO MUDOU)", "etapa": "subir ads", "ordem": 17, "resp": "Eduardo Nogueira", "venc": "2026-11-18", "dc": null}, {"id": "17u86ttrbap", "nome": "Villa Verde", "etapa": "follow 2", "ordem": 12, "resp": "Marco Wendhausen", "venc": "2026-11-19", "dc": 9}, {"id": "17u86ttrbab", "nome": "POUSADA Casa do Forte", "etapa": "correção ia", "ordem": 8, "resp": "Ana Monteiro", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttr8a0", "nome": "Hotel Gallant", "etapa": "subir ads / pend. onb.", "ordem": 23, "resp": "Solynna Cosmo", "venc": "2026-11-06", "dc": null}, {"id": "17u86ttr7ja", "nome": "Villa Verde | ARTE EXTRA | EMKT NOVEMBRO", "etapa": "aprovação coord. ads", "ordem": 19, "resp": "Eduardo Nogueira", "venc": "2026-11-20", "dc": null}, {"id": "17u86ttr7bh", "nome": "Adega Cipó | Reveillon | Arte Extra", "etapa": "aprovação coord. ads", "ordem": 19, "resp": "Eduardo Nogueira", "venc": "2026-11-19", "dc": null}, {"id": "17u86ttr4uq", "nome": "Hotel Solar Rio de Pedras | Arte Extra | Oferta de final de semana", "etapa": "aprovação coord. ads", "ordem": 19, "resp": "Eduardo Nogueira", "venc": "2026-11-20", "dc": null}, {"id": "17u86ttr406", "nome": "Canto do Sol", "etapa": "relatório emkt", "ordem": 22, "resp": "Victor", "venc": "2026-11-30", "dc": null}, {"id": "17u86ttr3f3", "nome": "Jardim Atlântico | Baixa Estação", "etapa": "aprovação manual", "ordem": 1, "resp": "Cassiane Andrade", "venc": null, "dc": null}, {"id": "17u86ttr33z", "nome": "Hotel Fazenda Mirage", "etapa": "follow 1", "ordem": 11, "resp": "Gabriel Calixto", "venc": "2026-11-19", "dc": 3}, {"id": "17u86ttr2vz", "nome": "Hotel Normandie | Fórmula 1", "etapa": "ligar para o cliente", "ordem": 14, "resp": "Gabriel Calixto", "venc": "2026-10-29", "dc": 24}, {"id": "17u86ttr2rq", "nome": "Pousada Bromélias", "etapa": "alterar texto", "ordem": 4, "resp": "Cassiane Andrade", "venc": "2026-11-23", "dc": null}, {"id": "17u86ttr1px", "nome": "Hotel Dominguez Plaza | Arte Extra | Criativos de Outubro (NÃO ENVIAR)", "etapa": "aprovação reprotel", "ordem": 9, "resp": "Ryan Franco", "venc": null, "dc": null}, {"id": "17u86ttr1fb", "nome": "Hotel Honorato | Arte Extra | Carrosel Cafe da Manha", "etapa": "ligar para o cliente", "ordem": 14, "resp": "julia Reis", "venc": "2026-11-10", "dc": 18}, {"id": "17u86ttr1ew", "nome": "Ritta Höppner | Arte Extra | Criativo de Natal [AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-25", "dc": null}, {"id": "17u86ttr16h", "nome": "Dominguez Plaza [⚠️ PEND.]", "etapa": "disparar emkt", "ordem": 21, "resp": "Tatiana Kussano", "venc": "2026-11-16", "dc": null}, {"id": "17u86ttr05n", "nome": "Pousada Discovery Canyon - Vídeos PMAX", "etapa": "inbox", "ordem": 0, "resp": "Ryan Franco", "venc": null, "dc": null}, {"id": "17u86ttqwv0", "nome": "Castelo Inn", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-30", "dc": null}, {"id": "17u86ttqwuy", "nome": "Casa na Praia (Ubatuba) [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-30", "dc": null}, {"id": "17u86ttqwuh", "nome": "Alapage Toque Toque [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-30", "dc": null}, {"id": "17u86ttqw7q", "nome": "Hotel Canto do Rio | Arte Extra | Outubro", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-25", "dc": null}, {"id": "86akup9wc", "nome": "Collegare Hotel", "etapa": "ligar para o cliente", "ordem": 14, "resp": "julia Reis", "venc": "2026-11-11", "dc": 18}, {"id": "86akunauc", "nome": "Hotel Beira Rio [AGENDADO]", "etapa": "disparar emkt", "ordem": 21, "resp": "Erick Rodrigues", "venc": "2026-11-30", "dc": null}, {"id": "86akunarw", "nome": "Hotel Canadá", "etapa": "subir ads / pend. onb.", "ordem": 23, "resp": "Nicollas Adrian", "venc": "2026-10-30", "dc": null}, {"id": "86akunaqq", "nome": "HG Hospedagem", "etapa": "disparar emkt", "ordem": 21, "resp": "Victor", "venc": "2026-11-17", "dc": null}, {"id": "86akunap5", "nome": "Catalina Hotel [📅 AGENDADO]", "etapa": "alterar / arte", "ordem": 6, "resp": "Guilherme Florentino", "venc": "2026-11-23", "dc": null}, {"id": "86akun9y2", "nome": "Coral Beach [📅 AGENDADO]", "etapa": "disparar emkt", "ordem": 21, "resp": "Victor", "venc": "2026-11-19", "dc": null}, {"id": "86akun6bj", "nome": "Maceió Atlantic | Arte Extra | Email Disparo ANTECIPA BLACK [AGENDADO]", "etapa": "disparar emkt", "ordem": 21, "resp": "Erick Rodrigues", "venc": "2026-11-26", "dc": null}, {"id": "86akum6c1", "nome": "Piazito", "etapa": "alterar / arte", "ordem": 6, "resp": "Tamyres Ferreira", "venc": "2026-11-23", "dc": null}, {"id": "86akum6c0", "nome": "Centro de Lazer Bela Vista [📅 AGENDADO]", "etapa": "disparar emkt", "ordem": 21, "resp": "Erick Rodrigues", "venc": "2026-11-27", "dc": null}, {"id": "86akum6by", "nome": "Marencanto [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-30", "dc": null}, {"id": "86akum6bx", "nome": "Hotel do Vale", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-30", "dc": null}, {"id": "86akum6bw", "nome": "San Marino Hotel [AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-30", "dc": null}, {"id": "86akum6bv", "nome": "Hotel Casagrande Torres [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-30", "dc": null}, {"id": "86akum6bt", "nome": "Rudá Boutique [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-27", "dc": null}, {"id": "86akum6br", "nome": "Ritta Höppner [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-30", "dc": null}, {"id": "86akum6bq", "nome": "Varanda Boutique Hotel", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-23", "dc": null}, {"id": "86akum6bn", "nome": "Visconde Hotel [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-30", "dc": null}, {"id": "86akum6bm", "nome": "Pousada Telhado de Ouro", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-30", "dc": null}, {"id": "86akum6bk", "nome": "La Villa", "etapa": "ligar para o cliente", "ordem": 14, "resp": "Gabriel Calixto", "venc": "2026-11-03", "dc": 22}, {"id": "86akuk39d", "nome": "Penareia beach hotel Floripa", "etapa": "disparar emkt", "ordem": 21, "resp": "Victor", "venc": "2026-11-17", "dc": null}, {"id": "86akuk397", "nome": "Hotel Vieiras", "etapa": "subir ads", "ordem": 17, "resp": "Enzo Marchiori", "venc": "2026-11-17", "dc": null}, {"id": "86akuk389", "nome": "Hotel Normandie", "etapa": "disparar emkt", "ordem": 21, "resp": "Tatiana Kussano", "venc": "2026-11-11", "dc": null}, {"id": "86akujc53", "nome": "Novo Prado | Arte Extra | Monte sua tábua", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-24", "dc": null}, {"id": "86akuj89g", "nome": "[ARTE EXTRA] Foco em Vendas (Criativos e E-mail) - Panamby Guarulhos", "etapa": "aprovação reprotel", "ordem": 9, "resp": "Samuel Crudelli", "venc": "2026-10-27", "dc": null}, {"id": "86akugjam", "nome": "Hotéis Mato Grosso", "etapa": "disparar emkt", "ordem": 21, "resp": "Tatiana Kussano", "venc": "2026-11-27", "dc": null}, {"id": "86akudjun", "nome": "Novo Sol [Rede Soberano] - ENVIADO MANUALMENTE", "etapa": "subir ads", "ordem": 17, "resp": "Laura Tischer", "venc": "2026-11-06", "dc": null}, {"id": "86akub99m", "nome": "Ucayali [📅 AGENDADO]", "etapa": "disparar emkt", "ordem": 21, "resp": "Erick Rodrigues", "venc": "2026-11-30", "dc": null}, {"id": "86aku37rc", "nome": "Belém Soft", "etapa": "aprovação coord. ads", "ordem": 19, "resp": "Eduardo Nogueira", "venc": "2026-11-20", "dc": null}, {"id": "86aku2umh", "nome": "La Toscana", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-30", "dc": null}, {"id": "86aku2u73", "nome": "Carnaubinha Praia Resort [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-30", "dc": null}, {"id": "86aku2rfb", "nome": "Via Contorno", "etapa": "alterar / arte", "ordem": 6, "resp": "Nassibe", "venc": "2026-11-23", "dc": null}, {"id": "86aku2jmz", "nome": "Pousada Lençóis Maranhense", "etapa": "subir ads / pend. onb.", "ordem": 23, "resp": "Nicollas Adrian", "venc": "2026-11-06", "dc": null}, {"id": "86akttu1m", "nome": "Ok INN | Black estendida - ENVIAR MANUALMENTE [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-20", "dc": null}, {"id": "86akttrx4", "nome": "Pajuçara Express [📅 AGENDADO]", "etapa": "disparar emkt", "ordem": 21, "resp": "Victor", "venc": "2026-11-18", "dc": null}, {"id": "86akttrbh", "nome": "Wyndham Golden Foz Suítes [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Victor", "venc": "2026-11-30", "dc": null}, {"id": "86akttr4q", "nome": "Opaba Praia Hotel [📅 AGENDADO]", "etapa": "subir ads", "ordem": 17, "resp": "Tyago Wiesner", "venc": "2026-11-18", "dc": null}, {"id": "86akttr2w", "nome": "Hotel Bons Tempos", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-23", "dc": null}, {"id": "86akttqzc", "nome": "Pajuçara Praia Hotel [📅 AGENDADO]", "etapa": "disparar emkt", "ordem": 21, "resp": "Victor", "venc": "2026-11-17", "dc": null}, {"id": "86aktq90d", "nome": "Pousada Jardim das Montanhas (NÃO TEM EMKT)", "etapa": "aprovação coord. ads", "ordem": 19, "resp": "Eduardo Nogueira", "venc": "2026-11-20", "dc": null}, {"id": "86aktdbdv", "nome": "Porto Pacuiba | Arte Extra | Avaliação do TripAdvisor", "etapa": "programar", "ordem": 16, "resp": "Ryan Franco", "venc": "2026-11-06", "dc": null}, {"id": "86akt1hyy", "nome": "Araucária Flat", "etapa": "fatiar emkt", "ordem": 20, "resp": "Erick Rodrigues", "venc": "2026-11-17", "dc": null}, {"id": "86akt1hwh", "nome": "Recanto do Aconchego [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-30", "dc": null}, {"id": "86akt1hkn", "nome": "Bestiny [11] (SEM LEADS)", "etapa": "disparar emkt", "ordem": 21, "resp": "Erick Rodrigues", "venc": null, "dc": null}, {"id": "86akt1hj1", "nome": "Hotel Extrema Club", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-23", "dc": null}, {"id": "86akt1h92", "nome": "Vista Alegre | ESQUENTA BLACK [10 e 11]", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-23", "dc": null}, {"id": "86akt1ga7", "nome": "Maceió Atlantic | Black Friday [📅 AGENDADO]", "etapa": "disparar emkt", "ordem": 21, "resp": "Tatiana Kussano", "venc": "2026-11-27", "dc": null}, {"id": "86akt1g8w", "nome": "Villa Verde [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-30", "dc": null}, {"id": "86akt1fv9", "nome": "Itapemar | Black Friday [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-27", "dc": null}, {"id": "86akt1eh8", "nome": "Hotel alto da boa vista", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-30", "dc": null}, {"id": "86akrt88f", "nome": "Vira Canoa | Black Week [AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-30", "dc": null}, {"id": "86akrt87f", "nome": "Pedra Torta | Black Week [AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-30", "dc": null}, {"id": "86akrt81d", "nome": "Terra Boa | Black Week [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-30", "dc": null}, {"id": "86akrt683", "nome": "Resende Imperial | Black Week [📅 AGENDADO]", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-30", "dc": null}, {"id": "86akrdvwm", "nome": "[ARTE EXTRA] Panamby Guarulhos - Atualizar automação de E-mails", "etapa": "correção ia", "ordem": 8, "resp": "Samuel Crudelli", "venc": "2026-10-27", "dc": null}, {"id": "86akrdvj4", "nome": "[ARTE EXTRA] Panamby SP - Atualizar automação de E-mails", "etapa": "alterar texto", "ordem": 4, "resp": "Samuel Crudelli", "venc": "2026-11-18", "dc": null}, {"id": "86akqc6k6", "nome": "Pousada Nascentes da Fortaleza | Black Week", "etapa": "relatório emkt", "ordem": 22, "resp": "Tatiana Kussano", "venc": "2026-11-30", "dc": null}, {"id": "86aknx1cp", "nome": "Panamby - SP | 2MesesDeBlackFriday", "etapa": "disparar emkt", "ordem": 21, "resp": "Erick Rodrigues", "venc": "2026-11-23", "dc": null}, {"id": "86aknx0h3", "nome": "Panamby - Guarulhos | 2MesesDeBlackFriday", "etapa": "disparar emkt", "ordem": 21, "resp": "Erick Rodrigues", "venc": "2026-11-23", "dc": null}, {"id": "86akk38nv", "nome": "Itapura Eco Resort | Banner Promoções", "etapa": "aprovação manual", "ordem": 1, "resp": "Cassiane Andrade", "venc": null, "dc": null}, {"id": "86akbebnq", "nome": "BellaMinas | Black Friday [📅 AGENDADO]", "etapa": "disparar emkt", "ordem": 21, "resp": "Erick Rodrigues", "venc": "2026-11-27", "dc": null}, {"id": "86akar31k", "nome": "Itapura Eco Resort | Criativos para a Black Friday", "etapa": "aprovação reprotel", "ordem": 9, "resp": "julia Reis", "venc": "2026-11-16", "dc": null}, {"id": "86ak7pr77", "nome": "Verona Hotel | Black Week", "etapa": "fatiar emkt", "ordem": 20, "resp": "Victor", "venc": "2026-11-17", "dc": null}, {"id": "86ak7m584", "nome": "155 Hotel | Black November", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-23", "dc": null}, {"id": "86ak7bzq3", "nome": "Hotel Pousada Parque das Águas | Week", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-30", "dc": null}, {"id": "86ak7afjx", "nome": "Pousada Bromélias | Black Week + Cyber Monday", "etapa": "relatório emkt", "ordem": 22, "resp": "Erick Rodrigues", "venc": "2026-11-18", "dc": null}], "blog": [{"id": "86akum69d", "nome": "Piazito", "etapa": "alterar texto", "ordem": 17, "resp": "Ryan Franco", "venc": "2026-10-30", "dc": null}, {"id": "86akum69c", "nome": "Soberano semana 4", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-24", "dc": null}, {"id": "86akum69b", "nome": "Soberano semana 3", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-24", "dc": null}, {"id": "86akum69a", "nome": "Soberano semana 2", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-24", "dc": null}, {"id": "86akum699", "nome": "Soberano semana 1", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-24", "dc": null}, {"id": "86akum698", "nome": "Amista", "etapa": "alterar texto", "ordem": 17, "resp": "Ryan Franco", "venc": "2026-11-03", "dc": null}, {"id": "86akum694", "nome": "Una", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-27", "dc": null}, {"id": "86akum693", "nome": "Ucayali", "etapa": "aguardando aprovação", "ordem": 28, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": 26}, {"id": "86akum68v", "nome": "Canto do Irere", "etapa": "alterar texto", "ordem": 17, "resp": "", "venc": "2026-10-30", "dc": null}, {"id": "86akum68u", "nome": "Atibainha 2", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriella Barone", "venc": "2026-10-27", "dc": null}, {"id": "86akum68t", "nome": "Atibainha 1", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriella Barone", "venc": "2026-10-27", "dc": null}, {"id": "86akum68m", "nome": "Larison Executive", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-24", "dc": null}, {"id": "86akum68h", "nome": "Royal 1", "etapa": "aguardando cliente", "ordem": 20, "resp": "Gabriel Calixto", "venc": "2026-10-25", "dc": 31}, {"id": "86akum68g", "nome": "Royal 2", "etapa": "aguardando cliente", "ordem": 20, "resp": "Gabriel Calixto", "venc": "2026-10-25", "dc": 31}, {"id": "86akum68f", "nome": "Royal 3", "etapa": "aguardando cliente", "ordem": 20, "resp": "Gabriel Calixto", "venc": "2026-10-25", "dc": 31}, {"id": "86akum68d", "nome": "Rede Larison Ji-Paraná", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-24", "dc": null}, {"id": "86akum68b", "nome": "Pousada Praia de João Fernandes", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriella Barone", "venc": "2026-10-26", "dc": null}, {"id": "86akum685", "nome": "Pousada Residencial Maragogi", "etapa": "aguardando aprovação", "ordem": 28, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": 14}, {"id": "86akum683", "nome": "San Marino Hotel", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86akum67y", "nome": "Anacardier Hotel", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86akum67w", "nome": "Rede Locanda", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86akum67r", "nome": "Collegare Hotel", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86akum67p", "nome": "Pousada Maracabana", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86akum67m", "nome": "Benção Hotel", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86akum67g", "nome": "Varanda Boutique Hotel blog 4", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-26", "dc": null}, {"id": "86akum67f", "nome": "Varanda Boutique Hotel blog 3", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-26", "dc": null}, {"id": "86akum67e", "nome": "Varanda Boutique Hotel blog 2", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-26", "dc": null}, {"id": "86akum675", "nome": "Hotel Beira Rio", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-22", "dc": null}, {"id": "86akum672", "nome": "Hotel Vieiras", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-23", "dc": null}, {"id": "86akum66z", "nome": "Hotel Estoril", "etapa": "alterar texto", "ordem": 17, "resp": "Cassiane Andrade", "venc": "2026-10-21", "dc": null}, {"id": "86akum66v", "nome": "155 Hotel", "etapa": "revisar postagem", "ordem": 29, "resp": "Lane", "venc": "2026-11-22", "dc": null}, {"id": "86akum66u", "nome": "Pousada Recanto das Árvores", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-21", "dc": null}, {"id": "86akum66r", "nome": "Jardim Atlântico Beach Resort", "etapa": "revisar postagem", "ordem": 29, "resp": "Lane", "venc": "2026-11-20", "dc": null}, {"id": "86akum66q", "nome": "Amazon Palace Hotel - paralisado", "etapa": "sugestões", "ordem": 0, "resp": "Ryan Franco", "venc": null, "dc": null}, {"id": "86akum66n", "nome": "Campo Bahia", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-24", "dc": null}, {"id": "86akum66k", "nome": "Pousada Discovery Canyon", "etapa": "publicar", "ordem": 26, "resp": "Kaiky Ferreira", "venc": null, "dc": null}, {"id": "86akum66e", "nome": "HD Park Hotel", "etapa": "aguardando aprovação", "ordem": 28, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": 26}, {"id": "86akum668", "nome": "Hotel Fazenda Pedra do Rodeadouro", "etapa": "aguardando aprovação", "ordem": 28, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": 26}, {"id": "86akum665", "nome": "Makai Resort All Inclusive", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86akum65m", "nome": "Familia D'Biagy", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86akum65h", "nome": "Hotel Bons Tempos", "etapa": "aguardando aprovação", "ordem": 28, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": 26}, {"id": "86akum65d", "nome": "Varanda Boutique Hotel blog 1", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-21", "dc": null}, {"id": "86akum654", "nome": "Duke Beach", "etapa": "alterar texto", "ordem": 17, "resp": "", "venc": "2026-10-27", "dc": null}, {"id": "86aku8zgh", "nome": "Casa de Praia", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86aku8zge", "nome": "Hotel Dominguez Plaza", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86aku8zfz", "nome": "Angra Boutique", "etapa": "revisar postagem", "ordem": 29, "resp": "Lane", "venc": "2026-11-22", "dc": null}, {"id": "86aku8zft", "nome": "Ok Inn Floripa", "etapa": "aprovar texto", "ordem": 19, "resp": "julia Reis", "venc": "2026-10-17", "dc": null}, {"id": "86aku8zf4", "nome": "Igaras", "etapa": "aprovar texto", "ordem": 19, "resp": "julia Reis", "venc": "2026-10-17", "dc": null}, {"id": "86akfjyqr", "nome": "Royal Golden Savassi | Campanha Dia do Cliente", "etapa": "alterar texto", "ordem": 17, "resp": "", "venc": "2026-09-11", "dc": null}, {"id": "86akfjyeu", "nome": "Royal Design Savassi | Campanha Dia do Cliente", "etapa": "alterar texto", "ordem": 17, "resp": "", "venc": "2026-09-11", "dc": null}, {"id": "86akettbd", "nome": "Anacardier Hotel", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86akettb2", "nome": "Pousada Lençois Maranhense", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86akettaw", "nome": "Hotel Dominguez Plaza", "etapa": "aguardando site", "ordem": 27, "resp": "Kaiky Ferreira", "venc": null, "dc": null}, {"id": "86akettaq", "nome": "Hotel Cais da Praia", "etapa": "aguardando aprovação", "ordem": 28, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": 26}, {"id": "86akettak", "nome": "Collegare Hotel", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86akettaa", "nome": "Pousada Maracabana", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86aketta0", "nome": "Benção Hotel", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86akett9u", "nome": "Minha Louca Paixão", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86akett96", "nome": "Varanda Boutique Hotel blog 4", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-06", "dc": null}, {"id": "86akett8z", "nome": "Varanda Boutique Hotel blog 3", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-06", "dc": null}, {"id": "86akett8p", "nome": "Varanda Boutique Hotel blog 2", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-06", "dc": null}, {"id": "86akett8e", "nome": "Ritta Höppner blog 4", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-06", "dc": null}, {"id": "86akett8d", "nome": "Ritta Höppner blog 3", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-07", "dc": null}, {"id": "86akett88", "nome": "Ritta Höppner blog 2", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-07", "dc": null}, {"id": "86akett77", "nome": "Hotel Vieiras", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-21", "dc": null}, {"id": "86akett5q", "nome": "Pousada Recanto das Árvores", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86akett57", "nome": "Jardim Atlântico Beach Resort", "etapa": "revisar postagem", "ordem": 29, "resp": "Lane", "venc": "2026-11-20", "dc": null}, {"id": "86aketrur", "nome": "Pousada Discovery Canyon", "etapa": "publicar", "ordem": 26, "resp": "Kaiky Ferreira", "venc": null, "dc": null}, {"id": "86aketrrr", "nome": "Hotel Fazenda Pedra do Rodeadouro", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86aketrr7", "nome": "Makai Resort All Inclusive", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86aketrqg", "nome": "You Hotel", "etapa": "aprovar texto", "ordem": 19, "resp": "julia Reis", "venc": "2026-09-20", "dc": null}, {"id": "86aketrpk", "nome": "Vila Luna", "etapa": "aguardando cliente", "ordem": 20, "resp": "Gabriel Calixto", "venc": "2026-10-11", "dc": 44}, {"id": "86aketrnv", "nome": "Acqua Bella", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86aketrm0", "nome": "Varanda Boutique Hotel blog 1", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-06", "dc": null}, {"id": "86aketrgx", "nome": "Brisa Golf", "etapa": "aguardando cliente", "ordem": 20, "resp": "Gabriel Calixto", "venc": "2026-10-11", "dc": 44}, {"id": "86aketrg0", "nome": "Duke Beach", "etapa": "alterar texto", "ordem": 17, "resp": "", "venc": "2026-09-18", "dc": null}, {"id": "86aketred", "nome": "Ritta Höppner blog 1", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-06", "dc": null}, {"id": "86aketrc7", "nome": "Piazito", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-09-30", "dc": null}, {"id": "86aketraw", "nome": "Igaras", "etapa": "aprovar texto", "ordem": 19, "resp": "julia Reis", "venc": "2026-11-20", "dc": null}, {"id": "86aketra9", "nome": "Una", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-10-04", "dc": null}, {"id": "86aketr93", "nome": "Atibainha 2", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriella Barone", "venc": "2026-09-24", "dc": null}, {"id": "86aketr8m", "nome": "Serra Villena", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-04", "dc": null}, {"id": "86aketr8g", "nome": "Cerejeiras", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-09-10", "dc": null}, {"id": "86aketr8d", "nome": "Vilage de Minas", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-09-11", "dc": null}, {"id": "86aketr87", "nome": "Grupo Aguilar Lima (intercalar entre as pousadas)", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-10-03", "dc": null}, {"id": "86aketr83", "nome": "Resende Imperial (Grupo Aguilar lima)", "etapa": "aguardando aprovação", "ordem": 28, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": 26}, {"id": "86aketr7g", "nome": "Rede Larison Ji-Paraná", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-09-19", "dc": null}, {"id": "86ajw9z19", "nome": "Hotel Dominguez Plaza", "etapa": "aguardando site", "ordem": 27, "resp": "Kaiky Ferreira", "venc": null, "dc": null}, {"id": "86ajw9z13", "nome": "Pousada Maracabana", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86ajw9z11", "nome": "Benção Hotel", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86ajw9z0z", "nome": "Minha Louca Paixão", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86ajw9yzz", "nome": "Pousada Recanto das Árvores", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86ajw9yv2", "nome": "Pousada Discovery Canyon", "etapa": "publicar", "ordem": 26, "resp": "Kaiky Ferreira", "venc": null, "dc": null}, {"id": "86ajw9yum", "nome": "Hotel Fazenda Pedra do Rodeadouro", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86ajw9yuh", "nome": "Makai Resort All Inclusive", "etapa": "aguardando site", "ordem": 27, "resp": "Luis Henrique Soares Simon", "venc": null, "dc": null}, {"id": "86ajw9ytr", "nome": "Acqua Bella", "etapa": "aguardando site", "ordem": 27, "resp": "Thaynara Anacleto Santos", "venc": null, "dc": null}, {"id": "86ajw9yrm", "nome": "Piazito", "etapa": "aprovar texto", "ordem": 19, "resp": "Gabriel Calixto", "venc": "2026-09-25", "dc": null}, {"id": "86ajw9yrb", "nome": "Igaras", "etapa": "aprovar texto", "ordem": 19, "resp": "julia Reis", "venc": "2026-09-25", "dc": null}, {"id": "86ajw9yr5", "nome": "Una", "etapa": "aprovar texto", "ordem": 19, "resp": "Kauê Chaves", "venc": "2026-08-26", "dc": null}, {"id": "86ajakb1c", "nome": "Pousada Recanto das Árvores", "etapa": "aguardando site", "ordem": 27, "resp": "", "venc": null, "dc": null}, {"id": "86ajakb13", "nome": "Jardim Atlântico Beach Resort", "etapa": "aguardando cliente", "ordem": 20, "resp": "Gabriel Calixto", "venc": "2026-08-02", "dc": 119}, {"id": "86ajakb0u", "nome": "Pousada Discovery Canyon", "etapa": "publicar", "ordem": 26, "resp": "Kaiky Ferreira", "venc": null, "dc": null}, {"id": "86ajakb0c", "nome": "Soberano semana 4", "etapa": "publicar", "ordem": 26, "resp": "Marcos Aparecido", "venc": "2026-11-18", "dc": null}, {"id": "86ajakb0a", "nome": "Soberano semana 3", "etapa": "revisar postagem", "ordem": 29, "resp": "Lane", "venc": "2026-11-21", "dc": null}, {"id": "86ajakb09", "nome": "Soberano semana 2", "etapa": "revisar postagem", "ordem": 29, "resp": "Lane", "venc": "2026-11-21", "dc": null}, {"id": "86ajakb07", "nome": "Soberano semana 1", "etapa": "revisar postagem", "ordem": 29, "resp": "Lane", "venc": "2026-11-21", "dc": null}, {"id": "86ajakaz4", "nome": "Vilage de Minas", "etapa": "follow 3", "ordem": 23, "resp": "Gabriel Calixto", "venc": "2026-07-30", "dc": 124}, {"id": "86ajakayt", "nome": "Royal Golden Savassi - Blog de campanhas", "etapa": "aguardando cliente", "ordem": 20, "resp": "Gabriel Calixto", "venc": "2026-07-26", "dc": 121}, {"id": "86ajakayr", "nome": "Royal Collection Savassi - Blog de Campanhas", "etapa": "aguardando cliente", "ordem": 20, "resp": "Gabriel Calixto", "venc": "2026-07-26", "dc": 121}, {"id": "86ajakayp", "nome": "Royal Center Loudes - Blog de Campanhas", "etapa": "aguardando cliente", "ordem": 20, "resp": "Gabriel Calixto", "venc": "2026-07-26", "dc": 121}, {"id": "86ajakaym", "nome": "Royal Collection Paulista - Blog de Campanhas", "etapa": "aguardando cliente", "ordem": 20, "resp": "Gabriel Calixto", "venc": "2026-07-26", "dc": 121}, {"id": "86aj5m63h", "nome": "Makai Resort All Inclusive", "etapa": "aguardando site", "ordem": 27, "resp": "", "venc": null, "dc": null}, {"id": "86aj5m60w", "nome": "Pousada Recanto das Árvores", "etapa": "aguardando site", "ordem": 27, "resp": "", "venc": null, "dc": null}, {"id": "86aj5m608", "nome": "Pousada Discovery Canyon", "etapa": "publicar", "ordem": 26, "resp": "Kaiky Ferreira", "venc": null, "dc": null}, {"id": "86aj5m5zr", "nome": "Igaras", "etapa": "aguardando cliente", "ordem": 20, "resp": "julia Reis", "venc": "2026-07-10", "dc": 137}, {"id": "86aj5m5yb", "nome": "Royal 1", "etapa": "aguardando cliente", "ordem": 20, "resp": "Gabriel Calixto", "venc": "2026-07-19", "dc": 128}, {"id": "86aj5m5ya", "nome": "Royal 2", "etapa": "aguardando cliente", "ordem": 20, "resp": "Gabriel Calixto", "venc": "2026-07-19", "dc": 128}, {"id": "86aj5m5xt", "nome": "Experience", "etapa": "aguardando cliente", "ordem": 20, "resp": "Kauê Chaves", "venc": "2026-07-19", "dc": 128}, {"id": "86ahnyz68", "nome": "Makai Resort All Inclusive", "etapa": "aguardando site", "ordem": 27, "resp": "", "venc": null, "dc": null}, {"id": "86ahnyyx7", "nome": "Pousada Discovery Canyon", "etapa": "publicar", "ordem": 26, "resp": "Kaiky Ferreira", "venc": null, "dc": null}, {"id": "86ahnyyv3", "nome": "Royal 1", "etapa": "aguardando cliente", "ordem": 20, "resp": "Lívia Gonçalves", "venc": "2026-06-05", "dc": 172}, {"id": "86ahnyyuz", "nome": "Royal 2", "etapa": "aguardando cliente", "ordem": 20, "resp": "Lívia Gonçalves", "venc": "2026-06-05", "dc": 172}, {"id": "86ahnyyuu", "nome": "Royal 3", "etapa": "aguardando cliente", "ordem": 20, "resp": "Lívia Gonçalves", "venc": "2026-06-05", "dc": 172}, {"id": "86ahnyyuq", "nome": "Royal 4", "etapa": "aguardando cliente", "ordem": 20, "resp": "Lívia Gonçalves", "venc": "2026-06-05", "dc": 172}, {"id": "86ah10vck", "nome": "Pousada Discovery Canyon", "etapa": "publicar", "ordem": 26, "resp": "Kaiky Ferreira", "venc": null, "dc": null}, {"id": "86ah10uj8", "nome": "Experience", "etapa": "aguardando cliente", "ordem": 20, "resp": "Lívia Gonçalves", "venc": "2026-05-15", "dc": 193}], "planejados": {"novembro": 159, "dezembro": 159}};
+  const PAINEIS = {
+    sites: {
+      lista: "Onboard Site", listaId: "901328079778", raiz: "sites-painel",
+      dados: SITES.map(x => Object.assign({}, x, { dc: COM_CLIENTE[x.ordem] && x.horas != null ? Math.floor(x.horas / 24) : null })),
+      hojeIso: DADOS_DE, dadosTxt: DADOS_TXT,
+      um: "site", varios: "sites", g: { a: "os", ab: "abertos", venc: "Vencidos", pr: "prontos", nenhum: "Nenhum", quant: "quantos", Atr: "Atrasados" },
+      feito: 12, naoFeito: "site ainda não feito", feitoTxt: "site já desenvolvido",
+      regraAtraso: "Venceu o prazo e a tarefa ainda está antes de \"desenvolvimento site\": conteúdo, home ou fila.",
+      notaCliente: "Tempo na etapa atual de cliente. Mais de 7 dias fica em vermelho: hora de cobrar.",
+      cliente: o => o === 7 || o === 11 || o === 20, tempoCliente: "atual",
+      emProducao: o => o >= 2 && o <= 21 && o !== 7 && o !== 11 && o !== 20,
+      rotulo: x => COM_CLIENTE[x.ordem] || fase(x.ordem),
+      ord: ["to do","social id pronto","conteúdo site","revisão conteúdo (louyse)","aprovação conteúdo","criação de home","apresentação home","ag. cliente home/cont.","alteração de home","alterar texto site","enviar cliente (ajustes)","ag. ajuste cliente h/cont","desenvolvimento site","aprovação ia","aprovação reprotel","alterar site","agendar reunião","ajustes reunião cliente","aprovação ia (ajustes)","enviar cliente","aguardando cliente","apontamento domínio","publicação site","check-list site","validar clarity (7 dias)","pós-publicação (3o dias)"],
+      fases: [
+        ["Na fila", o => o <= 1, "--muted"],
+        ["Conteúdo", o => o >= 2 && o <= 4, "--info"],
+        ["Home", o => [5, 6, 8, 9, 10].includes(o), "--info"],
+        ["Cliente: home e conteúdo", o => o === 7 || o === 11, "--warn"],
+        ["Desenvolvimento e revisão", o => o >= 12 && o <= 19, "--info"],
+        ["Cliente: site pronto", o => o === 20, "--warn"],
+        ["Domínio", o => o === 21, "--warn"],
+        ["Publicado", o => o >= 22, "--ok"]
+      ],
+      kpiFila: { l: "Na fila", f: o => o <= 1, s: "ainda não começaram" }
+    },
+    extras: {
+      lista: "Ads | SM - Arte Extra", listaId: "900700974071", dados: LISTAS.extras,
+      ord: ["inbox","aprovação manual","briefing","criar texto [ia]","alterar texto","criar / arte","alterar / arte","aprovacão ia","correção ia","aprovação reprotel","aguardando cliente","follow 1","follow 2","follow 3","ligar para o cliente","reconhecimento","programar","subir ads","alteração ads","aprovação coord. ads","fatiar emkt","disparar emkt","relatório emkt","subir ads | pend. onb.","pendência","pendência web","envio na fila da rai","stand by"],
+      statusCliente: ["aguardando cliente","follow 1","follow 2","follow 3","ligar para o cliente"],
+      pergunta: "Quais artes extras estão atrasadas e quais esperam o cliente?",
+      um: "arte", varios: "artes", g: { a: "as", ab: "abertas", venc: "Vencidas", pr: "prontas", nenhum: "Nenhuma", quant: "quantas", Atr: "Atrasadas" }, feito: 9, naoFeito: "arte ainda não feita", feitoTxt: "arte já criada",
+      regraAtraso: "Venceu o prazo e a tarefa ainda está antes de \"aprovação reprotel\": briefing, texto ou criação da arte.",
+      cliente: o => o >= 10 && o <= 14,
+      fases: [
+        ["Entrada e briefing", o => o <= 2, "--muted"],
+        ["Texto", o => o >= 3 && o <= 4, "--info"],
+        ["Criando a arte", o => o >= 5 && o <= 8, "--info"],
+        ["Aprovação Reprotel", o => o === 9, "--info"],
+        ["Com o cliente", o => o >= 10 && o <= 14, "--warn"],
+        ["Anúncios", o => o >= 15 && o <= 19, "--ok"],
+        ["E-mail marketing", o => o >= 20 && o <= 22, "--ok"],
+        ["Pendências", o => o >= 23, "--crit"]
+      ],
+      kpiFila: { l: "Na entrada", f: o => o <= 2, s: "inbox e briefing" }
+    },
+    blog: {
+      lista: "WEB - Blog", listaId: "13711713", dados: LISTAS.blog, planejados: LISTAS.planejados,
+      ord: ["sugestões","janeiro","agosto / setembro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro","definir tema","criar texto [blog]","criar texto [ia]","alterar texto","revisão redação","aprovar texto","aguardando cliente","follow 1","follow 2","follow 3","ligar para o cliente","rascunho","publicar","aguardando site","aguardando aprovação","revisar postagem","aprovação reprotel","envio na fila da rai","stand by"],
+      mesesPlanejados: o => o >= 1 && o <= 13,
+      statusCliente: ["aguardando cliente","follow 1","follow 2","follow 3","ligar para o cliente","aguardando aprovação"],
+      pergunta: "Quais posts estão atrasados e quais esperam o cliente?",
+      um: "post", varios: "posts", g: { a: "os", ab: "abertos", venc: "Vencidos", pr: "prontos", nenhum: "Nenhum", quant: "quantos", Atr: "Atrasados" }, feito: 25, naoFeito: "post ainda não pronto", feitoTxt: "post pronto para publicar",
+      regraAtraso: "Venceu o prazo e o post ainda não chegou em \"rascunho\" ou \"publicar\": texto, aprovação ou cliente.",
+      cliente: o => (o >= 20 && o <= 24) || o === 28,
+      fases: [
+        ["Escrevendo o texto", o => o >= 14 && o <= 18, "--info"],
+        ["Atendimento aprovando texto", o => o === 19, "--info"],
+        ["Com o cliente", o => (o >= 20 && o <= 24) || o === 28, "--warn"],
+        ["Rascunho e publicação", o => o === 25 || o === 26, "--info"],
+        ["Esperando o site", o => o === 27, "--crit"],
+        ["Revisão final", o => o >= 29 && o <= 31, "--ok"],
+        ["Sugestão ou parado", o => o <= 13 || o === 32, "--muted"]
+      ],
+      kpiFila: { l: "Planejados",
+        v: c => Object.values(c.planejados || {}).reduce((a, b) => a + b, 0),
+        s: c => Object.entries(c.planejados || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([m, n]) => n + " de " + m).join(" · ") || "nenhum" },
+      extraTicker: d => {
+        const site = d.filter(x => x.ordem === 27).length;
+        return site ? [["<b class=crit>" + site + " posts</b>", " parados esperando o site do cliente ficar pronto"]] : [];
+      }
+    }
+  };
+  const DADOS_LISTAS_TXT = "23/11/2026 às 10:30";
+  ["extras", "blog"].forEach(k => { PAINEIS[k].hojeIso = DADOS_DE; PAINEIS[k].dadosTxt = DADOS_LISTAS_TXT; PAINEIS[k].raiz = "cont-painel"; });
+  Object.keys(PAINEIS).forEach(k => { PAINEIS[k].chave = k; });
+
+  // o que já foi atualizado neste navegador fica guardado e volta ao abrir de novo
+  const GUARDA = "hg-painel-v1-";
+  Object.keys(PAINEIS).forEach(k => {
+    try {
+      const g = JSON.parse(localStorage.getItem(GUARDA + k) || "null");
+      if (g && g.ts && g.hojeIso >= PAINEIS[k].hojeIso && Array.isArray(g.dados)) Object.assign(PAINEIS[k], { dados: g.dados, planejados: g.planejados || PAINEIS[k].planejados, hojeIso: g.hojeIso, dadosTxt: g.dadosTxt });
+    } catch (e) {}
+  });
+
+  // contas comuns ao painel e aos alertas da Home
+  function deriva(cfg) {
+    const hoje = Date.parse(cfg.hojeIso + "T00:00:00-03:00");
+    const D = cfg.dados.map(x => Object.assign({}, x, {
+      atraso: x.venc ? Math.round((hoje - Date.parse(x.venc + "T00:00:00-03:00")) / diaMs) : null,
+      fase: (cfg.fases.find(f => f[1](x.ordem)) || ["Outra"])[0]
+    }));
+    const venc = D.filter(x => x.atraso > 0);
+    const vencNao = venc.filter(x => x.ordem < cfg.feito).sort((a, b) => b.atraso - a.atraso);
+    const cli = D.filter(x => cfg.cliente(x.ordem)).sort((a, b) => (b.dc || 0) - (a.dc || 0));
+    return { D, venc, vencNao, cli, cli7: cli.filter(x => x.dc >= 7), hoje };
+  }
+  function alertasSites() {
+    const cfg = PAINEIS.sites, r = deriva(cfg), data = dataBR(cfg.hojeIso), a = r.vencNao[0], c = r.cli[0];
+    return [
+      { nivel: "critico", projeto: "Web Sites", data, view: "web-sites",
+        titulo: (r.vencNao.length === 1 ? "1 site atrasado" : r.vencNao.length + " sites atrasados") + " e o site ainda não foi feito",
+        detalhe: a ? "O mais atrasado é " + a.nome + ": venceu há " + nDias(a.atraso) + " e está em \"" + cfg.rotulo(a).toLowerCase() + "\"." : "Nenhum site vencido antes do desenvolvimento." },
+      { nivel: r.cli7.length ? "critico" : "atencao", projeto: "Web Sites", data, view: "web-sites",
+        titulo: r.cli.length + (r.cli.length === 1 ? " site esperando" : " sites esperando") + " aprovação do cliente",
+        detalhe: r.cli7.length + " estão com o cliente há mais de 7 dias" + (c ? "; o mais antigo, " + c.nome + ", há " + nDias(c.dc || 0) + "." : ".") }
+    ];
+  }
+
+  // ---------- botão Atualizar: lê a lista direto do ClickUp, com o acesso de quem está vendo ----------
+  const brt = d => new Date(d.getTime() - 3 * 3600000);
+  async function buscaClickUp(cfg) {
+    const mcp = window.claude && typeof window.claude.use === "function" ? await window.claude.use("mcp") : null;
+    if (!mcp) throw { code: "sem_mcp" };
+    const tarefas = [];
+    for (let page = 0; page < 30;) {
+      const r = await mcp.callTool("ClickUp", "clickup_filter_tasks",
+        { list_ids: [cfg.listaId], subtasks: false, include_closed: false, fields: ["status", "assignees", "due_date"], page }, { cache: false });
+      const p = r && r.payload || {};
+      (p.tasks || []).forEach(t => tarefas.push(t));
+      if (!p.has_more) break;
+      page = typeof p.next_page === "number" ? p.next_page : page + 1;
+    }
+    const planejados = {};
+    let linhas = [];
+    tarefas.forEach(t => {
+      const st = String(t.status || "").trim().toLowerCase(), ordem = cfg.ord.indexOf(st);
+      if (ordem < 0) return; // perda, concluído e afins
+      if (cfg.mesesPlanejados && cfg.mesesPlanejados(ordem)) { planejados[st] = (planejados[st] || 0) + 1; return; }
+      const due = t.due_date ? brt(new Date(+t.due_date)).toISOString().slice(0, 10) : null;
+      const a = (t.assignees || [])[0];
+      linhas.push({ id: String(t.id), nome: String(t.name || "").trim(), etapa: st.replace("(3o dias)", "(30 dias)"), ordem, resp: a ? String(a.username || "") : "", venc: due, dc: null });
+    });
+    // tempo com o cliente
+    const ids = linhas.filter(x => cfg.cliente(x.ordem)).map(x => x.id);
+    const minutos = {};
+    for (let i = 0; i < ids.length; i += 100) {
+      try {
+        const r = await mcp.callTool("ClickUp", "clickup_get_bulk_tasks_time_in_status", { task_ids: ids.slice(i, i + 100) }, { cache: false });
+        const tk = (r && r.payload && r.payload.tasks) || {};
+        Object.keys(tk).forEach(id => {
+          const t = tk[id] || {};
+          if (cfg.tempoCliente === "atual") minutos[id] = (t.current_status && t.current_status.total_time_minutes) || 0;
+          else minutos[id] = (t.status_history || []).filter(h => cfg.statusCliente.includes(String(h.status || "").trim().toLowerCase()))
+            .reduce((a, h) => a + (h.total_time_minutes || 0), 0);
+        });
+      } catch (e) { /* sem tempo de cliente: segue com o resto */ }
+    }
+    linhas.forEach(x => { if (minutos[x.id] != null) x.dc = Math.floor(minutos[x.id] / 1440); });
+    const agora = brt(new Date());
+    const iso = agora.toISOString();
+    return { dados: linhas, planejados, hojeIso: iso.slice(0, 10),
+      dadosTxt: iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) + " às " + iso.slice(11, 16), ts: Date.now() };
+  }
+  function msgErro(e) {
+    const c = e && e.code;
+    if (c === "sem_mcp" || c === "not_granted" || c === "capability_disabled" || c === "capability_removed") return "Para atualizar, abra o Head Growth pelo Claude.";
+    if (c === "needs_reauth") return "O ClickUp desconectou. Reconecte em Configurações › Conectores do claude.ai e tente de novo.";
+    if (c === "server_not_connected") return "O ClickUp não está conectado na sua conta. Conecte em Configurações › Conectores do claude.ai.";
+    if (c === "selection_required") return "Escolha qual conexão do ClickUp usar no aviso do Claude e tente de novo.";
+    if (c === "not_in_manifest" || c === "approval_required" || c === "blocked_by_policy") return "O Claude precisa da sua permissão para ler o ClickUp. Clique de novo e permita.";
+    if (c === "tool_error") return "O ClickUp recusou a leitura: " + String(e.message || "erro sem detalhe").slice(0, 140);
+    if (c === "server_unavailable" || c === "rate_limited") return "O ClickUp não respondeu agora. Tente de novo em alguns segundos.";
+    return "Não consegui atualizar agora. Os dados anteriores continuam na tela.";
+  }
+  async function atualizar(chave, btn, msg) {
+    const cfg = PAINEIS[chave];
+    btn.disabled = true; btn.classList.add("girando"); btn.lastChild.textContent = "Atualizando…"; msg.textContent = ""; msg.className = "atualiza-msg";
+    try {
+      const novo = await buscaClickUp(cfg);
+      Object.assign(cfg, { dados: novo.dados, planejados: novo.planejados, hojeIso: novo.hojeIso, dadosTxt: novo.dadosTxt });
+      try { localStorage.setItem(GUARDA + chave, JSON.stringify(novo)); } catch (e) {}
+      montar(chave, true);
+      if (chave === "sites") { renderAlertas(); $("n-sites").textContent = cfg.dados.length; }
+    } catch (e) {
+      btn.disabled = false; btn.classList.remove("girando"); btn.lastChild.textContent = "Atualizar agora";
+      msg.textContent = msgErro(e); msg.className = "atualiza-msg erro";
+    }
+  }
+
+
+  function montaPainel(raiz, cfg) {
+    const { D, venc, vencNao, cli, cli7 } = deriva(cfg);
+    const ab = D.length, plural = n => n === 1 ? cfg.um : cfg.varios, rot = cfg.rotulo || (x => x.etapa);
+    const filaN = typeof cfg.kpiFila.v === "function" ? cfg.kpiFila.v(cfg) : D.filter(x => cfg.kpiFila.f(x.ordem)).length;
+    const filaS = typeof cfg.kpiFila.s === "function" ? cfg.kpiFila.s(cfg) : cfg.kpiFila.s;
+    const prod = D.filter(x => cfg.emProducao ? cfg.emProducao(x.ordem) : (!cfg.cliente(x.ordem) && x.ordem < cfg.feito && !(cfg.kpiFila.f && cfg.kpiFila.f(x.ordem)))).length;
+    const pct = n => Math.round(n / ab * 100);
+    const corP = c => getComputedStyle(raiz).getPropertyValue(c).trim() || getComputedStyle(document.documentElement).getPropertyValue(c).trim();
+
+    raiz.replaceChildren();
+    const sec = (cls, html) => { const n = el("section", cls); if (html) n.innerHTML = html; raiz.appendChild(n); return n; };
+
+    // título
+    const G = cfg.g;
+    const barra = el("div", "atualiza");
+    const info = el("p", "sub");
+    info.append(ab + " " + cfg.varios + " " + G.ab + " no ClickUp · dados de ", el("b", null, cfg.dadosTxt));
+    const bt = el("button", "btn-atualiza"); bt.type = "button";
+    bt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>';
+    bt.append(document.createTextNode("Atualizar agora"));
+    const msg = el("p", "atualiza-msg"); msg.setAttribute("role", "status");
+    bt.addEventListener("click", () => atualizar(cfg.chave, bt, msg));
+    barra.append(info, bt);
+    raiz.append(barra, msg);
+
+    // faixa
+    const tk = el("div", "ticker");
+    const tag = el("span", "ticker-tag"); tag.append(el("i"), "Agora");
+    const win = el("div", "ticker-win"), track = el("div", "ticker-track");
+    win.appendChild(track); tk.append(tag, win); raiz.appendChild(tk);
+    const fr = [];
+    cli7.slice(0, 3).forEach(x => fr.push(["<b>" + x.nome + "</b>", " está há ", "<b class=crit>" + nDias(x.dc) + "</b>", " com o cliente"]));
+    if (vencNao.length) fr.push(["<b class=crit>" + vencNao.length + " " + plural(vencNao.length) + "</b>", " venceram e ainda não estão " + G.pr]);
+    const sem = D.filter(x => x.atraso != null && x.atraso <= 0 && x.atraso > -7);
+    if (sem.length) fr.push(["<b class=warn>" + sem.length + " " + plural(sem.length) + "</b>", " vencem nos próximos 7 dias"]);
+    (cfg.extraTicker ? cfg.extraTicker(D) : []).forEach(f => fr.push(f));
+    fr.push(["<b>" + filaN + " " + plural(filaN) + "</b>", " " + cfg.kpiFila.l.toLowerCase()]);
+    const volta = fr.map(f => "<span>" + f.join("") + "</span>").join("");
+    track.innerHTML = volta + volta;
+    track.style.setProperty("--dur", Math.max(30, fr.length * 9) + "s");
+
+    // KPIs
+    const kp = el("div", "kpis");
+    const K = [
+      { l: G.ab[0].toUpperCase() + G.ab.slice(1), v: ab, k: "--fg", p: 100, s: "na lista " + cfg.lista },
+      { l: cfg.kpiFila.l, v: filaN, k: "--muted", p: Math.min(100, pct(filaN)), s: filaS },
+      { l: "Em produção", v: prod, k: "--info", p: pct(prod), s: "<b>" + pct(prod) + "%</b> com o time" },
+      { l: "Com o cliente", v: cli.length, k: "--warn", p: pct(cli.length), s: "<b>" + cli7.length + "</b> há mais de 7 dias", alvo: ".sec-cli" },
+      { l: G.venc, v: venc.length, k: "--crit", p: pct(venc.length), s: "<b>" + pct(venc.length) + "%</b> passaram do prazo" },
+      { l: G.venc + " e não " + G.pr, v: vencNao.length, k: "--crit", p: venc.length ? Math.round(vencNao.length / venc.length * 100) : 0, s: "de " + venc.length + " " + G.venc.toLowerCase(), alvo: ".sec-atr" }
+    ];
+    K.forEach(k => {
+      const c = el(k.alvo ? "a" : "div", "kpi");
+      c.style.setProperty("--k", "var(" + k.k + ")");
+      if (k.alvo) { c.href = "#"; c.addEventListener("click", e => { e.preventDefault(); raiz.querySelector(k.alvo).scrollIntoView({ behavior: "smooth", block: "start" }); }); }
+      const v = el("span", "kpi-v", semMovimento ? k.v : 0); v.dataset.alvo = k.v;
+      const bar = el("div", "kpi-bar"), i = el("i"); i.dataset.w = k.p; bar.appendChild(i);
+      const sub = el("span", "kpi-s"); sub.innerHTML = k.s;
+      c.append(el("span", "kpi-l", k.l), v, bar, sub);
+      kp.appendChild(c);
+    });
+    raiz.appendChild(kp);
+
+    // gráficos
+    const charts = el("div", "charts");
+    const caixa = (titulo, sub, leg) => {
+      const s = el("section", "card chart"), h = el("div", "ch-head");
+      h.append(el("h2", null, titulo), el("span", null, sub));
+      const b = el("div", "ch-body"); s.append(h, b);
+      if (leg) { const lg = el("div", "legenda"); lg.innerHTML = leg; s.appendChild(lg); }
+      return [s, b];
+    };
+    const [s1, b1] = caixa("Onde estão " + G.a + " " + cfg.varios, "por etapa do fluxo");
+    const [s2, b2] = caixa("Tempo com o cliente", "dias esperando aprovação", '<span><i class="lg-warn"></i>até 7 dias</span><span><i class="lg-crit"></i>mais de 7 dias</span><span><i class="lg-line"></i>limite de 7 dias</span>');
+    charts.append(s1, s2); raiz.appendChild(charts);
+    const [s3, b3] = caixa("Prazos por semana", G.quant + " " + cfg.varios + " vencem em cada semana e se já estão " + G.pr, '<span><i class="lg-crit"></i>' + cfg.naoFeito + '</span><span><i class="lg-ok"></i>' + cfg.feitoTxt + '</span>');
+    raiz.appendChild(s3);
+
+    function g1() {
+      const W = Math.max(280, b1.clientWidth), estreito = W < 460, rot = estreito ? 0 : 190, lh = estreito ? 42 : 30;
+      const dados = cfg.fases.map(([n, f, c]) => [n, D.filter(x => f(x.ordem)), c]);
+      const max = Math.max(...dados.map(d => d[1].length), 1), larg = W - rot - 40, H = dados.length * lh + (estreito ? 16 : 0);
+      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": cfg.varios + " por etapa" });
+      dados.forEach(([n, lista, c], i) => {
+        const y = i * lh + (estreito ? 16 : 0), w = Math.max(lista.length ? 4 : 0, lista.length / max * larg), g = sv("g", {});
+        g.append(estreito ? sv("text", { x: 0, y: y + 1 }, n) : sv("text", { x: rot - 10, y: y + 19, "text-anchor": "end" }, n));
+        g.append(sv("rect", { x: rot, y: y + 6, width: larg, height: 18, rx: 4, fill: corP("--hover") }));
+        const r = sv("rect", { class: "bar", x: rot, y: y + 6, width: w, height: 18, rx: 4, fill: corP(c) }); r.style.animationDelay = (i * 60) + "ms";
+        g.append(r, sv("text", { class: "v fade", x: rot + w + 8, y: y + 19 }, lista.length));
+        dica(g, [n, lista.length + " " + plural(lista.length) + (lista.length ? ": " + lista.slice(0, 4).map(x => x.nome).join(", ") + (lista.length > 4 ? "…" : "") : "")]);
+        svg.append(g);
+      });
+      b1.replaceChildren(svg);
+    }
+    function g2() {
+      const W = Math.max(280, b2.clientWidth), H = 250, top = 18, base = 160, esq = 70;
+      const lista = cli.slice(0, 12);
+      if (!lista.length) { b2.replaceChildren(el("p", "vazio-ok", "Nada esperando o cliente agora.")); return; }
+      const max = Math.max(...lista.map(x => x.dc || 0), 8), y = v => base - v / max * (base - top), cw = (W - esq) / lista.length;
+      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Dias com o cliente" });
+      [0, Math.round(max / 2), max].forEach(v => svg.append(sv("line", { class: "grid-l", x1: esq, x2: W, y1: y(v), y2: y(v) }), sv("text", { x: esq - 6, y: y(v) + 4, "text-anchor": "end" }, v)));
+      lista.forEach((x, i) => {
+        const dd = x.dc || 0, bx = esq + i * cw + cw * 0.18, w = cw * 0.64, g = sv("g", {});
+        const r = sv("rect", { class: "col", x: bx, y: y(dd), width: w, height: Math.max(2, base - y(dd)), rx: 4, fill: corP(dd >= 7 ? "--crit" : "--warn") });
+        r.style.animationDelay = (i * 50) + "ms";
+        const curto = x.nome.replace(/^(hotel|pousada)\s+/i, "").split(/\s*[|(\[-]/)[0].trim();
+        g.append(r, sv("text", { class: "v fade", x: bx + w / 2, y: y(dd) - 6, "text-anchor": "middle" }, dd));
+        g.append(sv("text", { x: bx + w / 2, y: base + 14, "text-anchor": "end", transform: "rotate(-35 " + (bx + w / 2) + " " + (base + 14) + ")" }, curto.length > 14 ? curto.slice(0, 13) + "…" : curto));
+        dica(g, [x.nome, "Há " + nDias(dd) + " com o cliente · " + rot(x) + " · " + quem(x)]);
+        svg.append(g);
+      });
+      svg.append(sv("line", { x1: esq, x2: W, y1: y(7), y2: y(7), stroke: corP("--crit"), "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
+      b2.replaceChildren(svg);
+    }
+    function g3() {
+      const W = Math.max(280, b3.clientWidth), estreito = W < 640, H = estreito ? 230 : 200, top = 22, base = 160, esq = 30;
+      const dd = dt => String(dt.getUTCDate()).padStart(2, "0") + "/" + String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const BAL = [{ n: G.venc, f: x => x.atraso > 0 }];
+      for (let k = 0; k < 8; k++) {
+        const a = Date.parse(cfg.hojeIso + "T12:00:00-03:00") + k * 7 * diaMs;
+        BAL.push({ n: k === 0 ? "Esta semana" : dd(new Date(a)), sub: dd(new Date(a)) + " a " + dd(new Date(a + 6 * diaMs)), f: x => x.atraso != null && x.atraso <= -k * 7 && x.atraso > -(k * 7 + 7) });
+      }
+      BAL.push({ n: "Depois", f: x => x.atraso != null && x.atraso <= -56 }, { n: "Sem data", f: x => x.atraso == null });
+      const dados = BAL.map(b => { const l = D.filter(b.f); return Object.assign({}, b, { l, nf: l.filter(x => x.ordem < cfg.feito), f2: l.filter(x => x.ordem >= cfg.feito) }); });
+      const max = Math.max(...dados.map(d => d.l.length), 4), cw = (W - esq) / dados.length, y = v => base - v / max * (base - top);
+      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": cfg.varios + " por semana de vencimento" });
+      [0, Math.round(max / 2), max].forEach(v => svg.append(sv("line", { class: "grid-l", x1: esq, x2: W, y1: y(v), y2: y(v) }), sv("text", { x: esq - 6, y: y(v) + 4, "text-anchor": "end" }, v)));
+      dados.forEach((d, i) => {
+        const bx = esq + i * cw + cw * 0.2, w = cw * 0.6, g = sv("g", {}), hN = base - y(d.nf.length), hF = base - y(d.f2.length);
+        if (i === 0) g.append(sv("rect", { x: esq + 2, y: top - 14, width: cw - 4, height: base - top + 14, rx: 8, fill: corP("--crit-bg") }));
+        const a = sv("rect", { class: "col", x: bx, y: base - hN, width: w, height: hN, rx: 3, fill: corP("--crit") });
+        const b = sv("rect", { class: "col", x: bx, y: base - hN - hF, width: w, height: hF, rx: 3, fill: corP("--ok") });
+        a.style.animationDelay = b.style.animationDelay = (i * 45) + "ms";
+        g.append(a, b);
+        if (d.l.length) g.append(sv("text", { class: "v fade", x: bx + w / 2, y: y(d.l.length) - 6, "text-anchor": "middle" }, d.l.length));
+        const rotAt = estreito ? { "text-anchor": "end", transform: "rotate(-40 " + (bx + w / 2) + " " + (base + 14) + ")" } : { "text-anchor": "middle" };
+        g.append(sv("text", Object.assign({ x: bx + w / 2, y: base + 16, style: i === 0 ? "fill:" + corP("--crit") + ";font-weight:600" : "" }, rotAt), d.n));
+        dica(g, [d.n + (d.sub ? " (" + d.sub + ")" : ""), d.l.length + " " + plural(d.l.length) + " · " + d.nf.length + " não " + G.pr + (d.nf.length ? ": " + d.nf.slice(0, 4).map(x => x.nome).join(", ") + (d.nf.length > 4 ? "…" : "") : "")]);
+        svg.append(g);
+      });
+      b3.replaceChildren(svg);
+    }
+
+    // listas
+    function listaCard(cls, titulo, nota, itens, montaItem, vazio) {
+      const s = el("section", "card " + cls), h = el("div", "card-head");
+      h.append(el("h2", null, titulo), el("span", null, itens.length + " " + plural(itens.length)));
+      s.append(h, el("p", "note sec-note", nota));
+      const l = el("div", "lista-sites" + (itens.length > 8 ? " curta" : ""));
+      if (itens.length) itens.forEach(x => l.appendChild(montaItem(x))); else l.appendChild(el("p", "vazio-ok", vazio));
+      s.appendChild(l);
+      if (itens.length > 8) {
+        const todas = G.a === "os" ? "Ver todos os " : "Ver todas as ";
+        const b = el("button", "mais", todas + itens.length);
+        b.type = "button";
+        b.addEventListener("click", () => { const c = l.classList.toggle("curta"); b.textContent = c ? todas + itens.length : "Mostrar menos"; });
+        s.appendChild(b);
+      }
+      raiz.appendChild(s);
+      return s;
+    }
+    listaCard("sec-atr", G.Atr + " e ainda não " + G.pr, cfg.regraAtraso, vencNao,
+      x => itemSite(x, [{ b: rot(x) }, quem(x), "vencia " + dataBR(x.venc)], nDias(x.atraso) + " de atraso", "crit"),
+      G.nenhum + " " + cfg.um + " " + G.venc.toLowerCase().slice(0, -1) + " antes de ficar " + G.pr.slice(0, -1) + ".");
+    listaCard("sec-cli", "Com o cliente, esperando aprovação", cfg.notaCliente || "Tempo somando todas as etapas de cliente (aguardando, follows e ligação). Mais de 7 dias fica em vermelho.", cli,
+      x => itemSite(x, [{ b: rot(x) }, quem(x), x.atraso > 0 ? "venceu há " + nDias(x.atraso) : x.venc ? "vence " + dataBR(x.venc) : "sem data"],
+        "com o cliente há " + nDias(x.dc || 0), (x.dc || 0) >= 7 ? "crit" : "warn"),
+      "Nada esperando o cliente agora.");
+
+    // todas
+    const gav = el("details", "card gaveta");
+    gav.appendChild(el("summary", null, (G.a === "os" ? "Ver todos os " : "Ver todas as ") + ab + " " + cfg.varios + " " + G.ab));
+    const tw = el("div", "tbl-wrap"), tb = el("table"), th = el("thead"), tr = el("tr");
+    ["Tarefa", "Etapa", "Responsável", "Vence em"].forEach((t, i) => tr.appendChild(el("th", i === 3 ? "num" : null, t)));
+    th.appendChild(tr); const tbody = el("tbody");
+    D.slice().sort((a, b) => a.ordem - b.ordem || (a.venc || "9").localeCompare(b.venc || "9")).forEach(x => tbody.appendChild(linha([
+      { node: linkSite(x) }, { t: rot(x) }, { t: quem(x) },
+      { t: dataBR(x.venc) + (x.atraso > 0 ? " (" + G.Atr.toLowerCase().slice(0, -1) + ")" : ""), cls: "num" + (x.atraso > 0 ? " over" : "") }
+    ])));
+    tb.append(th, tbody); tw.appendChild(tb); gav.appendChild(tw); raiz.appendChild(gav);
+    raiz.appendChild(el("p", "note", "Fonte: ClickUp, lista " + cfg.lista + ". Dados de " + cfg.dadosTxt + ". Use \"Atualizar agora\" para ler o ClickUp de novo; tarefas arquivadas ou concluídas saem da conta."));
+
+    // desenho e animação
+    let larg = 0, animou = false;
+    const desenha = () => {
+      if (!raiz.clientWidth) return;
+      if (Math.abs(raiz.clientWidth - larg) < 8 && larg) return;
+      larg = raiz.clientWidth; g1(); g2(); g3();
+      if (!animou) {
+        animou = true;
+        raiz.querySelectorAll(".kpi-bar i").forEach(i => requestAnimationFrame(() => { i.style.width = i.dataset.w + "%"; }));
+        if (!semMovimento) {
+          const t0 = performance.now();
+          const passo = t => { const f = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - f, 3);
+            raiz.querySelectorAll(".kpi-v").forEach(v => { v.textContent = Math.round(+v.dataset.alvo * e); });
+            if (f < 1) requestAnimationFrame(passo); };
+          requestAnimationFrame(passo);
+        }
+      }
+    };
+    const obs = new ResizeObserver(desenha); obs.observe(raiz);
+    return () => obs.disconnect();
+  }
+  const montados = {};
+  function montar(chave, forcar) {
+    const raizId = PAINEIS[chave].raiz;
+    const m = montados[raizId];
+    if (m && m.chave === chave && !forcar) return;
+    if (m) m.solta();
+    montados[raizId] = { chave, solta: montaPainel($(raizId), PAINEIS[chave]) };
+  }
+  const abrePainel = chave => montar(chave);
+
+  // ---------- Web Sites › Próximos entregáveis (view do ClickUp "Desenvolvimento do Site Oficial") ----------
+  const PROX = {
+    viewId: "e1fq-227413",
+    viewUrl: "https://app.clickup.com/460279/v/l/e1fq-227413",
+    hojeIso: "2026-11-25", dadosTxt: "25/11/2026 às 14:45",
+    dados: [{"id": "86akqxya2", "nome": "Hotel Pousada Tamandaré", "status": "pend. cliente", "entrega": "2026-12-09"}, {"id": "17u86ttr5cm", "nome": "Lahaina Hotel", "status": "pend. cliente", "entrega": "2027-01-02"}, {"id": "86akrad0b", "nome": "Pousada Vilarejo Oficial", "status": "progress | operacional", "entrega": "2026-12-03"}, {"id": "86akaq4jg", "nome": "Por do Sol", "status": "progress | operacional", "entrega": "2026-12-21"}, {"id": "86akh0aqt", "nome": "Por do Sol (Centro)", "status": "progress | operacional", "entrega": "2026-12-21"}, {"id": "86aku8989", "nome": "Pousada Iandê", "status": "progress | operacional", "entrega": "2026-12-22"}, {"id": "86aku8gj8", "nome": "Pousada Iandê Patacho", "status": "progress | operacional", "entrega": "2026-12-22"}, {"id": "17u86ttr5u7", "nome": "Azeda Boutique Hotel", "status": "progress | operacional", "entrega": "2027-01-04"}, {"id": "86akunbqt", "nome": "Pousada Villa Monte Verde", "status": "progress | operacional", "entrega": "2027-01-07"}, {"id": "86akqxx4c", "nome": "Hotel Corais de Manaíra", "status": "progress | operacional", "entrega": "2027-01-15"}, {"id": "17u86ttqwkj", "nome": "Hotel Durma Bem", "status": "inbox", "entrega": "2026-11-21"}, {"id": "86akunc0e", "nome": "Rede Pires", "status": "inbox", "entrega": "2026-12-10"}, {"id": "86ajt5mqe", "nome": "Cais do Porto", "status": "inbox", "entrega": "2026-12-21"}, {"id": "86ak30n4v", "nome": "Pousada Canoa Ilhabela", "status": "inbox", "entrega": "2026-12-21"}, {"id": "86ak310j8", "nome": "Pousada Belara Ilhabela", "status": "inbox", "entrega": "2026-12-21"}, {"id": "86akra5zd", "nome": "Parque Hotel", "status": "inbox", "entrega": "2026-12-21"}, {"id": "86akunba6", "nome": "Le Chataeu", "status": "inbox", "entrega": "2026-12-21"}, {"id": "17u86ttrq22", "nome": "Maragogi Praia Hotel", "status": "inbox", "entrega": "2026-12-21"}, {"id": "17u86ttrq5c", "nome": "Hotel Rural Vale das Nascentes", "status": "inbox", "entrega": "2026-12-21"}, {"id": "86aj9jxaf", "nome": "Hotel Porto Luar", "status": "inbox", "entrega": "2026-12-22"}, {"id": "86akuauwa", "nome": "Hotel Fazenda JeCaVa", "status": "inbox", "entrega": "2026-12-22"}, {"id": "17u86ttrtqu", "nome": "Hotel Ascona", "status": "inbox", "entrega": "2026-12-23"}, {"id": "86ak951nt", "nome": "Da Vinci Hotel", "status": "inbox", "entrega": "2026-12-24"}, {"id": "86akk3ett", "nome": "Hotel Extrema Club", "status": "inbox", "entrega": "2026-12-24"}, {"id": "86akra46b", "nome": "Mimo da Mata", "status": "inbox", "entrega": "2026-12-24"}, {"id": "17u86ttqwjx", "nome": "Hotel Vale do Jamari", "status": "inbox", "entrega": "2026-12-24"}]
+  };
+  const PROX_GUARDA = "hg-prox-v1";
+  try {
+    const g = JSON.parse(localStorage.getItem(PROX_GUARDA) || "null");
+    if (g && g.hojeIso >= PROX.hojeIso && Array.isArray(g.dados)) Object.assign(PROX, { dados: g.dados, hojeIso: g.hojeIso, dadosTxt: g.dadosTxt });
+  } catch (e) {}
+  const MUITO_PROX = 14, PROX_DIAS = 30;
+  function etapaProx(st) {
+    st = String(st || "").toLowerCase();
+    if (st === "inbox") return ["inbox", "Na fila (inbox) · ainda não começou"];
+    if (st.includes("cliente")) return ["cliente", "Com o cliente"];
+    if (st.includes("aprova")) return ["aprova", "Em aprovação"];
+    return ["prod", "Em produção"];
+  }
+  function classificaProx(x, hoje) {
+    const dias = Math.round((Date.parse(x.entrega + "T00:00:00-03:00") - hoje) / diaMs);
+    const [et, etTxt] = etapaProx(x.status);
+    let nivel, tag, cls;
+    if (et === "inbox" && dias <= MUITO_PROX) { nivel = 0; tag = dias < 0 ? "Em risco · atrasado" : "Em risco"; cls = "crit"; }
+    else if (dias < 0) { nivel = 1; tag = "Atrasado"; cls = "crit"; }
+    else if (dias <= MUITO_PROX) { nivel = 1; tag = "Muito próximo"; cls = "warn"; }
+    else if (dias <= PROX_DIAS) { nivel = 2; tag = "Próximo"; cls = "ok"; }
+    else { nivel = 3; tag = "No prazo"; cls = "ok"; }
+    return Object.assign({}, x, { dias, et, etTxt, nivel, tag, cls });
+  }
+  let proxFiltro = null;
+  function montaProx() {
+    const raiz = $("prox-painel"), hoje = Date.parse(PROX.hojeIso + "T00:00:00-03:00");
+    const D = PROX.dados.map(x => classificaProx(x, hoje)).sort((a, b) => a.dias - b.dias || a.nome.localeCompare(b.nome));
+    const cor = c => getComputedStyle(raiz).getPropertyValue(c).trim() || getComputedStyle(document.documentElement).getPropertyValue(c).trim();
+    const dm = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+    const quando = x => x.dias < 0 ? "venceu há " + nDias(-x.dias) : x.dias === 0 ? "entrega hoje" : "faltam " + nDias(x.dias);
+    const ETAPAS = [["inbox", "Na fila (não começou)", "--crit"], ["prod", "Em produção", "--info"], ["aprova", "Em aprovação", "--warn"], ["cliente", "Com o cliente", "--warn"]];
+    const corEt = et => (ETAPAS.find(e => e[0] === et) || ETAPAS[1])[2];
+    raiz.replaceChildren();
+
+    // barra de atualização
+    const barra = el("div", "atualiza"), info = el("p", "sub");
+    info.append(D.length + " sites na view do ClickUp · dados de ", el("b", null, PROX.dadosTxt));
+    const bt = el("button", "btn-atualiza"); bt.type = "button";
+    bt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>';
+    bt.append(document.createTextNode("Atualizar agora"));
+    const msg = el("p", "atualiza-msg"); msg.setAttribute("role", "status");
+    bt.addEventListener("click", () => atualizarProx(bt, msg));
+    barra.append(info, bt); raiz.append(barra, msg);
+
+    // 1. atenção agora: contagem regressiva dos que pedem ação
+    const foco = D.filter(x => x.nivel <= 1);
+    if (foco.length) {
+      const sec = el("section", "prox-foco");
+      const h = el("div", "prox-foco-head");
+      h.append(el("h2", null, "Atenção agora"), el("span", null, "em risco ou com a entrega em até " + MUITO_PROX + " dias"));
+      sec.appendChild(h);
+      const grade = el("div", "prox-foco-grade");
+      foco.forEach((x, i) => {
+        const c = el("a", "foco-card " + (x.nivel === 0 ? "risco" : "perto"));
+        c.href = "https://app.clickup.com/t/" + x.id; c.target = "_blank"; c.rel = "noopener";
+        c.style.animationDelay = (i * 70) + "ms";
+        const R = 30, L = 2 * Math.PI * R, k = x.nivel === 0 ? "--crit" : "--warn";
+        const frac = x.dias < 0 ? 1 : Math.max(0.04, 1 - x.dias / MUITO_PROX);
+        const svg = sv("svg", { viewBox: "0 0 76 76", class: "anel", "aria-hidden": "true" });
+        svg.append(sv("circle", { cx: 38, cy: 38, r: R, fill: "none", stroke: cor("--line"), "stroke-width": 7 }));
+        const arco = sv("circle", { class: "anel-arco", cx: 38, cy: 38, r: R, fill: "none", stroke: cor(k), "stroke-width": 7, "stroke-linecap": "round",
+          "stroke-dasharray": L, "stroke-dashoffset": semMovimento ? L * (1 - frac) : L, transform: "rotate(-90 38 38)" });
+        svg.append(arco);
+        svg.append(sv("text", { x: 38, y: 40, "text-anchor": "middle", class: "anel-n", fill: cor(k) }, x.dias < 0 ? "+" + (-x.dias) : x.dias));
+        svg.append(sv("text", { x: 38, y: 54, "text-anchor": "middle", class: "anel-s" }, x.dias < 0 ? "atraso" : x.dias === 1 ? "dia" : "dias"));
+        if (!semMovimento) requestAnimationFrame(() => requestAnimationFrame(() => arco.setAttribute("stroke-dashoffset", L * (1 - frac))));
+        const tx = el("div", "foco-tx");
+        tx.append(el("span", "tag " + x.cls, x.tag), el("b", null, x.nome), el("span", "foco-meta", "Entrega " + dm(x.entrega) + " · " + x.etTxt));
+        c.append(svg, tx);
+        grade.appendChild(c);
+      });
+      sec.appendChild(grade);
+      raiz.appendChild(sec);
+    }
+
+    // 2. quadros-resumo (filtram a linha do tempo)
+    const grupos = [
+      { n: 0, l: "Em risco", k: "--crit", s: "na fila e entrega em até " + MUITO_PROX + " dias" },
+      { n: 1, l: "Muito próximos", k: "--warn", s: "entregam em até " + MUITO_PROX + " dias" },
+      { n: 2, l: "Próximos", k: "--info", s: "em " + (MUITO_PROX + 1) + " a " + PROX_DIAS + " dias" },
+      { n: 3, l: "No prazo", k: "--ok", s: "mais de " + PROX_DIAS + " dias" }
+    ];
+    const res = el("div", "prox-resumo");
+    grupos.forEach(g => {
+      const qt = D.filter(x => x.nivel === g.n).length;
+      const c = el("button", "kpi"); c.type = "button";
+      c.style.setProperty("--k", "var(" + g.k + ")");
+      c.setAttribute("aria-pressed", String(proxFiltro === g.n));
+      const bar = el("div", "kpi-bar"), i = el("i"); bar.appendChild(i);
+      const v = el("span", "kpi-v", semMovimento ? qt : 0); v.dataset.alvo = qt;
+      c.append(el("span", "kpi-l", g.l), v, bar, el("span", "kpi-s", g.s));
+      requestAnimationFrame(() => { i.style.width = (D.length ? Math.round(qt / D.length * 100) : 0) + "%"; });
+      c.addEventListener("click", () => { proxFiltro = proxFiltro === g.n ? null : g.n; montaProx(); $("prox-tl").scrollIntoView({ behavior: "smooth", block: "start" }); });
+      res.appendChild(c);
+    });
+    raiz.appendChild(res);
+    if (!semMovimento) {
+      const t0 = performance.now();
+      const passo = t => { const e = Math.min(1, (t - t0) / 900), q = 1 - Math.pow(1 - e, 3);
+        res.querySelectorAll(".kpi-v").forEach(v => { v.textContent = Math.round(+v.dataset.alvo * q); });
+        if (e < 1) requestAnimationFrame(passo); };
+      requestAnimationFrame(passo);
+    }
+
+    // 3. gráficos: por semana e por etapa
+    const charts = el("div", "charts prox-charts");
+    const caixa = (titulo, sub, leg) => {
+      const s = el("section", "card chart"), h = el("div", "ch-head");
+      h.append(el("h2", null, titulo), el("span", null, sub));
+      const b = el("div", "ch-body"); s.append(h, b);
+      if (leg) { const lg = el("div", "legenda"); lg.innerHTML = leg; s.appendChild(lg); }
+      return [s, b];
+    };
+    const legEt = '<span><i class="lg-crit"></i>Na fila (não começou)</span><span><i style="background:var(--info)"></i>Em produção</span><span><i class="lg-warn"></i>Com o cliente</span>';
+    const [s1, b1] = caixa("Entregas por semana", "quantos sites entregam em cada semana, por etapa", legEt + '<span><i style="background:var(--crit-bg);outline:1px dashed var(--crit)"></i>até ' + MUITO_PROX + ' dias</span>');
+    const [s2, b2] = caixa("Em que etapa estão", "todos os " + D.length + " sites da view");
+    charts.append(s1, s2); raiz.appendChild(charts);
+
+    function semanas() {
+      const W = Math.max(300, b1.clientWidth), H = 230, esq = 26, top = 22, base = H - 30, estreito = W < 480;
+      // semanas a partir da segunda-feira desta semana
+      const d0 = new Date(hoje), dow = (d0.getUTCDay() + 6) % 7, seg = hoje - dow * diaMs;
+      const maxD = Math.max(...D.map(x => x.dias), 0);
+      const nS = Math.min(estreito ? 7 : 10, Math.max(4, Math.ceil((maxD + dow + 1) / 7)));
+      const B = [];
+      for (let k = 0; k < nS; k++) {
+        const a = seg + k * 7 * diaMs, b = a + 7 * diaMs;
+        const iso = new Date(a - 3 * 3600000 + 12 * 3600000).toISOString().slice(0, 10);
+        B.push({ n: k === 0 ? "Esta" : dm(iso), a, b, l: [] });
+      }
+      D.forEach(x => {
+        const t = Date.parse(x.entrega + "T00:00:00-03:00");
+        let i = B.findIndex(s => t >= s.a && t < s.b);
+        if (t < B[0].a) i = 0; if (i < 0) i = B.length - 1;
+        B[i].l.push(x);
+      });
+      const max = Math.max(4, ...B.map(s => s.l.length)), cw = (W - esq) / B.length, y = v => base - v / max * (base - top);
+      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Sites por semana de entrega" });
+      // zona de até 14 dias
+      const fimZona = hoje + (MUITO_PROX + 1) * diaMs, xz = esq + Math.min(B.length, (fimZona - B[0].a) / (7 * diaMs)) * cw;
+      svg.append(sv("rect", { x: esq, y: top - 16, width: Math.max(0, xz - esq), height: base - top + 16, rx: 8, fill: cor("--crit-bg") }));
+      
+      [0, Math.round(max / 2), max].forEach(v => svg.append(sv("line", { class: "grid-l", x1: esq, x2: W, y1: y(v), y2: y(v) }), sv("text", { x: esq - 6, y: y(v) + 4, "text-anchor": "end" }, v)));
+      const xHoje = esq + (hoje - B[0].a) / (7 * diaMs) * cw;
+      svg.querySelector("rect").setAttribute("x", xHoje); svg.querySelector("rect").setAttribute("width", Math.max(0, xz - xHoje));
+      B.forEach((s, i) => {
+        const bx = esq + i * cw + cw * 0.22, w = cw * 0.56, g = sv("g", {});
+        let acc = 0;
+        ["inbox", "prod", "aprova", "cliente"].forEach(et => {
+          const n = s.l.filter(x => x.et === et).length; if (!n) return;
+          const h = base - y(n), r = sv("rect", { class: "col", x: bx, y: base - acc - h, width: w, height: Math.max(0, h - 1.5), rx: 3, fill: cor(corEt(et)) });
+          r.style.animationDelay = (i * 50) + "ms"; g.appendChild(r); acc += h;
+        });
+        if (s.l.length) g.append(sv("text", { class: "v fade", x: bx + w / 2, y: y(s.l.length) - 6, "text-anchor": "middle" }, s.l.length));
+        g.append(sv("text", { x: bx + w / 2, y: base + 18, "text-anchor": "middle", style: i === 0 ? "font-weight:600" : "" }, s.n));
+        const fila = s.l.filter(x => x.et === "inbox");
+        dica(g, ["Semana de " + dm(new Date(s.a + 12 * 3600000).toISOString().slice(0, 10)),
+          s.l.length + (s.l.length === 1 ? " site" : " sites") + (fila.length ? " · " + fila.length + " ainda na fila" : "") + (s.l.length ? ": " + s.l.slice(0, 5).map(x => x.nome).join(", ") + (s.l.length > 5 ? "…" : "") : "")]);
+        svg.append(g);
+      });
+      svg.append(sv("line", { x1: xHoje, x2: xHoje, y1: top - 16, y2: base, stroke: cor("--fg"), "stroke-width": 1.5, "stroke-dasharray": "3 3" }));
+      svg.append(sv("text", { x: xHoje + 5, y: top - 4, class: "zona-t", fill: cor("--crit") }, "hoje → " + MUITO_PROX + " dias"));
+      b1.replaceChildren(svg);
+    }
+
+    function rosca() {
+      const W = Math.max(260, b2.clientWidth), H = 230, R = 74, r = 50, cx = Math.min(W / 2, 110), cy = H / 2;
+      const partes = [["inbox", "Na fila", "não começou"], ["prod", "Em produção", "com o time"], ["aprova", "Em aprovação", "Reprotel"], ["cliente", "Com o cliente", "esperando aprovação"]]
+        .map(([et, n, s]) => ({ et, n, s, l: D.filter(x => x.et === et) })).filter(p => p.l.length);
+      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Sites por etapa" });
+      let ang = -Math.PI / 2;
+      const pt = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)];
+      partes.forEach((p, i) => {
+        const fr = p.l.length / D.length, a2 = ang + fr * 2 * Math.PI - (partes.length > 1 ? 0.025 : 0);
+        const [x1, y1] = pt(ang, R), [x2, y2] = pt(a2, R), [x3, y3] = pt(a2, r), [x4, y4] = pt(ang, r), big = a2 - ang > Math.PI ? 1 : 0;
+        const d = fr >= 0.999 ? "M" + (cx - R) + " " + cy + "a" + R + " " + R + " 0 1 0 " + 2 * R + " 0a" + R + " " + R + " 0 1 0 " + (-2 * R) + " 0M" + (cx - r) + " " + cy + "a" + r + " " + r + " 0 1 1 " + 2 * r + " 0a" + r + " " + r + " 0 1 1 " + (-2 * r) + " 0"
+          : `M${x1} ${y1}A${R} ${R} 0 ${big} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${big} 0 ${x4} ${y4}Z`;
+        const fatia = sv("path", { d, fill: cor(corEt(p.et)), class: "fade", "fill-rule": "evenodd" });
+        fatia.style.animationDelay = (i * 120) + "ms";
+        dica(fatia, [p.n + ": " + p.l.length, p.l.slice(0, 6).map(x => x.nome).join(", ") + (p.l.length > 6 ? "…" : "")]);
+        svg.appendChild(fatia);
+        ang += fr * 2 * Math.PI;
+      });
+      svg.append(sv("text", { x: cx, y: cy + 4, "text-anchor": "middle", class: "rosca-n" }, D.length));
+      svg.append(sv("text", { x: cx, y: cy + 22, "text-anchor": "middle" }, "sites"));
+      // legenda com valores ao lado
+      const lx = cx + R + 28;
+      if (W - lx > 120) {
+        partes.forEach((p, i) => {
+          const yy = cy - (partes.length - 1) * 26 + i * 52;
+          svg.append(sv("rect", { x: lx, y: yy - 16, width: 10, height: 10, rx: 3, fill: cor(corEt(p.et)) }));
+          svg.append(sv("text", { x: lx + 18, y: yy - 7, class: "rosca-l" }, p.n));
+          svg.append(sv("text", { x: lx + 18, y: yy + 14, class: "rosca-v", fill: cor(corEt(p.et)) }, p.l.length + " · " + Math.round(p.l.length / D.length * 100) + "%"));
+        });
+      }
+      b2.replaceChildren(svg);
+      if (W - lx <= 120) {
+        const lg = el("div", "legenda");
+        lg.innerHTML = partes.map(p => '<span><i style="background:var(' + corEt(p.et) + ')"></i>' + p.n + " <b>" + p.l.length + "</b></span>").join("");
+        b2.appendChild(lg);
+      }
+    }
+
+    // 4. linha do tempo
+    const card = el("section", "card prox-tl"); card.id = "prox-tl";
+    const ch = el("div", "card-head");
+    const vis = D.filter(x => proxFiltro == null || x.nivel === proxFiltro);
+    ch.append(el("h2", null, "Linha do tempo das entregas"), el("span", null, proxFiltro == null ? "do mais urgente ao mais distante" : vis.length + " de " + D.length + " · clique no quadro de novo para ver todos"));
+    card.appendChild(ch);
+    const HZ = Math.max(45, Math.ceil((Math.max(...D.map(x => x.dias), 0) + 3) / 15) * 15), ATRAS = 10;
+    const pos = d => (Math.max(-ATRAS, Math.min(HZ, d)) + ATRAS) / (HZ + ATRAS) * 100;
+    // régua
+    const regua = el("div", "tl-linha tl-regua");
+    regua.appendChild(el("div", "tl-info"));
+    const rt = el("div", "tl-track");
+    const z1 = el("i", "tl-zona z14"); z1.style.left = pos(0) + "%"; z1.style.width = (pos(MUITO_PROX) - pos(0)) + "%"; rt.appendChild(z1);
+    [[0, "hoje"], [MUITO_PROX, MUITO_PROX + " dias"], [PROX_DIAS, PROX_DIAS + " dias"], [HZ, dm(new Date(hoje + HZ * diaMs + 12 * 3600000).toISOString().slice(0, 10))]].forEach(([d, t]) => {
+      const m = el("span", "tl-marca" + (d === 0 ? " hoje" : ""), t); m.style.left = pos(d) + "%"; rt.appendChild(m);
+    });
+    regua.appendChild(rt); card.appendChild(regua);
+    const corpo = el("div", "tl-corpo");
+    corpo.style.setProperty("--x0", pos(0) + "%"); corpo.style.setProperty("--x14", pos(MUITO_PROX) + "%"); corpo.style.setProperty("--x30", pos(PROX_DIAS) + "%");
+    vis.forEach((x, i) => {
+      const ln = el("div", "tl-linha" + (x.nivel === 0 ? " risco" : ""));
+      const inf = el("div", "tl-info");
+      const a = el("a", null, x.nome); a.href = "https://app.clickup.com/t/" + x.id; a.target = "_blank"; a.rel = "noopener";
+      const et = el("span", "tl-et"); const bol = el("i"); bol.style.background = "var(" + corEt(x.et) + ")"; et.append(bol, x.etTxt.replace(" · ainda não começou", ""));
+      inf.append(a, et);
+      const tr = el("div", "tl-track");
+      const k = { 0: "--crit", 1: "--warn", 2: "--info", 3: "--ok" }[x.nivel];
+      const ini = Math.min(pos(0), pos(x.dias)), fim = Math.max(pos(0), pos(x.dias));
+      const f = el("i", "tl-fill"); f.style.left = ini + "%"; f.style.width = (fim - ini) + "%"; f.style.setProperty("--k", "var(" + k + ")");
+      f.style.animationDelay = Math.min(i * 30, 600) + "ms";
+      const p = el("span", "tl-ponto"); p.style.left = pos(x.dias) + "%"; p.style.setProperty("--k", "var(" + k + ")"); p.style.animationDelay = f.style.animationDelay;
+      const rot = el("span", "tl-rot");
+      rot.style.left = pos(x.dias) + "%";
+      rot.append(el("b", null, dm(x.entrega)), " " + quando(x));
+      if (x.nivel <= 1) { const tg = el("span", "tag " + x.cls, x.tag); rot.appendChild(tg); }
+      tr.append(f, p, rot);
+      ln.append(inf, tr);
+      dica(ln, [x.nome, "Entrega " + dm(x.entrega) + " (" + quando(x) + ") · " + x.etTxt + " · " + x.tag]);
+      corpo.appendChild(ln);
+    });
+    card.appendChild(corpo);
+    card.appendChild(el("p", "note prox-regra", "Em risco = ainda está na fila (inbox) e faltam " + MUITO_PROX + " dias ou menos para a entrega. " +
+      D.filter(x => x.et === "inbox").length + " de " + D.length + " sites ainda não começaram."));
+    raiz.appendChild(card);
+
+    const desenha = () => { semanas(); rosca(); };
+    desenha();
+    if (montaProx.obs) montaProx.obs.disconnect();
+    let ultimo = raiz.clientWidth;
+    montaProx.obs = new ResizeObserver(() => { if (Math.abs(raiz.clientWidth - ultimo) > 4) { ultimo = raiz.clientWidth; desenha(); } });
+    montaProx.obs.observe(raiz);
+  }
+
+  // leitura ao vivo: a view do ClickUp + o nome do hotel (tarefa-mãe da subtarefa)
+  function lerPayload(r) {
+    if (!r) return null;
+    if (r.payload != null) return r.payload;
+    try { return JSON.parse(r.content && r.content[0] && r.content[0].text); } catch (e) { return null; }
+  }
+  async function pares(mcp, ids, query) {
+    const out = [];
+    for (let i = 0; i < ids.length; i += 50) {
+      const r = await mcp.callTool("ClickUp", "clickup_execute_operator",
+        { model: "task", operator: "get_many", body: { ids: ids.slice(i, i + 50), includeContent: false }, query }, { cache: false });
+      let p = lerPayload(r);
+      if (p && !Array.isArray(p)) p = p.result || p.items || p.data || [];
+      (p || []).forEach(x => out.push(x));
+    }
+    return out;
+  }
+  async function atualizarProx(btn, msg) {
+    btn.disabled = true; btn.classList.add("girando"); btn.lastChild.textContent = "Atualizando…"; msg.textContent = ""; msg.className = "atualiza-msg";
+    try {
+      const mcp = window.claude && typeof window.claude.use === "function" ? await window.claude.use("mcp") : null;
+      if (!mcp) throw { code: "sem_mcp" };
+      const tarefas = [];
+      for (let page = 0; page < 20;) {
+        const r = await mcp.callTool("ClickUp", "clickup_filter_tasks", { view_id: PROX.viewId, fields: ["status", "due_date"], page }, { cache: false });
+        const p = lerPayload(r) || {};
+        (p.tasks || []).forEach(t => tarefas.push(t));
+        if (!p.has_more) break;
+        page = typeof p.next_page === "number" ? p.next_page : page + 1;
+      }
+      const ids = tarefas.map(t => String(t.id));
+      const raiz = {};
+      (await pares(mcp, ids, "tasks[*].[object_id, data.root_parent]")).forEach(([id, rp]) => { if (rp) raiz[id] = rp; });
+      const maes = [...new Set(Object.values(raiz))], nome = {};
+      if (maes.length) (await pares(mcp, maes, "tasks[*].[object_id, data.name]")).forEach(([id, n]) => { nome[id] = n; });
+      const dados = tarefas.filter(t => t.due_date).map(t => ({
+        id: String(t.id),
+        nome: String(nome[raiz[String(t.id)]] || t.name || "").trim(),
+        status: String(t.status || "").trim().toLowerCase(),
+        entrega: brt(new Date(+t.due_date)).toISOString().slice(0, 10)
+      }));
+      const iso = brt(new Date()).toISOString();
+      const novo = { dados, hojeIso: iso.slice(0, 10), dadosTxt: iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) + " às " + iso.slice(11, 16) };
+      Object.assign(PROX, novo);
+      try { localStorage.setItem(PROX_GUARDA, JSON.stringify(novo)); } catch (e) {}
+      montaProx();
+    } catch (e) {
+      btn.disabled = false; btn.classList.remove("girando"); btn.lastChild.textContent = "Atualizar agora";
+      msg.textContent = msgErro(e); msg.className = "atualiza-msg erro";
+    }
+  }
+
+  // ---------- Web Sites › Andamento das tarefas (view do ClickUp "TEMP | Auditoria Web") ----------
+  const AND = {
+    viewId: "6-901327544219-1",
+    hojeIso: "2026-11-25", dadosTxt: "25/11/2026 às 15:58",
+    dados: [{"id": "17u86ttruq4", "nome": "Wyndham Golden Foz Suítes", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": "2026-11-24"}, {"id": "17u86ttrurd", "nome": "Hotel Canto do Rio", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": "2026-11-24"}, {"id": "17u86ttruu4", "nome": "Pousada Windjeri", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": "2026-11-24"}, {"id": "17u86ttruzq", "nome": "Coral Beach", "resp": "João Guimarães", "status": "(web) revisão tracking", "venc": "2026-11-24"}, {"id": "17u86ttrvxe", "nome": "Pousada Vila Bela-Emilia", "resp": "Kaiky Ferreira", "status": "(web) revisão tracking", "venc": "2026-11-25"}, {"id": "17u86ttrvxf", "nome": "Residencial Azul do Mar", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": "2026-11-25"}, {"id": "17u86ttr8w1", "nome": "Real NOB Hotel", "resp": "Kaiky Ferreira", "status": "(web) revisão tracking", "venc": "2026-11-25"}, {"id": "17u86ttrwr3", "nome": "Pousada Figueira da Serra", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": "2026-11-25"}, {"id": "17u86ttrwzp", "nome": "Via Contorno Hotel", "resp": "Kaiky Ferreira", "status": "(web) revisão tracking", "venc": "2026-11-26"}, {"id": "17u86ttrxhn", "nome": "Pousada da Condessa", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": "2026-11-26"}, {"id": "17u86ttrxkb", "nome": "Palace Hotel Altamira", "resp": "Kaiky Ferreira", "status": "(web) revisão tracking", "venc": "2026-11-26"}, {"id": "17u86ttrxkf", "nome": "Pinot Hotel", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": "2026-11-26"}, {"id": "17u86ttr84v", "nome": "Vila da Serra Ibitipoca", "resp": "Kaiky Ferreira", "status": "(web) revisão tracking", "venc": "2026-11-27"}, {"id": "17u86ttrbdc", "nome": "Praia João Fernandes", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": "2026-11-27"}, {"id": "17u86ttrey8", "nome": "Pousada João Fernandes", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": "2026-11-27"}, {"id": "17u86ttrmtg", "nome": "Duke Beach", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": "2026-11-27"}, {"id": "17u86ttrxkv", "nome": "Raio de Sol", "resp": "Kaiky Ferreira", "status": "(web) revisão tracking", "venc": "2026-11-27"}, {"id": "17u86ttrxwg", "nome": "Tedesco Eco Park", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": "2026-11-27"}, {"id": "17u86ttry04", "nome": "Hotéis Mato Grosso", "resp": "Kaiky Ferreira", "status": "(web) revisão tracking", "venc": "2026-11-27"}, {"id": "17u86ttry0f", "nome": "Pajuçara Express", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": "2026-11-27"}, {"id": "17u86ttrr48", "nome": "Naalt", "resp": "Pedro Pires", "status": "(web) revisão tracking", "venc": null}, {"id": "17u86ttrwcy", "nome": "Mural Living", "resp": "", "status": "(web) revisão tracking", "venc": null}]
+  };
+  const AND_GUARDA = "hg-and-v1";
+  try {
+    const g = JSON.parse(localStorage.getItem(AND_GUARDA) || "null");
+    if (g && g.hojeIso >= AND.hojeIso && Array.isArray(g.dados)) Object.assign(AND, { dados: g.dados, hojeIso: g.hojeIso, dadosTxt: g.dadosTxt });
+  } catch (e) {}
+  // nome do hotel a partir do nome da tarefa; descarta modelos e testes
+  function hotelDaTarefa(n) {
+    n = String(n || "").trim();
+    if (n.length <= 2 || /^modelo\b/i.test(n) || /^\[teste/i.test(n)) return null;
+    if (n.includes("🏨")) return n.split("🏨").pop().trim();
+    if (n.includes(" · ")) return n.split(" · ").pop().trim();
+    return n;
+  }
+  const PALETA_RESP = ["--info", "--warn", "--ok", "--accent", "--crit"];
+  let andFiltro = null;
+  function montaAnd() {
+    const raiz = $("and-painel"), hoje = Date.parse(AND.hojeIso + "T00:00:00-03:00");
+    const cor = c => getComputedStyle(raiz).getPropertyValue(c).trim() || getComputedStyle(document.documentElement).getPropertyValue(c).trim();
+    const dm = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+    const D = AND.dados.map(x => {
+      const dias = x.venc ? Math.round((Date.parse(x.venc + "T00:00:00-03:00") - hoje) / diaMs) : null;
+      let nivel, tag, cls;
+      if (dias == null) { nivel = 3; tag = "Sem data"; cls = "ok"; }
+      else if (dias < 0) { nivel = 0; tag = "Atrasada"; cls = "crit"; }
+      else if (dias === 0) { nivel = 1; tag = "Vence hoje"; cls = "warn"; }
+      else { nivel = 2; tag = dias <= 3 ? "Vence em " + nDias(dias) : "No prazo"; cls = "ok"; }
+      return Object.assign({}, x, { dias, nivel, tag, cls, resp: x.resp || "Sem responsável" });
+    }).sort((a, b) => (a.dias == null) - (b.dias == null) || (a.dias - b.dias) || a.resp.localeCompare(b.resp) || a.nome.localeCompare(b.nome));
+    const quando = x => x.dias == null ? "sem vencimento" : x.dias < 0 ? "venceu há " + nDias(-x.dias) : x.dias === 0 ? "vence hoje" : "faltam " + nDias(x.dias);
+    const NIV = [["Atrasadas", "--crit"], ["Vencem hoje", "--warn"], ["No prazo", "--info"], ["Sem data", "--muted"]];
+    // responsáveis em ordem de carga
+    const R = {};
+    D.forEach(x => { (R[x.resp] = R[x.resp] || { nome: x.resp, l: [] }).l.push(x); });
+    const ranking = Object.values(R).sort((a, b) => (a.nome === "Sem responsável") - (b.nome === "Sem responsável") || b.l.length - a.l.length || a.l.filter(x => x.nivel === 0).length - b.l.filter(x => x.nivel === 0).length);
+    ranking.forEach((r, i) => { r.cor = r.nome === "Sem responsável" ? "--muted" : PALETA_RESP[i % PALETA_RESP.length]; });
+    const corResp = n => (R[n] || {}).cor || "--muted";
+    raiz.replaceChildren();
+
+    const barra = el("div", "atualiza"), info = el("p", "sub");
+    info.append(D.length + " tarefas na view do ClickUp · dados de ", el("b", null, AND.dadosTxt));
+    const bt = el("button", "btn-atualiza"); bt.type = "button";
+    bt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>';
+    bt.append(document.createTextNode("Atualizar agora"));
+    const msg = el("p", "atualiza-msg"); msg.setAttribute("role", "status");
+    bt.addEventListener("click", () => atualizarAnd(bt, msg));
+    barra.append(info, bt); raiz.append(barra, msg);
+
+    // quadros
+    const res = el("div", "prox-resumo");
+    const subs = ["passaram do vencimento", "precisam sair hoje", "vencem nos próximos dias", "sem vencimento no ClickUp"];
+    NIV.forEach(([l, k], n) => {
+      const qt = D.filter(x => x.nivel === n).length;
+      const c = el("button", "kpi"); c.type = "button";
+      c.style.setProperty("--k", "var(" + k + ")");
+      c.setAttribute("aria-pressed", String(andFiltro && andFiltro.n === n));
+      const barK = el("div", "kpi-bar"), i = el("i"); barK.appendChild(i);
+      const v = el("span", "kpi-v", semMovimento ? qt : 0); v.dataset.alvo = qt;
+      c.append(el("span", "kpi-l", l), v, barK, el("span", "kpi-s", subs[n]));
+      requestAnimationFrame(() => { i.style.width = (D.length ? Math.round(qt / D.length * 100) : 0) + "%"; });
+      c.addEventListener("click", () => { andFiltro = andFiltro && andFiltro.n === n ? null : { n }; montaAnd(); $("and-tl").scrollIntoView({ behavior: "smooth", block: "start" }); });
+      res.appendChild(c);
+    });
+    raiz.appendChild(res);
+    if (!semMovimento) {
+      const t0 = performance.now();
+      const passo = t => { const e = Math.min(1, (t - t0) / 900), q = 1 - Math.pow(1 - e, 3);
+        res.querySelectorAll(".kpi-v").forEach(v => { v.textContent = Math.round(+v.dataset.alvo * q); });
+        if (e < 1) requestAnimationFrame(passo); };
+      requestAnimationFrame(passo);
+    }
+
+    // ranking de responsáveis
+    const rk = el("section", "card chart rank");
+    const rh = el("div", "ch-head");
+    rh.append(el("h2", null, "Ranking de responsáveis"), el("span", null, "quem tem mais tarefas abertas · clique para filtrar"));
+    rk.appendChild(rh);
+    const maxR = Math.max(1, ...ranking.map(r => r.l.length));
+    ranking.forEach((r, i) => {
+      const lin = el("button", "rank-lin"); lin.type = "button";
+      lin.setAttribute("aria-pressed", String(!!(andFiltro && andFiltro.resp === r.nome)));
+      const pos = el("span", "rank-pos", String(i + 1));
+      const ini = el("span", "rank-av", r.nome === "Sem responsável" ? "?" : r.nome.split(/\s+/).map(p => p[0]).slice(0, 2).join("").toUpperCase());
+      ini.style.background = "var(--hover)"; ini.style.color = "var(--fg)";
+      const nm = el("span", "rank-nome"); nm.append(el("b", null, r.nome));
+      const atr = r.l.filter(x => x.nivel === 0).length, hj = r.l.filter(x => x.nivel === 1).length;
+      nm.append(el("span", null, (atr ? atr + (atr === 1 ? " atrasada" : " atrasadas") : "nenhuma atrasada") + (hj ? " · " + hj + " vence" + (hj === 1 ? "" : "m") + " hoje" : "")));
+      const trilho = el("span", "rank-trilho");
+      [0, 1, 2, 3].forEach(n => {
+        const q = r.l.filter(x => x.nivel === n).length; if (!q) return;
+        const sg = el("i"); sg.style.width = (q / maxR * 100) + "%"; sg.style.background = "var(" + NIV[n][1] + ")";
+        sg.style.animationDelay = (i * 80) + "ms"; sg.title = q + " " + NIV[n][0].toLowerCase();
+        trilho.appendChild(sg);
+      });
+      const tot = el("span", "rank-tot", String(r.l.length));
+      lin.append(pos, ini, nm, trilho, tot);
+      lin.addEventListener("click", () => { andFiltro = andFiltro && andFiltro.resp === r.nome ? null : { resp: r.nome }; montaAnd(); });
+      rk.appendChild(lin);
+    });
+    const lg = el("div", "legenda");
+    lg.innerHTML = NIV.map(([l, k]) => '<span><i style="background:var(' + k + ')"></i>' + l + "</span>").join("");
+    rk.appendChild(lg);
+    raiz.appendChild(rk);
+
+    // gráficos: por dia e por status
+    const charts = el("div", "charts prox-charts");
+    const caixa = (titulo, sub) => {
+      const s = el("section", "card chart"), h = el("div", "ch-head");
+      h.append(el("h2", null, titulo), el("span", null, sub));
+      const b = el("div", "ch-body"); s.append(h, b); return [s, b];
+    };
+    const [s1, b1] = caixa("Vencimentos por dia", "quantas tarefas vencem em cada dia · passe o mouse para ver de quem");
+    const lg1 = el("div", "legenda");
+    lg1.innerHTML = NIV.slice(0, 3).map(([l, k]) => '<span><i style="background:var(' + k + ')"></i>' + l + "</span>").join("");
+    s1.appendChild(lg1);
+    const [s2, b2] = caixa("Em que etapa estão", "status no ClickUp");
+    charts.append(s1, s2); raiz.appendChild(charts);
+
+    function porDia() {
+      const W = Math.max(300, b1.clientWidth), H = 230, esq = 26, top = 22, base = H - 30;
+      const comData = D.filter(x => x.dias != null);
+      const d0 = Math.min(-3, ...comData.map(x => x.dias)), d1 = Math.max(d0 + 6, Math.min(d0 + 13, Math.max(3, ...comData.map(x => x.dias))));
+      const dias = []; for (let d = d0; d <= d1; d++) dias.push({ d, l: comData.filter(x => d === d0 ? x.dias <= d : d === d1 ? x.dias >= d : x.dias === d) });
+      const max = Math.max(4, ...dias.map(s => s.l.length)), cw = (W - esq) / dias.length, y = v => base - v / max * (base - top);
+      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Tarefas por dia de vencimento" });
+      const xh = esq + (0 - d0) * cw;
+      svg.append(sv("rect", { x: esq, y: top - 16, width: xh - esq, height: base - top + 16, rx: 8, fill: cor("--crit-bg") }));
+      svg.append(sv("text", { x: esq + 6, y: top - 4, class: "zona-t", fill: cor("--crit") }, "atrasadas"));
+      [0, Math.round(max / 2), max].forEach(v => svg.append(sv("line", { class: "grid-l", x1: esq, x2: W, y1: y(v), y2: y(v) }), sv("text", { x: esq - 6, y: y(v) + 4, "text-anchor": "end" }, v)));
+      dias.forEach((s, i) => {
+        const bx = esq + i * cw + cw * 0.2, w = cw * 0.6, g = sv("g", {});
+        let acc = 0;
+        [0, 1, 2].forEach(nv => {
+          const n = s.l.filter(x => x.nivel === nv).length; if (!n) return;
+          const h = base - y(n), rc = sv("rect", { class: "col", x: bx, y: base - acc - h, width: w, height: Math.max(0, h - 1.5), rx: 3, fill: cor(NIV[nv][1]) });
+          rc.style.animationDelay = (i * 45) + "ms"; g.appendChild(rc); acc += h;
+        });
+        if (s.l.length) g.append(sv("text", { class: "v fade", x: bx + w / 2, y: y(s.l.length) - 6, "text-anchor": "middle" }, s.l.length));
+        const iso = new Date(hoje + s.d * diaMs + 12 * 3600000).toISOString().slice(0, 10);
+        const rot = s.d === 0 ? "Hoje" : dm(iso);
+        g.append(sv("text", { x: bx + w / 2, y: base + 18, "text-anchor": "middle", style: s.d === 0 ? "font-weight:700" : s.d < 0 ? "fill:" + cor("--crit") : "" }, rot));
+        const porR = ranking.map(r => [r.nome.split(" ")[0], s.l.filter(x => x.resp === r.nome).length]).filter(p => p[1]).map(p => p[0] + " " + p[1]).join(" · ");
+        dica(g, [(s.d === d0 ? "Até " : s.d === d1 ? "A partir de " : "") + rot, s.l.length + (s.l.length === 1 ? " tarefa" : " tarefas") + (porR ? ": " + porR : "")]);
+        svg.append(g);
+      });
+      b1.replaceChildren(svg);
+    }
+    function rosca() {
+      const W = Math.max(260, b2.clientWidth), H = 230, Ro = 74, ri = 50, cx = Math.min(W / 2, 110), cy = H / 2;
+      const ST = {}; D.forEach(x => { (ST[x.status] = ST[x.status] || []).push(x); });
+      const cores = ["--info", "--warn", "--ok", "--accent", "--crit", "--muted"];
+      const partes = Object.keys(ST).sort((a, b) => ST[b].length - ST[a].length).map((st, i) => ({ n: st, l: ST[st], k: cores[i % cores.length] }));
+      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Tarefas por status" });
+      let ang = -Math.PI / 2; const pt = (a, rr) => [cx + rr * Math.cos(a), cy + rr * Math.sin(a)];
+      partes.forEach((p, i) => {
+        const fr = p.l.length / D.length, a2 = ang + fr * 2 * Math.PI - (partes.length > 1 ? 0.025 : 0);
+        const [x1, y1] = pt(ang, Ro), [x2, y2] = pt(a2, Ro), [x3, y3] = pt(a2, ri), [x4, y4] = pt(ang, ri), big = a2 - ang > Math.PI ? 1 : 0;
+        const d = fr >= 0.999 ? "M" + (cx - Ro) + " " + cy + "a" + Ro + " " + Ro + " 0 1 0 " + 2 * Ro + " 0a" + Ro + " " + Ro + " 0 1 0 " + (-2 * Ro) + " 0M" + (cx - ri) + " " + cy + "a" + ri + " " + ri + " 0 1 1 " + 2 * ri + " 0a" + ri + " " + ri + " 0 1 1 " + (-2 * ri) + " 0"
+          : `M${x1} ${y1}A${Ro} ${Ro} 0 ${big} 1 ${x2} ${y2}L${x3} ${y3}A${ri} ${ri} 0 ${big} 0 ${x4} ${y4}Z`;
+        const f = sv("path", { d, fill: cor(p.k), class: "fade", "fill-rule": "evenodd" }); f.style.animationDelay = (i * 120) + "ms";
+        dica(f, [p.n + ": " + p.l.length, p.l.slice(0, 6).map(x => x.nome).join(", ") + (p.l.length > 6 ? "…" : "")]);
+        svg.appendChild(f); ang += fr * 2 * Math.PI;
+      });
+      svg.append(sv("text", { x: cx, y: cy + 4, "text-anchor": "middle", class: "rosca-n" }, D.length));
+      svg.append(sv("text", { x: cx, y: cy + 22, "text-anchor": "middle" }, "tarefas"));
+      const lx = cx + Ro + 28;
+      if (W - lx > 140) partes.slice(0, 4).forEach((p, i) => {
+        const n = Math.min(4, partes.length), yy = cy - (n - 1) * 26 + i * 52;
+        svg.append(sv("rect", { x: lx, y: yy - 16, width: 10, height: 10, rx: 3, fill: cor(p.k) }));
+        svg.append(sv("text", { x: lx + 18, y: yy - 7, class: "rosca-l" }, p.n));
+        svg.append(sv("text", { x: lx + 18, y: yy + 14, class: "rosca-v", fill: cor(p.k) }, p.l.length + " · " + Math.round(p.l.length / D.length * 100) + "%"));
+      });
+      b2.replaceChildren(svg);
+      if (W - lx <= 140) { const l = el("div", "legenda"); l.innerHTML = partes.map(p => '<span><i style="background:var(' + p.k + ')"></i>' + p.n + " <b>" + p.l.length + "</b></span>").join(""); b2.appendChild(l); }
+    }
+
+    // lista em linha do tempo
+    const vis = D.filter(x => !andFiltro || (andFiltro.resp ? x.resp === andFiltro.resp : x.nivel === andFiltro.n));
+    const card = el("section", "card prox-tl"); card.id = "and-tl";
+    const ch = el("div", "card-head");
+    ch.append(el("h2", null, "Tarefas por vencimento"), el("span", null, !andFiltro ? "da mais atrasada à mais distante" : vis.length + " de " + D.length + " · " + (andFiltro.resp || NIV[andFiltro.n][0]) + " · clique de novo para ver todas"));
+    card.appendChild(ch);
+    const comD = D.filter(x => x.dias != null);
+    const A0 = Math.max(3, -Math.min(0, ...comD.map(x => x.dias)) + 1), HZ = Math.max(7, Math.max(0, ...comD.map(x => x.dias)) + 2);
+    const pos = d => (Math.max(-A0, Math.min(HZ, d)) + A0) / (HZ + A0) * 100;
+    const regua = el("div", "tl-linha tl-regua"); regua.appendChild(el("div", "tl-info"));
+    const rt = el("div", "tl-track");
+    const zz = el("i", "tl-zona"); zz.style.left = "0%"; zz.style.width = pos(0) + "%"; rt.appendChild(zz);
+    [[-A0, "atrasadas"], [0, "hoje"], [HZ, "+" + HZ + " dias"]].forEach(([d, t]) => { const m = el("span", "tl-marca" + (d === 0 ? " hoje" : ""), t); m.style.left = pos(d) + "%"; if (d === -A0) m.style.transform = "translate(0,-50%)"; rt.appendChild(m); });
+    regua.appendChild(rt); card.appendChild(regua);
+    const corpo = el("div", "tl-corpo and-corpo");
+    corpo.style.setProperty("--x0", "0%"); corpo.style.setProperty("--x14", pos(0) + "%");
+    vis.forEach((x, i) => {
+      const ln = el("div", "tl-linha" + (x.nivel === 0 ? " risco" : ""));
+      const inf = el("div", "tl-info");
+      const a = el("a", null, x.nome); a.href = "https://app.clickup.com/t/" + x.id; a.target = "_blank"; a.rel = "noopener";
+      const et = el("span", "tl-et"); et.append("👤 " + x.resp);
+      inf.append(a, et);
+      const tr = el("div", "tl-track");
+      const k = NIV[x.nivel][1];
+      const rot = el("span", "tl-rot");
+      if (x.dias != null) {
+        const ini = Math.min(pos(0), pos(x.dias)), fim = Math.max(pos(0), pos(x.dias));
+        const f = el("i", "tl-fill"); f.style.left = ini + "%"; f.style.width = (fim - ini) + "%"; f.style.setProperty("--k", "var(" + k + ")");
+        f.style.animationDelay = Math.min(i * 30, 600) + "ms";
+        const p = el("span", "tl-ponto"); p.style.left = pos(x.dias) + "%"; p.style.setProperty("--k", "var(" + k + ")");
+        rot.style.left = pos(x.dias) + "%"; rot.append(el("b", null, dm(x.venc)), " " + quando(x));
+        tr.append(f, p);
+      } else { rot.style.left = pos(0) + "%"; rot.append(el("b", null, "—"), " sem vencimento"); }
+      if (x.nivel <= 1) rot.appendChild(el("span", "tag " + x.cls, x.tag));
+      tr.appendChild(rot);
+      ln.append(inf, tr);
+      dica(ln, [x.nome, (x.venc ? "Vence " + dm(x.venc) + " (" + quando(x) + ")" : "Sem vencimento") + " · " + x.resp + " · " + x.status]);
+      corpo.appendChild(ln);
+    });
+    card.appendChild(corpo);
+    raiz.appendChild(card);
+
+    const desenha = () => { porDia(); rosca(); };
+    desenha();
+    if (montaAnd.obs) montaAnd.obs.disconnect();
+    let ultimo = raiz.clientWidth;
+    montaAnd.obs = new ResizeObserver(() => { if (Math.abs(raiz.clientWidth - ultimo) > 4) { ultimo = raiz.clientWidth; desenha(); } });
+    montaAnd.obs.observe(raiz);
+  }
+  async function atualizarAnd(btn, msg) {
+    btn.disabled = true; btn.classList.add("girando"); btn.lastChild.textContent = "Atualizando…"; msg.textContent = ""; msg.className = "atualiza-msg";
+    try {
+      const mcp = window.claude && typeof window.claude.use === "function" ? await window.claude.use("mcp") : null;
+      if (!mcp) throw { code: "sem_mcp" };
+      const tarefas = [];
+      for (let page = 0; page < 20;) {
+        const r = await mcp.callTool("ClickUp", "clickup_filter_tasks", { view_id: AND.viewId, fields: ["status", "due_date", "assignees"], page }, { cache: false });
+        const p = lerPayload(r) || {};
+        (p.tasks || []).forEach(t => tarefas.push(t));
+        if (!p.has_more) break;
+        page = typeof p.next_page === "number" ? p.next_page : page + 1;
+      }
+      const dados = [];
+      tarefas.forEach(t => {
+        const nome = hotelDaTarefa(t.name); if (!nome) return;
+        const a = (t.assignees || [])[0];
+        dados.push({ id: String(t.id), nome, resp: a ? String(a.username || "") : "", status: String(t.status || "").trim().toLowerCase(),
+          venc: t.due_date ? brt(new Date(+t.due_date)).toISOString().slice(0, 10) : null });
+      });
+      const iso = brt(new Date()).toISOString();
+      const novo = { dados, hojeIso: iso.slice(0, 10), dadosTxt: iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) + " às " + iso.slice(11, 16) };
+      Object.assign(AND, novo);
+      try { localStorage.setItem(AND_GUARDA, JSON.stringify(novo)); } catch (e) {}
+      montaAnd();
+    } catch (e) {
+      btn.disabled = false; btn.classList.remove("girando"); btn.lastChild.textContent = "Atualizar agora";
+      msg.textContent = msgErro(e); msg.className = "atualiza-msg erro";
+    }
+  }
+
+  // abas de Web Sites
+  const WS_TITULOS = { painel: "Quais sites estão atrasados e quais esperam o cliente?", proximos: "Quais sites entregam em breve e quais estão em risco?", andamento: "Como andam as tarefas e quem está com mais?" };
+  let proxMontado = false, andMontado = false;
+  function abaSites(aba) {
+    document.querySelectorAll("#ws-abas button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.aba === aba)));
+    $("sites-painel").hidden = aba !== "painel";
+    $("prox-painel").hidden = aba !== "proximos";
+    $("and-painel").hidden = aba !== "andamento";
+    if (aba === "andamento" && !andMontado) { montaAnd(); andMontado = true; }
+    $("ws-titulo").textContent = WS_TITULOS[aba];
+    if (aba === "proximos" && !proxMontado) { montaProx(); proxMontado = true; }
+  }
+  document.querySelectorAll("#ws-abas button").forEach(b => b.addEventListener("click", () => {
+    const alvo = { proximos: "#proximos-entregaveis", andamento: "#andamento-tarefas" }[b.dataset.aba] || "#web-sites";
+    if (location.hash !== alvo) { try { location.hash = alvo; } catch (e) {} }
+    abaSites(b.dataset.aba);
+  }));
+  montar("sites");
+  $("n-sites").textContent = PAINEIS.sites.dados.length;
+  renderAlertas();
 
   $("busca").addEventListener("input", render);
   $("form-busca").addEventListener("submit", e => {
