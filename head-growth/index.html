@@ -540,11 +540,12 @@
 
   // Fluxo da lista: antes do 12 ("desenvolvimento site") o site ainda não foi feito.
   const DEV = 12;
-  const COM_CLIENTE = { 7: "Aprovar a home e o conteúdo", 11: "Aprovar os ajustes da home e do conteúdo", 20: "Aprovar o site pronto" };
+  const COM_CLIENTE = { 6: "Apresentação da home ao cliente", 7: "Aprovar a home e o conteúdo", 11: "Aprovar os ajustes da home e do conteúdo", 20: "Aprovar o site pronto" };
   function fase(o) {
     if (o <= 1) return "Não começou";
     if (o <= 4) return "Escrevendo o conteúdo";
-    if (o <= 6) return "Criando a home";
+    if (o === 5) return "Criando a home";
+    if (o === 6) return "Apresentando a home ao cliente";
     if (o === 7) return "Cliente aprovando home e conteúdo";
     if (o <= 10) return "Ajustando home e conteúdo";
     if (o === 11) return "Cliente aprovando os ajustes";
@@ -895,15 +896,15 @@
       feito: 12, naoFeito: "site ainda não feito", feitoTxt: "site já desenvolvido",
       regraAtraso: "Venceu o prazo e a tarefa ainda está antes de \"desenvolvimento site\": conteúdo, home ou fila.",
       notaCliente: "Tempo na etapa atual de cliente. Mais de 7 dias fica em vermelho: hora de cobrar.",
-      cliente: o => o === 7 || o === 11 || o === 20, tempoCliente: "atual",
-      emProducao: o => o >= 2 && o <= 21 && o !== 7 && o !== 11 && o !== 20,
+      cliente: o => o === 6 || o === 7 || o === 11 || o === 20, tempoCliente: "atual",
+      emProducao: o => o >= 2 && o <= 21 && o !== 6 && o !== 7 && o !== 11 && o !== 20,
       rotulo: x => COM_CLIENTE[x.ordem] || fase(x.ordem),
       ord: ["to do","social id pronto","conteúdo site","revisão conteúdo (louyse)","aprovação conteúdo","criação de home","apresentação home","ag. cliente home/cont.","alteração de home","alterar texto site","enviar cliente (ajustes)","ag. ajuste cliente h/cont","desenvolvimento site","aprovação ia","aprovação reprotel","alterar site","agendar reunião","ajustes reunião cliente","aprovação ia (ajustes)","enviar cliente","aguardando cliente","apontamento domínio","publicação site","check-list site","validar clarity (7 dias)","pós-publicação (3o dias)"],
       fases: [
         ["Na fila", o => o <= 1, "--muted"],
         ["Conteúdo", o => o >= 2 && o <= 4, "--info"],
-        ["Home", o => [5, 6, 8, 9, 10].includes(o), "--info"],
-        ["Cliente: home e conteúdo", o => o === 7 || o === 11, "--warn"],
+        ["Home", o => [5, 8, 9, 10].includes(o), "--info"],
+        ["Cliente: home e conteúdo", o => o === 6 || o === 7 || o === 11, "--warn"],
         ["Desenvolvimento e revisão", o => o >= 12 && o <= 19, "--info"],
         ["Cliente: site pronto", o => o === 20, "--warn"],
         ["Domínio", o => o === 21, "--warn"],
@@ -958,8 +959,9 @@
       }
     }
   };
-  const DADOS_LISTAS_TXT = "23/11/2026 às 10:30";
-  ["extras", "blog"].forEach(k => { PAINEIS[k].hojeIso = DADOS_DE; PAINEIS[k].dadosTxt = DADOS_LISTAS_TXT; PAINEIS[k].raiz = "cont-painel"; });
+  // Extras e Blog têm data de leitura própria; não seguem a data da lista de sites.
+  const DADOS_LISTAS_DE = "2026-11-23", DADOS_LISTAS_TXT = "23/11/2026 às 10:30";
+  ["extras", "blog"].forEach(k => { PAINEIS[k].hojeIso = DADOS_LISTAS_DE; PAINEIS[k].dadosTxt = DADOS_LISTAS_TXT; PAINEIS[k].raiz = "cont-painel"; });
   Object.keys(PAINEIS).forEach(k => { PAINEIS[k].chave = k; });
 
   // o que já foi atualizado neste navegador fica guardado e volta ao abrir de novo
@@ -1299,9 +1301,25 @@
     if (st.includes("aprova")) return ["aprova", "Em aprovação"];
     return ["prod", "Em produção"];
   }
-  function classificaProx(x, hoje, MUITO_PROX = 14, PROX_DIAS = 30) {
+  // Em Web Sites, a etapa vem do status do site na lista Onboard Site (mais detalhado que o status da subtarefa).
+  const normaNome = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9 ]+/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+  function siteDoNome(nome) {
+    const k = normaNome(nome);
+    return k ? (PAINEIS.sites.dados || []).find(s => normaNome(s.nome) === k) || null : null;
+  }
+  function etapaDoSite(s) {
+    const o = s.ordem, st = " (" + s.etapa + ")";
+    if (o <= 1) return ["inbox", "Na fila (inbox) · ainda não começou"];
+    if (o === 6) return ["cliente", "Com o cliente · apresentação da home"];
+    if (COM_CLIENTE[o]) return ["cliente", "Com o cliente" + st];
+    if (o === 21) return ["cliente", "Com o cliente (apontamento domínio)"];
+    if (o === 13 || o === 14 || o === 18) return ["aprova", "Em aprovação" + st];
+    return ["prod", "Em produção" + st];
+  }
+  function etapaSites(x) { const s = siteDoNome(x.nome); return s ? etapaDoSite(s) : etapaProx(x.status); }
+  function classificaProx(x, hoje, MUITO_PROX = 14, PROX_DIAS = 30, etapaFn = null) {
     const dias = Math.round((Date.parse(x.entrega + "T00:00:00-03:00") - hoje) / diaMs);
-    const [et, etTxt] = etapaProx(x.status);
+    const [et, etTxt] = (etapaFn || (y => etapaProx(y.status)))(x);
     let nivel, tag, cls;
     if (et === "inbox" && dias <= MUITO_PROX) { nivel = 0; tag = dias < 0 ? "Em risco · atrasado" : "Em risco"; cls = "crit"; }
     else if (dias < 0) { nivel = 1; tag = "Atrasado"; cls = "crit"; }
@@ -1310,12 +1328,12 @@
     else { nivel = 3; tag = "No prazo"; cls = "ok"; }
     return Object.assign({}, x, { dias, et, etTxt, nivel, tag, cls });
   }
-  const PROX_CFG = { sites: { src: PROX, raizId: "prox-painel", tlId: "prox-tl", um: "site", varios: "sites", muito: 14, prox: 30, hzMin: 45, guarda: PROX_GUARDA, filtro: null } };
+  const PROX_CFG = { sites: { etapa: etapaSites, src: PROX, raizId: "prox-painel", tlId: "prox-tl", um: "site", varios: "sites", muito: 14, prox: 30, hzMin: 45, guarda: PROX_GUARDA, filtro: null } };
   function montaProx(cf) {
     cf = cf || PROX_CFG.sites;
     const P = cf.src, MUITO_PROX = cf.muito, PROX_DIAS = cf.prox;
     const raiz = $(cf.raizId), hoje = Date.parse(P.hojeIso + "T00:00:00-03:00");
-    const D = P.dados.map(x => classificaProx(x, hoje, MUITO_PROX, PROX_DIAS)).sort((a, b) => a.dias - b.dias || a.nome.localeCompare(b.nome));
+    const D = P.dados.map(x => classificaProx(x, hoje, MUITO_PROX, PROX_DIAS, cf.etapa)).sort((a, b) => a.dias - b.dias || a.nome.localeCompare(b.nome));
     const cor = c => getComputedStyle(raiz).getPropertyValue(c).trim() || getComputedStyle(document.documentElement).getPropertyValue(c).trim();
     const dm = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
     const quando = x => x.dias < 0 ? "venceu há " + nDias(-x.dias) : x.dias === 0 ? "entrega hoje" : "faltam " + nDias(x.dias);
