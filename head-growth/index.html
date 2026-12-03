@@ -311,34 +311,6 @@
   .criadas-n { display: flex; flex-direction: column; gap: 6px; }
   .criadas-n b { font-family: var(--display); font-size: 46px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--info); }
   @media (max-width: 760px) { .criadas { grid-template-columns: minmax(0, 1fr); } }
-  .lim { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px 28px; align-items: center; margin-top: 14px; }
-  .lim-anel { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-  .lim-anel .anel { width: 128px; height: 128px; }
-  .lim-anel .anel-n.lim-n { font-size: 38px; }
-  .lim-anel .anel-s { font-size: 13px; }
-  .lim-status { font-size: 13px; font-weight: 700; color: var(--k); background: color-mix(in srgb, var(--k) 15%, transparent); border-radius: 999px; padding: 4px 12px; }
-  .lim-dir { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .lim-tit { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .lim-tit.acima { color: var(--crit); margin-top: 8px; }
-  .lim-vagas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .vaga { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 14px; border-radius: 12px; color: var(--fg); text-decoration: none;
-    border: 1px solid color-mix(in srgb, var(--ok) 40%, var(--line)); background: linear-gradient(140deg, color-mix(in srgb, var(--ok) 14%, transparent), transparent 75%);
-    animation: sobe .5s cubic-bezier(.2,.8,.2,1) both; transition: transform .2s; }
-  a.vaga:hover { transform: translateY(-2px); }
-  .vaga.livre { border-style: dashed; border-color: var(--line); background: none; animation: none; }
-  .vaga-n { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ok); }
-  .vaga.livre .vaga-n, .vaga.livre b { color: var(--muted); }
-  .vaga b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .vaga span:last-child { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lim-lista { display: flex; flex-wrap: wrap; gap: 8px; }
-  .excesso { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 5px 12px 5px 5px; border-radius: 999px; color: var(--fg); text-decoration: none; font-size: 13px;
-    background: var(--crit-bg); border: 1px solid color-mix(in srgb, var(--crit) 35%, transparent); animation: sobe .5s cubic-bezier(.2,.8,.2,1) both; }
-  .excesso:hover { border-color: var(--crit); }
-  .excesso i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; background: var(--crit); color: #fff; }
-  .excesso b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .excesso small { color: var(--muted); font-size: 12px; }
-  @media (max-width: 900px) { .lim { grid-template-columns: minmax(0, 1fr); } .lim-vagas { grid-template-columns: minmax(0, 1fr); } }
-  @media (prefers-reduced-motion: reduce) { .vaga, .excesso { animation: none; } }
   .ch-body svg { display: block; width: 100%; height: auto; overflow: visible; }
   .ch-body svg, .ch-body svg rect, .ch-body svg text { stroke: none; stroke-width: 0; }
   .ch-body .grid-l { stroke: var(--line); stroke-width: 1; }
@@ -1157,49 +1129,44 @@
   function blocoPorCliente(cfg) {
     const ini = cfg.hojeIso.slice(0, 8) + "01", mes = MESES[+cfg.hojeIso.slice(5, 7) - 1];
     const T = (cfg.criadas || []).filter(x => x.criada >= ini && x.criada <= cfg.hojeIso).sort((a, b) => a.criada.localeCompare(b.criada) || a.nome.localeCompare(b.nome));
-    const nT = T.length, nC = new Set(T.map(x => normaNome(clienteExtra(x.nome)))).size, extra = Math.max(0, nT - LIMITE_EXTRAS);
-    const k = nT > LIMITE_EXTRAS ? "--crit" : nT === LIMITE_EXTRAS ? "--warn" : "--ok";
+    const nT = T.length, extra = Math.max(0, nT - LIMITE_EXTRAS);
     const s = el("section", "card chart sec-porcliente"), h = el("div", "ch-head");
-    h.append(el("h2", null, "Tarefas abertas em " + mes), el("span", null, "limite de " + LIMITE_EXTRAS + " no mês, somando todos os clientes · " + dataBR(ini).slice(0, 5) + " a " + dataBR(cfg.hojeIso).slice(0, 5)));
-    const corpo = el("div", "lim");
-    // anel: quanto do limite já foi usado
-    const lado = el("div", "lim-anel"), R = 50, L = 2 * Math.PI * R, frac = Math.min(1, nT / LIMITE_EXTRAS);
-    const svg = sv("svg", { viewBox: "0 0 120 120", class: "anel", "aria-hidden": "true" });
-    const cor = c => getComputedStyle(document.documentElement).getPropertyValue(c).trim();
-    const fundo = sv("circle", { cx: 60, cy: 60, r: R, fill: "none", "stroke-width": 10 }); fundo.style.stroke = "var(--line)";
-    const arco = sv("circle", { class: "anel-arco", cx: 60, cy: 60, r: R, fill: "none", "stroke-width": 10, "stroke-linecap": "round",
-      "stroke-dasharray": L, "stroke-dashoffset": semMovimento ? L * (1 - frac) : L, transform: "rotate(-90 60 60)" });
-    arco.style.stroke = "var(" + k + ")";
-    svg.append(fundo, arco, sv("text", { x: 60, y: 62, "text-anchor": "middle", class: "anel-n lim-n" }, nT), sv("text", { x: 60, y: 82, "text-anchor": "middle", class: "anel-s" }, "de " + LIMITE_EXTRAS));
-    if (!semMovimento) requestAnimationFrame(() => requestAnimationFrame(() => arco.setAttribute("stroke-dashoffset", L * (1 - frac))));
-    const st = el("span", "lim-status"); st.style.setProperty("--k", "var(" + k + ")");
-    st.textContent = extra ? extra + (extra === 1 ? " acima do limite" : " acima do limite") : nT === LIMITE_EXTRAS ? "limite atingido" : (LIMITE_EXTRAS - nT) + (LIMITE_EXTRAS - nT === 1 ? " vaga livre" : " vagas livres");
-    lado.append(svg, st, el("span", "kpi-s", nT + (nT === 1 ? " tarefa" : " tarefas") + " de " + nC + (nC === 1 ? " cliente" : " clientes")));
-    // vagas do mês e o que passou delas
-    const dir = el("div", "lim-dir");
-    const link = (t, cls) => { const a = el("a", cls); a.href = "https://app.clickup.com/t/" + t.id; a.target = "_blank"; a.rel = "noopener"; return a; };
-    const tit = t => { const c = clienteExtra(t.nome), r = String(t.nome).replace("🏨", "").trim().slice(c.length).replace(/^\s*(\||-)\s*/, "").trim(); return [c, r || "sem descrição"]; };
-    const vagas = el("div", "lim-vagas");
-    for (let i = 0; i < LIMITE_EXTRAS; i++) {
-      const t = T[i];
-      if (!t) { const v = el("div", "vaga livre"); v.append(el("span", "vaga-n", "Vaga " + (i + 1)), el("b", null, "Livre"), el("span", null, "ninguém abriu ainda")); vagas.appendChild(v); continue; }
-      const [c, r] = tit(t), v = link(t, "vaga"); v.style.animationDelay = (i * 80) + "ms";
-      v.append(el("span", "vaga-n", "Vaga " + (i + 1) + " · " + dataBR(t.criada).slice(0, 5)), el("b", null, c), el("span", null, r));
-      vagas.appendChild(v);
+    h.append(el("h2", null, "Tarefas abertas em " + mes),
+      el("span", null, nT + " de " + LIMITE_EXTRAS + " no mês · " + (extra ? extra + " acima do limite" : nT === LIMITE_EXTRAS ? "limite atingido" : (LIMITE_EXTRAS - nT) + " ainda dentro do limite")));
+    const b = el("div", "ch-body"), lg = el("div", "legenda");
+    lg.innerHTML = '<span><i class="lg-ok"></i>dentro do limite</span><span><i class="lg-crit"></i>acima do limite</span><span><i class="lg-line"></i>limite de ' + LIMITE_EXTRAS + ' no mês</span>';
+    s.append(h, b, lg);
+    // uma barra por dia do mês: total acumulado de tarefas abertas até aquele dia; os dias que ainda não chegaram ficam vazios
+    const dias = [], ano = +cfg.hojeIso.slice(0, 4), m = +cfg.hojeIso.slice(5, 7), nDiasMes = new Date(Date.UTC(ano, m, 0)).getUTCDate();
+    for (let dd = 1; dd <= nDiasMes; dd++) {
+      const iso = cfg.hojeIso.slice(0, 8) + String(dd).padStart(2, "0"), novas = T.filter(x => x.criada === iso);
+      dias.push({ iso, novas, futuro: iso > cfg.hojeIso, acum: (dias.length ? dias[dias.length - 1].acum : 0) + novas.length });
     }
-    dir.append(el("p", "lim-tit", "Dentro do limite"), vagas);
-    if (extra) {
-      const lista = el("div", "lim-lista");
-      T.slice(LIMITE_EXTRAS).forEach((t, j) => {
-        const [c, r] = tit(t), a = link(t, "excesso"); a.style.animationDelay = (240 + j * 60) + "ms"; a.title = r;
-        a.append(el("i", null, LIMITE_EXTRAS + j + 1), el("b", null, c), el("small", null, dataBR(t.criada).slice(0, 5)));
-        lista.appendChild(a);
+    const desenha = () => {
+      const cor = c => getComputedStyle(b).getPropertyValue(c).trim() || getComputedStyle(document.documentElement).getPropertyValue(c).trim();
+      const W = Math.max(280, b.clientWidth), H = 230, top = 22, base = 186, esq = 34;
+      const max = Math.max(LIMITE_EXTRAS + 1, ...dias.map(d => d.acum)), y = v => base - v / max * (base - top), cw = (W - esq) / dias.length;
+      const pulo = Math.ceil(dias.length / Math.max(1, Math.floor((W - esq) / 44)));
+      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Tarefas abertas acumuladas no mês, por dia" });
+      [...new Set([0, LIMITE_EXTRAS, max])].forEach(v => svg.append(sv("line", { class: "grid-l", x1: esq, x2: W, y1: y(v), y2: y(v) }), sv("text", { x: esq - 6, y: y(v) + 4, "text-anchor": "end" }, v)));
+      dias.forEach((d, i) => {
+        const w = Math.min(cw * 0.64, 46), bx = esq + i * cw + (cw - w) / 2, g = sv("g", {}), k = d.acum > LIMITE_EXTRAS ? "--crit" : "--ok";
+        g.append(sv("rect", { x: esq + i * cw, y: top - 10, width: cw, height: base - top + 10, fill: "transparent" }));
+        if (d.acum && !d.futuro) {
+          const r = sv("rect", { class: "col", x: bx, y: y(d.acum), width: w, height: Math.max(2, base - y(d.acum)), rx: 4, fill: cor(k) });
+          r.style.animationDelay = (i * 40) + "ms";
+          g.append(r, sv("text", { class: "v fade", x: bx + w / 2, y: y(d.acum) - 6, "text-anchor": "middle" }, d.acum));
+        }
+        const hoje = d.iso === cfg.hojeIso;
+        if (hoje || (i % pulo === 0 && Math.abs(i - (+cfg.hojeIso.slice(8, 10) - 1)) >= Math.max(2, pulo))) g.append(sv("text", { x: bx + w / 2, y: base + 16, "text-anchor": "middle", style: hoje ? "font-weight:700" : d.futuro ? "opacity:.45" : "" }, hoje ? "hoje" : dataBR(d.iso).slice(0, 2)));
+        if (!d.futuro) dica(g, [dataBR(d.iso).slice(0, 5) + ": " + d.acum + " de " + LIMITE_EXTRAS + " no mês" + (d.acum > LIMITE_EXTRAS ? " (acima do limite)" : ""),
+          d.novas.length ? (d.novas.length === 1 ? "Aberta no dia: " : "Abertas no dia: ") + d.novas.map(x => clienteExtra(x.nome)).join(", ") : "Nenhuma tarefa aberta no dia"]);
+        svg.append(g);
       });
-      const tt = el("p", "lim-tit acima", "Acima do limite · " + extra + (extra === 1 ? " tarefa" : " tarefas"));
-      dir.append(tt, lista);
-    }
-    corpo.append(lado, dir); s.append(h, corpo);
-    return [s, () => {}];
+      svg.append(sv("line", { x1: esq, x2: W, y1: y(LIMITE_EXTRAS), y2: y(LIMITE_EXTRAS), stroke: cor("--crit"), "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
+      b.replaceChildren(svg);
+    };
+    return [s, desenha];
   }
 
   // criação das tarefas mais recentes (concluídas incluídas), para o indicador acima
