@@ -1119,46 +1119,49 @@
     return [s, desenha];
   }
 
-  // Extras por cliente na última semana, contra o limite de 3 por cliente por semana.
+  // Tarefas abertas no mês, contra o limite de 3 por mês no geral (só 3 clientes podem abrir tarefa no mês).
   // O cliente é o começo do nome da tarefa, até o primeiro "|" (ou " - " quando não há "|").
+  // Os clientes entram na ordem em que abriram a primeira tarefa do mês: os 3 primeiros ficam dentro do limite.
   const LIMITE_EXTRAS = 3;
+  const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   function clienteExtra(nome) {
     const n = String(nome || "").replace("🏨", "").trim();
     return (n.includes("|") ? n.split("|")[0] : n.split(" - ")[0]).trim();
   }
   function blocoPorCliente(cfg) {
-    const hoje = Date.parse(cfg.hojeIso + "T00:00:00-03:00"), chave = n => normaNome(n);
-    const sem = (cfg.criadas || []).filter(x => { const h = Math.round((hoje - Date.parse(x.criada + "T00:00:00-03:00")) / diaMs); return h >= 0 && h <= 6; });
-    const grupos = {};
-    sem.forEach(x => { const c = clienteExtra(x.nome), k = chave(c); (grupos[k] = grupos[k] || { nome: c, l: [] }).l.push(x); });
-    const G = Object.values(grupos).sort((a, b) => b.l.length - a.l.length || a.nome.localeCompare(b.nome));
-    const acima = G.filter(g => g.l.length > LIMITE_EXTRAS), no = G.filter(g => g.l.length === LIMITE_EXTRAS);
+    const ini = cfg.hojeIso.slice(0, 8) + "01", mes = MESES[+cfg.hojeIso.slice(5, 7) - 1];
+    const T = (cfg.criadas || []).filter(x => x.criada >= ini && x.criada <= cfg.hojeIso).sort((a, b) => a.criada.localeCompare(b.criada) || a.nome.localeCompare(b.nome));
+    const grupos = {}, ordem = [];
+    T.forEach(x => { const c = clienteExtra(x.nome), k = normaNome(c); if (!grupos[k]) { grupos[k] = { nome: c, l: [] }; ordem.push(grupos[k]); } grupos[k].l.push(x); });
+    const nT = T.length, nC = ordem.length, passou = nT > LIMITE_EXTRAS;
     const s = el("section", "card chart sec-porcliente"), h = el("div", "ch-head");
-    h.append(el("h2", null, "Tarefas abertas por cliente na última semana"),
-      el("span", null, "limite de " + LIMITE_EXTRAS + " tarefas por cliente por semana, qualquer tipo de tarefa · " + G.length + (G.length === 1 ? " cliente pediu" : " clientes pediram") + " · " +
-        (acima.length ? acima.length + " acima do limite" : "nenhum acima do limite") + (no.length ? " · " + no.length + " no limite" : "")));
-    const b = el("div", "ch-body"); s.append(h, b);
+    h.append(el("h2", null, "Tarefas abertas em " + mes), el("span", null, "limite de " + LIMITE_EXTRAS + " tarefas no mês, somando todos os clientes · de " + dataBR(ini).slice(0, 5) + " a " + dataBR(cfg.hojeIso).slice(0, 5)));
+    const corpo = el("div", "criadas"), num = el("div", "criadas-n");
+    const big = el("b", null, nT + " de " + LIMITE_EXTRAS); big.style.color = "var(" + (passou ? "--crit" : nT === LIMITE_EXTRAS ? "--warn" : "--ok") + ")";
+    num.append(big, el("span", "kpi-s", nC + (nC === 1 ? " cliente abriu" : " clientes abriram") + " tarefa · " +
+      (passou ? (nT - LIMITE_EXTRAS) + (nT - LIMITE_EXTRAS === 1 ? " tarefa acima do limite" : " tarefas acima do limite") : nT === LIMITE_EXTRAS ? "limite atingido" : (LIMITE_EXTRAS - nT) + " ainda dentro do limite")));
+    const b = el("div", "ch-body"); corpo.append(num, b); s.append(h, corpo);
     const desenha = () => {
       const cor = c => getComputedStyle(b).getPropertyValue(c).trim() || getComputedStyle(document.documentElement).getPropertyValue(c).trim();
-      if (!G.length) { b.replaceChildren(el("p", "vazio-ok", "Nenhuma tarefa aberta na última semana.")); return; }
-      const W = Math.max(280, b.clientWidth), esq = Math.min(220, Math.round(W * 0.42)), dir = 28, lin = 26, top = 24, H = top + G.length * lin + 8;
-      const max = Math.max(LIMITE_EXTRAS + 1, ...G.map(g => g.l.length)), x = v => esq + v / max * (W - esq - dir);
-      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Tarefas abertas por cliente na última semana" });
-      for (let v = 0; v <= max; v++) svg.append(sv("line", { class: "grid-l", x1: x(v), x2: x(v), y1: top - 6, y2: H - 4 }), sv("text", { x: x(v), y: top - 10, "text-anchor": "middle" }, v));
-      G.forEach((g, i) => {
-        const n = g.l.length, y = top + i * lin, gr = sv("g", {});
-        const k = n > LIMITE_EXTRAS ? "--crit" : n === LIMITE_EXTRAS ? "--warn" : "--info";
-        const cab = Math.max(8, Math.floor((esq - 10) / 6.8)), nome = g.nome.length > cab ? g.nome.slice(0, cab - 1) + "…" : g.nome;
-        gr.append(sv("rect", { x: 0, y, width: W, height: lin, fill: "transparent" }),
-          sv("text", { x: esq - 8, y: y + 17, "text-anchor": "end", class: "rot" }, nome),
-          sv("rect", { class: "barh", x: esq, y: y + 6, width: Math.max(3, x(n) - esq), height: lin - 12, rx: 4, fill: cor(k) }),
-          sv("text", { class: "v", x: x(n) + 6, y: y + 17 }, n));
-        dica(gr, [g.nome + ": " + n + (n === 1 ? " tarefa" : " tarefas") + (n > LIMITE_EXTRAS ? " (acima do limite)" : n === LIMITE_EXTRAS ? " (no limite)" : ""),
-          g.l.map(t => dataBR(t.criada).slice(0, 5) + " · " + t.nome).join("  ·  ")]);
-        svg.append(gr);
+      if (!nT) { b.replaceChildren(el("p", "vazio-ok", "Nenhuma tarefa aberta em " + mes + " até agora.")); return; }
+      // uma linha por tarefa, na ordem de abertura: as 3 primeiras dentro do limite, as demais acima
+      const W = Math.max(260, b.clientWidth), lin = 26, top = 6, H = top + nT * lin + 4, esq = 30, colData = 46;
+      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Tarefas abertas no mês, na ordem de abertura" });
+      const cab = Math.max(10, Math.floor((W - esq - colData - 16) / 6.8));
+      T.forEach((t, i) => {
+        const y = top + i * lin, dentro = i < LIMITE_EXTRAS, k = dentro ? "--ok" : "--crit", g = sv("g", {});
+        const nome = t.nome.length > cab ? t.nome.slice(0, cab - 1) + "…" : t.nome;
+        g.append(sv("rect", { x: 0, y: y + 2, width: W, height: lin - 4, rx: 6, fill: cor(dentro ? "--hover" : "--crit-bg") }),
+          sv("text", { class: "v", x: 14, y: y + 17, "text-anchor": "middle", fill: cor(k) }, i + 1),
+          sv("text", { class: "rot", x: esq, y: y + 17 }, nome),
+          sv("text", { x: W - 8, y: y + 17, "text-anchor": "end" }, dataBR(t.criada).slice(0, 5)));
+        g.querySelector("text.v").style.fill = cor(k);
+        dica(g, [(dentro ? "Dentro do limite" : "Acima do limite") + " · " + (i + 1) + "ª tarefa do mês", clienteExtra(t.nome) + " · aberta em " + dataBR(t.criada).slice(0, 5)]);
+        svg.append(g);
+        if (i === LIMITE_EXTRAS - 1 && nT > LIMITE_EXTRAS) {
+          const yl = y + lin; svg.append(sv("line", { x1: 0, x2: W, y1: yl, y2: yl, stroke: cor("--crit"), "stroke-width": 1.5, "stroke-dasharray": "4 3" }));
+        }
       });
-      svg.append(sv("line", { x1: x(LIMITE_EXTRAS), x2: x(LIMITE_EXTRAS), y1: top - 6, y2: H - 4, stroke: cor("--crit"), "stroke-width": 1.5, "stroke-dasharray": "4 3" }));
-      const lt = sv("text", { x: x(LIMITE_EXTRAS) + 5, y: H - 8, fill: cor("--crit") }, "limite"); lt.style.fill = cor("--crit"); svg.append(lt);
       b.replaceChildren(svg);
     };
     return [s, desenha];
@@ -1166,7 +1169,7 @@
 
   // criação das tarefas mais recentes (concluídas incluídas), para o indicador acima
   async function buscaCriadas(mcp, cfg, hojeIso) {
-    const limite = Date.parse(hojeIso + "T00:00:00-03:00") - 13 * diaMs, out = [];
+    const limite = Math.min(Date.parse(hojeIso + "T00:00:00-03:00") - 13 * diaMs, Date.parse(hojeIso.slice(0, 8) + "01T00:00:00-03:00")), out = [];
     for (let page = 0; page < 10;) {
       const r = await mcp.callTool("ClickUp", "clickup_filter_tasks",
         { list_ids: [cfg.listaId], subtasks: false, include_closed: true, order_by: "created", fields: ["status"], page }, { cache: false });

@@ -54,7 +54,7 @@ A página publicada evoluiu em outras sessões além do que este arquivo descrev
 - **Web Sites:** lista Onboard Site (id `901328079778`).
 - **Extras:** lista Ads | SM - Arte Extra (id `900700974071`). **Blog:** lista WEB - Blog (id `13711713`).
 - **Extras, indicador "Abertas na última semana":** tarefas criadas nos 7 dias até a data dos dados, concluídas incluídas, comparadas com os 7 dias anteriores. Os dados ficam em `CRIADAS_EXTRAS`; o botão Atualizar recalcula com `buscaCriadas()`, que ordena a lista por criação e lê a data em `data.time_mgmt.date_created` (operador `task.get_many`). Extras e Blog têm datas de leitura próprias (`DADOS_EXTRAS_DE`, `DADOS_LISTAS_DE`).
-- **Extras, "Tarefas abertas por cliente na última semana":** barras por cliente com linha no limite `LIMITE_EXTRAS` (3 tarefas abertas por cliente por semana, qualquer tipo de tarefa da lista), a partir de `CRIADAS_EXTRAS`. O cliente é o começo do nome da tarefa, até o primeiro "|" (ou " - "), comparado sem acentos nem maiúsculas.
+- **Extras, "Tarefas abertas em <mês>":** limite de `LIMITE_EXTRAS` (3) tarefas abertas no mês, somando todos os clientes (só 3 clientes podem abrir tarefa no mês). Lista as tarefas do mês na ordem de abertura; da 4ª em diante ficam em vermelho. O cliente é o começo do nome da tarefa, até o primeiro "|" (ou " - "). `buscaCriadas()` lê desde o dia 1º do mês ou 13 dias atrás, o que vier antes.
 - **Briefing:** view `e1fq-198993`, tarefas "01 - Briefing Estratégico" da lista Onboard (id `15713331`).
 - **Social ID:** view `e1fq-229493`, tarefas "03- Criação do social ID" da mesma lista Onboard.
 
