@@ -1136,31 +1136,35 @@
     const b = el("div", "ch-body"), lg = el("div", "legenda");
     lg.innerHTML = '<span><i class="lg-ok"></i>dentro do limite</span><span><i class="lg-crit"></i>acima do limite</span><span><i class="lg-line"></i>limite de ' + LIMITE_EXTRAS + ' no mês</span>';
     s.append(h, b, lg);
-    // uma barra por dia do mês: total acumulado de tarefas abertas até aquele dia; os dias que ainda não chegaram ficam vazios
-    const dias = [], ano = +cfg.hojeIso.slice(0, 4), m = +cfg.hojeIso.slice(5, 7), nDiasMes = new Date(Date.UTC(ano, m, 0)).getUTCDate();
-    for (let dd = 1; dd <= nDiasMes; dd++) {
-      const iso = cfg.hojeIso.slice(0, 8) + String(dd).padStart(2, "0"), novas = T.filter(x => x.criada === iso);
-      dias.push({ iso, novas, futuro: iso > cfg.hojeIso, acum: (dias.length ? dias[dias.length - 1].acum : 0) + novas.length });
-    }
+    // 4 barras, uma por semana do mês (01–07, 08–14, 15–21, 22 até o fim): total acumulado de tarefas abertas até o fim da semana
+    const ano = +cfg.hojeIso.slice(0, 4), m = +cfg.hojeIso.slice(5, 7), nDiasMes = new Date(Date.UTC(ano, m, 0)).getUTCDate(), pre = cfg.hojeIso.slice(0, 8);
+    const dd = n => pre + String(n).padStart(2, "0");
+    const sem = [[1, 7], [8, 14], [15, 21], [22, nDiasMes]].map(([a, z], i) => ({ n: i + 1, de: dd(a), ate: dd(z) }));
+    let acum = 0;
+    sem.forEach(w => {
+      w.novas = T.filter(x => x.criada >= w.de && x.criada <= w.ate);
+      w.futuro = w.de > cfg.hojeIso; w.atual = w.de <= cfg.hojeIso && cfg.hojeIso <= w.ate;
+      acum += w.novas.length; w.acum = acum;
+    });
     const desenha = () => {
       const cor = c => getComputedStyle(b).getPropertyValue(c).trim() || getComputedStyle(document.documentElement).getPropertyValue(c).trim();
-      const W = Math.max(280, b.clientWidth), H = 230, top = 22, base = 186, esq = 34;
-      const max = Math.max(LIMITE_EXTRAS + 1, ...dias.map(d => d.acum)), y = v => base - v / max * (base - top), cw = (W - esq) / dias.length;
-      const pulo = Math.ceil(dias.length / Math.max(1, Math.floor((W - esq) / 44)));
-      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Tarefas abertas acumuladas no mês, por dia" });
+      const W = Math.max(280, b.clientWidth), H = 240, top = 22, base = 188, esq = 34, cw = (W - esq) / 4;
+      const max = Math.max(LIMITE_EXTRAS + 1, ...sem.map(w => w.acum)), y = v => base - v / max * (base - top);
+      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Tarefas abertas acumuladas no mês, por semana" });
       [...new Set([0, LIMITE_EXTRAS, max])].forEach(v => svg.append(sv("line", { class: "grid-l", x1: esq, x2: W, y1: y(v), y2: y(v) }), sv("text", { x: esq - 6, y: y(v) + 4, "text-anchor": "end" }, v)));
-      dias.forEach((d, i) => {
-        const w = Math.min(cw * 0.64, 46), bx = esq + i * cw + (cw - w) / 2, g = sv("g", {}), k = d.acum > LIMITE_EXTRAS ? "--crit" : "--ok";
+      sem.forEach((w, i) => {
+        const bw = Math.min(cw * 0.56, 120), bx = esq + i * cw + (cw - bw) / 2, g = sv("g", {}), k = w.acum > LIMITE_EXTRAS ? "--crit" : "--ok";
         g.append(sv("rect", { x: esq + i * cw, y: top - 10, width: cw, height: base - top + 10, fill: "transparent" }));
-        if (d.acum && !d.futuro) {
-          const r = sv("rect", { class: "col", x: bx, y: y(d.acum), width: w, height: Math.max(2, base - y(d.acum)), rx: 4, fill: cor(k) });
-          r.style.animationDelay = (i * 40) + "ms";
-          g.append(r, sv("text", { class: "v fade", x: bx + w / 2, y: y(d.acum) - 6, "text-anchor": "middle" }, d.acum));
+        if (!w.futuro && w.acum) {
+          const r = sv("rect", { class: "col", x: bx, y: y(w.acum), width: bw, height: Math.max(2, base - y(w.acum)), rx: 6, fill: cor(k) });
+          r.style.animationDelay = (i * 90) + "ms";
+          g.append(r, sv("text", { class: "v fade", x: bx + bw / 2, y: y(w.acum) - 7, "text-anchor": "middle" }, w.acum));
         }
-        const hoje = d.iso === cfg.hojeIso;
-        if (hoje || (i % pulo === 0 && Math.abs(i - (+cfg.hojeIso.slice(8, 10) - 1)) >= Math.max(2, pulo))) g.append(sv("text", { x: bx + w / 2, y: base + 16, "text-anchor": "middle", style: hoje ? "font-weight:700" : d.futuro ? "opacity:.45" : "" }, hoje ? "hoje" : dataBR(d.iso).slice(0, 2)));
-        if (!d.futuro) dica(g, [dataBR(d.iso).slice(0, 5) + ": " + d.acum + " de " + LIMITE_EXTRAS + " no mês" + (d.acum > LIMITE_EXTRAS ? " (acima do limite)" : ""),
-          d.novas.length ? (d.novas.length === 1 ? "Aberta no dia: " : "Abertas no dia: ") + d.novas.map(x => clienteExtra(x.nome)).join(", ") : "Nenhuma tarefa aberta no dia"]);
+        const est = w.futuro ? "opacity:.45" : "";
+        g.append(sv("text", { x: bx + bw / 2, y: base + 18, "text-anchor": "middle", style: (w.atual ? "font-weight:700;" : "") + est }, (W < 520 ? "Sem " + w.n : "Semana " + w.n + (w.atual ? " · atual" : ""))),
+          sv("text", { x: bx + bw / 2, y: base + 33, "text-anchor": "middle", style: est }, w.de.slice(8, 10) + "–" + w.ate.slice(8, 10) + "/" + pre.slice(5, 7)));
+        if (!w.futuro) dica(g, ["Semana " + w.n + ": " + w.acum + " de " + LIMITE_EXTRAS + " no mês" + (w.acum > LIMITE_EXTRAS ? " (acima do limite)" : ""),
+          w.novas.length ? w.novas.length + (w.novas.length === 1 ? " aberta na semana: " : " abertas na semana: ") + w.novas.map(x => clienteExtra(x.nome)).join(", ") : "Nenhuma tarefa aberta na semana"]);
         svg.append(g);
       });
       svg.append(sv("line", { x1: esq, x2: W, y1: y(LIMITE_EXTRAS), y2: y(LIMITE_EXTRAS), stroke: cor("--crit"), "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
