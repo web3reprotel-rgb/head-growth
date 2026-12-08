@@ -1066,12 +1066,18 @@
   ["extras", "blog"].forEach(k => { PAINEIS[k].hojeIso = k === "extras" ? DADOS_EXTRAS_DE : DADOS_LISTAS_DE; PAINEIS[k].dadosTxt = k === "extras" ? DADOS_EXTRAS_TXT : DADOS_LISTAS_TXT; PAINEIS[k].raiz = "cont-painel"; });
   Object.keys(PAINEIS).forEach(k => { PAINEIS[k].chave = k; });
 
+  // dados guardados sem o tempo com o cliente (leitura que falhou): completa com a leitura que veio na página
+  function completaDc(cfg, g) {
+    const base = {}; (cfg.dados || []).forEach(x => { base[x.id] = x; });
+    const passou = Math.max(0, Math.round((Date.parse(g.hojeIso) - Date.parse(cfg.hojeIso)) / diaMs));
+    return g.dados.map(x => { const a = base[x.id]; return x.dc == null && cfg.cliente(x.ordem) && a && a.ordem === x.ordem && a.dc != null ? Object.assign({}, x, { dc: a.dc + passou }) : x; });
+  }
   // o que já foi atualizado neste navegador fica guardado e volta ao abrir de novo
   const GUARDA = "hg-painel-v1-";
   Object.keys(PAINEIS).forEach(k => {
     try {
       const g = JSON.parse(localStorage.getItem(GUARDA + k) || "null");
-      if (g && g.ts && g.hojeIso >= PAINEIS[k].hojeIso && Array.isArray(g.dados)) Object.assign(PAINEIS[k], { dados: g.dados, criadas: g.criadas || PAINEIS[k].criadas, planejados: g.planejados || PAINEIS[k].planejados, hojeIso: g.hojeIso, dadosTxt: g.dadosTxt });
+      if (g && g.ts && g.hojeIso >= PAINEIS[k].hojeIso && Array.isArray(g.dados)) Object.assign(PAINEIS[k], { dados: completaDc(PAINEIS[k], g), criadas: g.criadas || PAINEIS[k].criadas, planejados: g.planejados || PAINEIS[k].planejados, hojeIso: g.hojeIso, dadosTxt: g.dadosTxt });
     } catch (e) {}
   });
 
@@ -1126,10 +1132,10 @@
     // tempo com o cliente
     const ids = linhas.filter(x => cfg.cliente(x.ordem)).map(x => x.id);
     const minutos = {};
-    for (let i = 0; i < ids.length; i += 100) {
+    for (let i = 0; i < ids.length; i += 10) {
       try {
-        const r = await mcp.callTool("ClickUp", "clickup_get_bulk_tasks_time_in_status", { task_ids: ids.slice(i, i + 100) }, { cache: false });
-        const tk = (r && r.payload && r.payload.tasks) || {};
+        const r = await mcp.callTool("ClickUp", "clickup_get_bulk_tasks_time_in_status", { task_ids: ids.slice(i, i + 10) }, { cache: false });
+        const tk = ((lerPayload(r) || {}).tasks) || {};
         Object.keys(tk).forEach(id => {
           const t = tk[id] || {};
           if (cfg.tempoCliente === "atual") minutos[id] = (t.current_status && t.current_status.total_time_minutes) || 0;
@@ -1140,6 +1146,10 @@
     }
     linhas.forEach(x => { if (minutos[x.id] != null) x.dc = Math.floor(minutos[x.id] / 1440); });
     const agora = brt(new Date());
+    // se o ClickUp não devolveu o tempo de algum item, mantém a leitura anterior somando os dias que passaram
+    const antes = {}; (cfg.dados || []).forEach(x => { antes[x.id] = x; });
+    const passou = Math.max(0, Math.round((Date.parse(agora.toISOString().slice(0, 10)) - Date.parse(cfg.hojeIso)) / diaMs));
+    linhas.forEach(x => { const a = antes[x.id]; if (x.dc == null && cfg.cliente(x.ordem) && a && a.ordem === x.ordem && a.dc != null) x.dc = a.dc + passou; });
     const iso = agora.toISOString();
     let criadas;
     if (cfg.criadas) { try { criadas = await buscaCriadas(mcp, cfg, iso.slice(0, 10)); } catch (e) { /* sem o indicador de criadas: segue com o resto */ } }
@@ -1392,8 +1402,9 @@
     }
     function g2() {
       const W = Math.max(280, b2.clientWidth), H = 250, top = 18, base = 160, esq = 70;
-      const lista = cli.slice(0, 12);
-      if (!lista.length) { b2.replaceChildren(el("p", "vazio-ok", "Nada esperando o cliente agora.")); return; }
+      const lista = cli.filter(x => x.dc != null).slice(0, 12);
+      if (!cli.length) { b2.replaceChildren(el("p", "vazio-ok", "Nada esperando o cliente agora.")); return; }
+      if (!lista.length) { b2.replaceChildren(el("p", "vazio-ok", cli.length + " " + plural(cli.length) + " com o cliente, mas o ClickUp não devolveu o tempo de espera nesta atualização. Clique em Atualizar agora de novo.")); return; }
       const max = Math.max(...lista.map(x => x.dc || 0), 8), y = v => base - v / max * (base - top), cw = (W - esq) / lista.length;
       const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Dias com o cliente" });
       [0, Math.round(max / 2), max].forEach(v => svg.append(sv("line", { class: "grid-l", x1: esq, x2: W, y1: y(v), y2: y(v) }), sv("text", { x: esq - 6, y: y(v) + 4, "text-anchor": "end" }, v)));
