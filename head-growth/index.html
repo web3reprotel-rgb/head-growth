@@ -447,6 +447,8 @@
     .altt-mes-cab { grid-template-columns: 16px minmax(0, 1fr) auto; } .altt-mes-cab .rank-trilho { grid-column: 2 / 4; grid-row: 2; } .altt-mes-det { grid-column: 2 / 4; grid-row: 3; }
     .altt-mes-corpo { padding-left: 16px; } .altt-sem { grid-template-columns: 1fr; gap: 4px; } .altt-sem-n { text-align: left; } .altt-dest { align-items: flex-start; }
   }
+  #sub-painel { --c2: #b07cff; display: flex; flex-direction: column; gap: 14px; }
+  .sub-dest { background: linear-gradient(120deg, color-mix(in srgb, var(--info) 14%, var(--card)), var(--card) 70%); }
 </style>
 
 <div class="shell">
@@ -536,6 +538,7 @@
     <div class="embed" id="cont-embed"><iframe id="cont-frame" title="Conteúdo"></iframe></div>
     <div class="painel-lista view" id="cont-painel" hidden></div>
     <div class="painel-lista view" id="ck-painel" hidden></div>
+    <div class="painel-lista view" id="sub-painel" hidden></div>
     <div class="view" id="onb-painel" hidden></div>
     <div class="painel-lista view" id="alt-painel" hidden></div>
     <section class="card vazio-pasta" id="cont-vazio" hidden>
@@ -705,7 +708,9 @@
     { id: "alteracoes", nome: "Alterações", lista: "Arte Plan e Arte Extra", alt: true,
       desc: "Quantas tarefas voltaram para alteração de texto e de arte, e quantas voltaram mais de uma vez.", modos: [] },
     { id: "check-list", nome: "Check-list", lista: "Ads & Emkt | Arte Plan.", proprio: "ck",
-      desc: "Uso dos check-lists obrigatórios nas artes planejadas: quanto cada etapa é marcada até o fim e quem tem mais pendências.", modos: [] }
+      desc: "Uso dos check-lists obrigatórios nas artes planejadas: quanto cada etapa é marcada até o fim e quem tem mais pendências.", modos: [] },
+    { id: "subtarefas", nome: "Subtarefas", lista: "Ads & Emkt | Arte Plan.", proprio: "sub",
+      desc: "Subtarefas de ajuste do Planejamento de Arte: quantas foram fechadas por dia e por semana, de que tipo e por quem.", modos: [] }
   ];
   CONTEUDO.forEach(c => {
     const b = el("button");
@@ -753,6 +758,15 @@
     $("onb-painel").hidden = !c.onb;
     $("alt-painel").hidden = !c.alt;
     $("ck-painel").hidden = c.proprio !== "ck";
+    $("sub-painel").hidden = c.proprio !== "sub";
+    if (c.proprio === "sub") {
+      $("cont-embed").hidden = true; $("cont-vazio").hidden = true; $("cont-modos").hidden = true; $("cont-painel").hidden = true;
+      $("cont-abrir").hidden = false; $("cont-abrir").href = "https://app.clickup.com/460279/v/li/901323984458";
+      $("cont-abrir").lastChild.textContent = "Abrir no ClickUp";
+      $("cont-nota").textContent = "Fonte: ClickUp, subtarefas fechadas da lista Ads & Emkt | Arte Plan. Retrato fixo: use \"Atualizar agora\" para ler de novo.";
+      montaSub();
+      return;
+    }
     if (c.proprio === "ck") {
       $("cont-embed").hidden = true; $("cont-vazio").hidden = true; $("cont-modos").hidden = true;
       $("cont-abrir").hidden = false; $("cont-abrir").href = CK_URL;
@@ -2641,6 +2655,135 @@
     }
     card.appendChild(el("p", "note prox-regra", "O check-list conta como completo quando pelo menos uma cópia dele está 100% marcada. Não é cobrado o check-list da etapa em que a tarefa está agora. Ficam de fora tarefas em inbox, onboard, pendências, aprovação manual, briefing, stand by, perda e concluído."));
     raiz.appendChild(card);
+  }
+
+  // ---------- Conteúdo › Subtarefas (subtarefas "Ajuste" fechadas na lista Ads & Emkt | Arte Plan.) ----------
+  let SUB = {"lista": "901323984458", "desde": "2026-11-30", "hojeIso": "2026-12-09", "dadosTxt": "09/12 às 10:20", "ate": "2026-12-08", "dados": [["17u86tttk3n", "2026-12-08", "a", 1, "Guilherme Florentino"], ["17u86tttjww", "2026-12-08", "ca", 1, "Nassibe;Ana Monteiro"], ["17u86tttjw0", "2026-12-08", "ca", 1, "Nassibe;Ana Monteiro"], ["17u86ttth74", "2026-12-08", "a", 2, "Guilherme Florentino"], ["17u86ttth73", "2026-12-08", "ca", 2, "Guilherme Florentino;Cassiane Andrade"], ["17u86ttth6c", "2026-12-08", "a", 1, "Giovanna Lemos"], ["17u86ttth0g", "2026-12-08", "ca", 1, "Nassibe;Ana Monteiro"], ["17u86tttgea", "2026-12-08", "a", 2, "Nassibe"], ["17u86tttg0w", "2026-12-08", "c", 1, ""], ["17u86tttfv9", "2026-12-08", "ca", 3, "Guilherme Florentino;Cassiane Andrade"], ["17u86tttfv8", "2026-12-08", "a", 3, "Guilherme Florentino"], ["17u86tttfnd", "2026-12-08", "c", 2, "Cassiane Andrade"], ["17u86tttfm6", "2026-12-07", "c", 2, "Cassiane Andrade"], ["17u86tttfm5", "2026-12-07", "c", 2, "Cassiane Andrade"], ["17u86tttfm4", "2026-12-07", "c", 2, "Cassiane Andrade"], ["17u86tttfkj", "2026-12-07", "a", 2, "Guilherme Florentino"], ["17u86tttf8b", "2026-12-07", "a", 2, "Giovanna Lemos"], ["17u86tttf8a", "2026-12-07", "a", 2, "Giovanna Lemos"], ["17u86tttf16", "2026-12-08", "c", 1, "Ana Monteiro"], ["17u86tttf0g", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86tttf0f", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86tttf0e", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86tttf0d", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86tttf0c", "2026-12-07", "ca", 1, "Giovanna Lemos;Luiz Felipe"], ["17u86tttf0b", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86tttf0a", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86tttf09", "2026-12-07", "a", 1, "Giovanna Lemos"], ["17u86ttteyg", "2026-12-07", "a", 1, "Nassibe"], ["17u86ttteyf", "2026-12-07", "a", 1, "Nassibe"], ["17u86tttew1", "2026-12-07", "c", 1, "Ana Monteiro"], ["17u86tttew0", "2026-12-07", "c", 1, "Ana Monteiro"], ["17u86ttteu6", "2026-12-08", "c", 2, "Cassiane Andrade"], ["17u86ttteu5", "2026-12-08", "c", 2, "Cassiane Andrade"], ["17u86ttteu4", "2026-12-08", "ca", 2, "Guilherme Florentino"], ["17u86ttteth", "2026-12-07", "c", 1, "Cassiane Andrade"], ["17u86tttetg", "2026-12-07", "c", 1, "Cassiane Andrade"], ["17u86tttepk", "2026-12-07", "c", 1, "Ana Monteiro"], ["17u86tttepj", "2026-12-07", "c", 1, "Ana Monteiro"], ["17u86tttepd", "2026-12-04", "a", 2, "Giovanna Lemos"], ["17u86tttepc", "2026-12-04", "a", 2, "Giovanna Lemos"], ["17u86tttejr", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86tttejq", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86ttteh1", "2026-12-07", "a", 1, "Giovanna Lemos"], ["17u86tttegj", "2026-12-04", "a", 2, "Guilherme Florentino"], ["17u86tttegh", "2026-12-04", "a", 2, "Guilherme Florentino"], ["17u86ttteed", "2026-12-07", "c", 2, "Cassiane Andrade"], ["17u86ttteec", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86ttteeb", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86ttteea", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86tttee9", "2026-12-07", "a", 1, "Giovanna Lemos"], ["17u86tttee8", "2026-12-07", "ca", 1, "Giovanna Lemos;Luiz Felipe"], ["17u86tttee7", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86tttee6", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86tttee5", "2026-12-07", "c", 1, "Luiz Felipe"], ["17u86ttted3", "2026-12-04", "c", 2, "Cassiane Andrade"], ["17u86ttted2", "2026-12-04", "c", 2, "Cassiane Andrade"], ["17u86ttted1", "2026-12-04", "a", 2, "Guilherme Florentino"], ["17u86tttecm", "2026-12-04", "ca", 1, "Giovanna Lemos;Luiz Felipe"], ["17u86ttteck", "2026-12-04", "c", 1, "Luiz Felipe"], ["17u86tttecj", "2026-12-04", "c", 1, "Luiz Felipe"], ["17u86tttecf", "2026-12-04", "c", 1, "Cassiane Andrade"], ["17u86tttece", "2026-12-04", "c", 1, "Cassiane Andrade"], ["17u86tttec0", "2026-12-04", "c", 1, "Cassiane Andrade"], ["17u86ttte6h", "2026-12-03", "c", 1, "Luiz Felipe"], ["17u86ttte6e", "2026-12-07", "c", 1, ""], ["17u86tttdxa", "2026-12-04", "c", 2, ""], ["17u86tttdx9", "2026-12-04", "c", 2, ""], ["17u86tttdx6", "2026-12-04", "c", 2, ""], ["17u86tttdx5", "2026-12-04", "c", 2, ""], ["17u86tttdx4", "2026-12-03", "a", 1, "Giovanna Lemos"], ["17u86tttdwj", "2026-12-08", "ca", 1, ""], ["17u86tttdwh", "2026-12-08", "c", 1, ""], ["17u86tttdwg", "2026-12-08", "a", 1, ""], ["17u86tttdwf", "2026-12-08", "c", 1, ""], ["17u86tttdwe", "2026-12-08", "c", 1, ""], ["17u86tttdwd", "2026-12-08", "c", 1, ""], ["17u86tttdwc", "2026-12-08", "ca", 1, ""], ["17u86tttdwb", "2026-12-08", "ca", 1, ""], ["17u86tttdwa", "2026-12-08", "c", 1, ""], ["17u86tttdw9", "2026-12-08", "ca", 1, ""], ["17u86tttdw8", "2026-12-08", "c", 1, ""], ["17u86tttdw7", "2026-12-08", "c", 1, ""], ["17u86tttdw6", "2026-12-08", "c", 1, ""], ["17u86tttdw5", "2026-12-08", "c", 1, ""], ["17u86tttdw4", "2026-12-08", "ca", 1, ""], ["17u86tttdw3", "2026-12-08", "c", 1, ""], ["17u86tttdw2", "2026-12-08", "c", 1, ""], ["17u86tttdw1", "2026-12-08", "c", 1, ""], ["17u86tttdvp", "2026-12-03", "a", 1, "Giovanna Lemos"], ["17u86tttdvn", "2026-12-03", "a", 1, "Giovanna Lemos"], ["17u86tttdrk", "2026-12-03", "a", 1, "Luiz Miguel Ferreira Peres"], ["17u86tttdrj", "2026-12-03", "a", 1, "Luiz Miguel Ferreira Peres"], ["17u86tttdrh", "2026-12-03", "a", 1, "Luiz Miguel Ferreira Peres"], ["17u86tttdrg", "2026-12-03", "a", 1, "Luiz Miguel Ferreira Peres"], ["17u86tttdrf", "2026-12-04", "c", 1, "Luiz Felipe"], ["17u86tttdre", "2026-12-04", "a", 1, "Luiz Miguel Ferreira Peres"], ["17u86tttdq5", "2026-12-03", "c", 1, "Cassiane Andrade"], ["17u86tttdq4", "2026-12-03", "a", 1, "Giovanna Lemos"], ["17u86tttdk5", "2026-12-03", "c", 1, "Luiz Felipe"], ["17u86tttdk4", "2026-12-03", "a", 1, "Giovanna Lemos"], ["17u86tttdk3", "2026-12-03", "c", 1, "Luiz Felipe"], ["17u86tttdk2", "2026-12-03", "a", 1, "Giovanna Lemos"], ["17u86tttdj0", "2026-12-03", "c", 1, "Luiz Felipe"], ["17u86tttdhz", "2026-12-03", "c", 1, "Luiz Felipe"], ["17u86tttdaz", "2026-12-04", "c", 1, ""], ["17u86tttday", "2026-12-04", "c", 1, ""], ["17u86tttdax", "2026-12-04", "c", 1, ""], ["17u86tttdaw", "2026-12-04", "c", 1, ""], ["17u86tttd7r", "2026-12-03", "c", 1, "Ana Monteiro"], ["17u86tttd7q", "2026-12-03", "c", 1, "Melissa Rocha"], ["17u86tttd7n", "2026-12-03", "c", 1, "Ana Monteiro"], ["17u86tttd3y", "2026-12-03", "c", 1, "Ana Monteiro"], ["17u86tttd3x", "2026-12-03", "c", 1, "Ana Monteiro"], ["17u86tttd3w", "2026-12-03", "ca", 1, "Nassibe;Ana Monteiro"], ["17u86tttd3v", "2026-12-03", "c", 1, "Ana Monteiro"], ["17u86tttd3c", "2026-12-03", "a", 1, "Nassibe"], ["17u86tttd3b", "2026-12-03", "ca", 1, "Nassibe"], ["17u86tttd3a", "2026-12-03", "a", 1, "Nassibe"], ["17u86tttd39", "2026-12-03", "c", 1, "Ana Monteiro"], ["17u86tttd38", "2026-12-03", "c", 1, "Ana Monteiro"], ["17u86tttd37", "2026-12-03", "c", 1, "Ana Monteiro"], ["17u86tttd36", "2026-12-03", "ca", 1, "Nassibe"], ["17u86tttd35", "2026-12-04", "c", 1, "Ana Monteiro"], ["17u86tttd34", "2026-12-04", "c", 1, "Ana Monteiro"], ["17u86tttczv", "2026-12-02", "a", 1, "Guilherme Florentino"], ["17u86tttczu", "2026-12-02", "a", 1, "Guilherme Florentino"], ["17u86tttczt", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttczq", "2026-12-02", "a", 1, "Guilherme Florentino"], ["17u86tttczp", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttczn", "2026-12-02", "a", 1, "Guilherme Florentino"], ["17u86tttczm", "2026-12-03", "c", 1, "Ana Monteiro"], ["17u86tttczk", "2026-12-03", "c", 1, "Ana Monteiro"], ["17u86tttczd", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttczc", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttczb", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttcza", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttcz9", "2026-12-02", "a", 1, "Guilherme Florentino"], ["17u86tttcz8", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttcz7", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttcz6", "2026-12-03", "a", 1, "Guilherme Florentino"], ["17u86tttcz5", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttcz4", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttcz3", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttcz2", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttcz1", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttcz0", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttcyz", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttcyy", "2026-12-03", "a", 1, "Guilherme Florentino"], ["17u86tttcyx", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86tttcyh", "2026-12-02", "a", 2, "Guilherme Florentino"], ["17u86tttcyg", "2026-12-02", "c", 2, "Cassiane Andrade"], ["17u86tttcyf", "2026-12-02", "a", 2, "Guilherme Florentino"], ["17u86tttcya", "2026-12-02", "a", 1, "Guilherme Florentino"], ["17u86ttt93c", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86ttt93b", "2026-12-02", "a", 1, "Guilherme Florentino"], ["17u86ttt93a", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86ttt938", "2026-12-08", "c", 3, "Cassiane Andrade"], ["17u86ttt930", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86ttt91e", "2026-12-03", "c", 1, "Ana Monteiro"], ["17u86ttt91d", "2026-12-03", "c", 1, "Ana Monteiro"], ["17u86ttt90c", "2026-12-02", "a", 1, "Nassibe"], ["17u86ttt8t8", "2026-12-03", "ca", 1, "Guilherme Florentino"], ["17u86ttt8t7", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86ttt8t6", "2026-12-03", "ca", 1, "Guilherme Florentino"], ["17u86ttt8t5", "2026-12-03", "ca", 1, "Guilherme Florentino"], ["17u86ttt8t4", "2026-12-03", "ca", 1, "Guilherme Florentino"], ["17u86ttt8t3", "2026-12-03", "ca", 1, "Guilherme Florentino"], ["17u86ttt8t2", "2026-12-03", "ca", 1, "Guilherme Florentino"], ["17u86ttt8t1", "2026-12-02", "c", 1, "Cassiane Andrade"], ["17u86ttt8t0", "2026-12-03", "ca", 1, "Guilherme Florentino"], ["17u86ttt8h4", "2026-12-02", "c", 1, "Luiz Felipe"], ["17u86ttt8g3", "2026-12-02", "a", 1, "Guilherme Florentino"], ["17u86ttt7ye", "2026-12-01", "a", 1, "Luiz Miguel Ferreira Peres"], ["17u86ttt7yd", "2026-12-01", "a", 1, "Luiz Miguel Ferreira Peres"], ["17u86ttt7yc", "2026-12-01", "c", 1, "Luiz Miguel Ferreira Peres"], ["17u86ttt7yb", "2026-12-01", "c", 1, "Luiz Miguel Ferreira Peres"], ["17u86ttt7v5", "2026-12-03", "c", 3, "Ana Monteiro"], ["17u86ttt7um", "2026-12-02", "c", 1, "Ryan Franco"], ["17u86ttt7uk", "2026-12-02", "c", 1, "Ryan Franco"], ["17u86ttt7cb", "2026-12-01", "a", 2, "Guilherme Florentino"], ["17u86ttt7ca", "2026-12-01", "a", 1, "Guilherme Florentino"], ["17u86ttt799", "2026-12-02", "c", 1, ""], ["17u86ttt798", "2026-12-02", "c", 1, ""], ["17u86ttt797", "2026-12-02", "c", 1, "Ryan Franco"], ["17u86ttt796", "2026-12-02", "c", 1, "Ryan Franco"], ["17u86ttt755", "2026-12-01", "c", 2, "Cassiane Andrade"], ["17u86ttt754", "2026-12-01", "c", 2, "Cassiane Andrade"], ["17u86ttt753", "2026-12-01", "a", 2, "Guilherme Florentino"], ["17u86ttt74z", "2026-12-01", "c", 2, "Cassiane Andrade"], ["17u86ttt730", "2026-12-01", "c", 1, "Cassiane Andrade"], ["17u86ttt72z", "2026-12-01", "c", 1, "Cassiane Andrade"], ["17u86ttt72y", "2026-12-01", "c", 1, "Cassiane Andrade"], ["17u86ttt1zt", "2026-12-08", "c", 1, "Luiz Felipe"], ["17u86ttt1zr", "2026-12-08", "c", 1, "Luiz Felipe"], ["17u86ttt1xy", "2026-12-01", "c", 1, "Cassiane Andrade"], ["17u86ttt1xx", "2026-12-01", "c", 1, "Cassiane Andrade"], ["17u86ttt1xw", "2026-12-01", "c", 1, "Cassiane Andrade"], ["17u86ttt1xv", "2026-12-01", "c", 1, "Cassiane Andrade"], ["17u86ttt1xu", "2026-12-01", "c", 1, "Cassiane Andrade"], ["17u86ttt1u8", "2026-12-01", "c", 1, "Ryan Franco"], ["17u86ttt1u7", "2026-12-01", "c", 1, "Ryan Franco"], ["17u86ttt1u5", "2026-12-01", "c", 1, "Ryan Franco"], ["17u86ttt1r1", "2026-12-02", "a", 2, "Giovanna Lemos"], ["17u86ttt1r0", "2026-12-02", "a", 2, "Giovanna Lemos"], ["17u86ttt1qz", "2026-12-02", "a", 2, "Giovanna Lemos"], ["17u86ttt1ne", "2026-11-30", "a", 1, "Luiz Miguel Ferreira Peres"], ["17u86ttt1fp", "2026-12-08", "c", 1, "Luiz Felipe"], ["17u86ttt1fk", "2026-12-08", "c", 1, "Luiz Felipe"], ["17u86ttt1fj", "2026-12-08", "c", 1, "Luiz Felipe"], ["17u86ttt1f5", "2026-11-30", "a", 1, "Melissa Rocha"], ["17u86ttt1f4", "2026-11-30", "a", 1, "Melissa Rocha"], ["17u86ttt1cw", "2026-11-30", "c", 1, "Cassiane Andrade"], ["17u86ttt1cv", "2026-12-01", "a", 1, "Guilherme Florentino"], ["17u86ttt1c8", "2026-12-07", "c", 1, "Ana Monteiro"], ["17u86ttt1c7", "2026-12-07", "c", 1, "Ana Monteiro"], ["17u86ttt13e", "2026-12-01", "a", 1, "Guilherme Florentino"], ["17u86ttt13d", "2026-11-30", "a", 1, "Guilherme Florentino"], ["17u86ttt13c", "2026-11-30", "a", 1, "Guilherme Florentino"]]};
+  try { const g = JSON.parse(localStorage.getItem("hg-sub-v1") || "null"); if (g && g.hojeIso >= SUB.hojeIso && Array.isArray(g.dados)) SUB = g; } catch (e) {}
+  const SUB_TIPO = { c: ["Copy", "--info"], a: ["Arte", "--warn"], ca: ["Copy + Arte", "--c2"] };
+  let subResp = null;
+  function montaSub() {
+    const raiz = $("sub-painel"), hoje = SUB.hojeIso, semAt = segundaDe(hoje), semPas = somaDias(semAt, -7);
+    const cor = c => getComputedStyle(raiz).getPropertyValue(c).trim() || getComputedStyle(document.documentElement).getPropertyValue(c).trim();
+    const D = SUB.dados.map(([id, dia, t, r, resp]) => ({ id, dia, t, r, resp: resp ? resp.split(";") : [] }));
+    raiz.replaceChildren();
+    const barra = el("div", "atualiza"), info = el("p", "sub");
+    info.append("Subtarefas de ajuste fechadas · dados até ", el("b", null, ddmm(SUB.ate)), " · lidos em " + SUB.dadosTxt);
+    const bt = el("button", "btn-atualiza"); bt.type = "button";
+    bt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>';
+    bt.append(document.createTextNode("Atualizar agora"));
+    const msg = el("p", "atualiza-msg"); msg.setAttribute("role", "status");
+    bt.addEventListener("click", () => atualizarSub(bt, msg));
+    barra.append(info, bt); raiz.append(barra, msg);
+
+    const semana = ini => D.filter(x => x.dia >= ini && x.dia <= somaDias(ini, 6));
+    const P = semana(semPas), A = semana(semAt);
+    const diasUteis = l => new Set(l.map(x => x.dia)).size || 1;
+    const fmtN = n => n.toLocaleString("pt-BR");
+    // destaque
+    const dest = el("section", "altt-dest sub-dest");
+    const n = el("div", "altt-n"); const v = el("b", null, semMovimento ? P.length : 0); n.append(v, el("span", null, "subtarefas"));
+    const tx = el("div", "altt-tx");
+    const r2 = P.filter(x => x.r >= 2).length;
+    tx.append(el("span", "altt-k", "Semana passada · " + ddmm(semPas) + " a " + ddmm(somaDias(semPas, 6))),
+      el("b", null, fmtN(P.length) + " subtarefas fechadas"),
+      el("span", null, "média de " + Math.round(P.length / diasUteis(P)) + " por dia com fechamento · " + r2 + " eram 2ª rodada ou mais (R2/R3)"),
+      el("span", "altt-cmp", "Esta semana: " + fmtN(A.length) + " fechadas até " + ddmm(SUB.ate > hoje ? hoje : SUB.ate)));
+    dest.append(n, tx); raiz.appendChild(dest);
+    if (!semMovimento) { const t0 = performance.now(); const passo = t => { const e = Math.min(1, (t - t0) / 800); v.textContent = Math.round(P.length * (1 - Math.pow(1 - e, 3))); if (e < 1) requestAnimationFrame(passo); }; requestAnimationFrame(passo); }
+
+    // quadros por tipo (semana passada)
+    const res = el("div", "prox-resumo");
+    [["c", "só de copy"], ["a", "só de arte"], ["ca", "copy e arte juntas"]].forEach(([k, s]) => {
+      const q = P.filter(x => x.t === k).length, c = el("div", "kpi"); c.style.setProperty("--k", "var(" + SUB_TIPO[k][1] + ")");
+      const bar = el("div", "kpi-bar"), i = el("i"); bar.appendChild(i); requestAnimationFrame(() => { i.style.width = (P.length ? q / P.length * 100 : 0) + "%"; });
+      c.append(el("span", "kpi-l", SUB_TIPO[k][0]), el("span", "kpi-v", q), bar, el("span", "kpi-s", Math.round(P.length ? q / P.length * 100 : 0) + "% · " + s));
+      res.appendChild(c);
+    });
+    const qr = el("div", "kpi"); qr.style.setProperty("--k", "var(--crit)");
+    const br = el("div", "kpi-bar"), ir = el("i"); br.appendChild(ir); requestAnimationFrame(() => { ir.style.width = (P.length ? r2 / P.length * 100 : 0) + "%"; });
+    qr.append(el("span", "kpi-l", "Retrabalho (R2/R3)"), el("span", "kpi-v", r2), br, el("span", "kpi-s", Math.round(P.length ? r2 / P.length * 100 : 0) + "% voltaram mais de uma vez"));
+    res.appendChild(qr); raiz.appendChild(res);
+
+    // gráfico por dia
+    const sc = el("section", "card chart"), h = el("div", "ch-head"), b = el("div", "ch-body"), lg = el("div", "legenda");
+    h.append(el("h2", null, "Subtarefas fechadas por dia"), el("span", null, "semana passada em destaque · passe o mouse para ver quem fechou"));
+    lg.innerHTML = Object.values(SUB_TIPO).map(([l, k]) => '<span><i style="background:var(' + k + ')"></i>' + l + "</span>").join("");
+    sc.append(h, b, lg); raiz.appendChild(sc);
+    const desenha = () => {
+      const W = Math.max(300, b.clientWidth), H = 256, esq = 30, top = 42, base = H - 38;
+      const dias = []; for (let x = SUB.desde; x <= (SUB.ate < hoje ? SUB.ate : hoje); x = somaDias(x, 1)) { const wd = new Date(x + "T12:00:00Z").getUTCDay(); if (wd !== 0 && wd !== 6) dias.push(x); }
+      const max = Math.max(5, ...dias.map(x => D.filter(y => y.dia === x).length)), cw = (W - esq) / dias.length, y = vv => base - vv / max * (base - top);
+      const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Subtarefas fechadas por dia" });
+      const ini = dias.findIndex(x => x >= semPas), fim = dias.findIndex(x => x > somaDias(semPas, 6));
+      if (ini >= 0) { const f = fim < 0 ? dias.length : fim; svg.append(sv("rect", { x: esq + ini * cw + 2, y: 4, width: (f - ini) * cw - 4, height: base - 4 + 34, rx: 10, fill: cor("--hover") }), sv("text", { x: esq + ini * cw + 10, y: 18, class: "zona-t" }, "semana passada · " + P.length)); }
+      [0, Math.round(max / 2), max].forEach(vv => svg.append(sv("line", { class: "grid-l", x1: esq, x2: W, y1: y(vv), y2: y(vv) }), sv("text", { x: esq - 6, y: y(vv) + 4, "text-anchor": "end" }, vv)));
+      dias.forEach((x, i) => {
+        const l = D.filter(z => z.dia === x), w = Math.min(cw * 0.58, 56), bx = esq + i * cw + (cw - w) / 2, g = sv("g", {});
+        let acc = 0;
+        ["c", "a", "ca"].forEach(k => { const q = l.filter(z => z.t === k).length; if (!q) return; const hh = base - y(q);
+          const r = sv("rect", { class: "col", x: bx, y: base - acc - hh, width: w, height: Math.max(0, hh - 1.5), rx: 3, fill: cor(SUB_TIPO[k][1]) }); r.style.animationDelay = (i * 50) + "ms"; g.appendChild(r); acc += hh; });
+        if (l.length) g.append(sv("text", { class: "v fade", x: bx + w / 2, y: y(l.length) - 6, "text-anchor": "middle" }, l.length));
+        const wd = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][new Date(x + "T12:00:00Z").getUTCDay()];
+        g.append(sv("text", { x: bx + w / 2, y: base + 16, "text-anchor": "middle" }, ddmm(x)), sv("text", { x: bx + w / 2, y: base + 30, "text-anchor": "middle", class: "zona-t" }, wd));
+        const quem = {}; l.forEach(z => (z.resp.length ? z.resp : ["Sem responsável"]).forEach(p => quem[p] = (quem[p] || 0) + 1));
+        dica(g, [ddmm(x) + " (" + wd + ") · " + l.length + " fechadas", Object.entries(quem).sort((a, c) => c[1] - a[1]).map(([p, q]) => p.split(" ")[0] + " " + q).join(" · ") || "—"]);
+        svg.append(g);
+      });
+      b.replaceChildren(svg);
+    };
+
+    // ranking de quem fechou na semana passada
+    const R = {};
+    P.forEach(x => (x.resp.length ? x.resp : ["Sem responsável"]).forEach(p => { (R[p] = R[p] || { nome: p, l: [] }).l.push(x); }));
+    const rank = Object.values(R).sort((a, c) => (a.nome === "Sem responsável") - (c.nome === "Sem responsável") || c.l.length - a.l.length || a.nome.localeCompare(c.nome));
+    const rk = el("section", "card chart rank"), rh = el("div", "ch-head");
+    rh.append(el("h2", null, "Quem fechou na semana passada"), el("span", null, "subtarefa com duas pessoas conta para as duas"));
+    rk.appendChild(rh);
+    const maxR = Math.max(1, ...rank.map(r => r.l.length));
+    rank.forEach((r, i) => {
+      const lin = el("div", "rank-lin");
+      const av = el("span", "rank-av", r.nome === "Sem responsável" ? "?" : r.nome.split(/\s+/).map(p => p[0]).slice(0, 2).join("").toUpperCase()); av.style.background = "var(--hover)";
+      const nm = el("span", "rank-nome"); nm.append(el("b", null, r.nome));
+      const rr = r.l.filter(x => x.r >= 2).length; nm.append(el("span", null, rr ? rr + " de retrabalho (R2/R3)" : "sem retrabalho"));
+      const tr = el("span", "rank-trilho");
+      ["c", "a", "ca"].forEach(k => { const q = r.l.filter(x => x.t === k).length; if (!q) return; const sg = el("i"); sg.style.width = (q / maxR * 100) + "%"; sg.style.background = "var(" + SUB_TIPO[k][1] + ")"; sg.style.animationDelay = (i * 60) + "ms"; sg.title = q + " · " + SUB_TIPO[k][0]; tr.appendChild(sg); });
+      lin.append(el("span", "rank-pos", String(i + 1)), av, nm, tr, el("span", "rank-tot", String(r.l.length)));
+      rk.appendChild(lin);
+    });
+    const lg2 = el("div", "legenda"); lg2.innerHTML = lg.innerHTML; rk.appendChild(lg2);
+    raiz.appendChild(rk);
+    raiz.appendChild(el("p", "note", "Conta as subtarefas \"Ajuste …\" da lista Ads & Emkt | Arte Plan. pela data em que foram fechadas. Esse formato de subtarefa começou em " + dataBR(SUB.desde) + ", por isso ainda não há semanas anteriores para comparar. R2/R3 = segunda ou terceira rodada de ajuste da mesma peça."));
+    desenha();
+    if (montaSub.obs) montaSub.obs.disconnect();
+    let ult = b.clientWidth; montaSub.obs = new ResizeObserver(() => { if (Math.abs(b.clientWidth - ult) > 4) { ult = b.clientWidth; desenha(); } }); montaSub.obs.observe(b);
+  }
+  async function atualizarSub(btn, msg) {
+    btn.disabled = true; btn.classList.add("girando"); btn.lastChild.textContent = "Atualizando…"; msg.textContent = ""; msg.className = "atualiza-msg";
+    try {
+      const mcp = window.claude && typeof window.claude.use === "function" ? await window.claude.use("mcp") : null;
+      if (!mcp) throw { code: "sem_mcp" };
+      const iso = brt(new Date()).toISOString(), hoje = iso.slice(0, 10), dados = [];
+      for (let page = 0; page < 30;) {
+        const r = await mcp.callTool("ClickUp", "clickup_filter_tasks", { list_ids: [SUB.lista], subtasks: true, include_closed: true,
+          date_closed_from: SUB.desde, date_closed_to: hoje, fields: ["assignees", "date_closed"], page }, { cache: false });
+        const p = lerPayload(r) || {};
+        (p.tasks || []).forEach(t => {
+          const nm = String(t.name || ""); if (!/^Ajuste\b/i.test(nm) || !t.date_closed) return;
+          const tp = / · Copy\+Arte(?: · R\d)?$/.test(nm) ? "ca" : / · Arte(?: · R\d)?$/.test(nm) ? "a" : "c";
+          const rm = nm.match(/ · R(\d)$/);
+          dados.push([String(t.id), isoBrt(+t.date_closed), tp, rm ? +rm[1] : 1, (t.assignees || []).map(a => a.username).join(";")]);
+        });
+        if (!p.has_more) break;
+        page = typeof p.next_page === "number" ? p.next_page : page + 1;
+      }
+      SUB = { lista: SUB.lista, desde: SUB.desde, hojeIso: hoje, ate: hoje, dadosTxt: iso.slice(8, 10) + "/" + iso.slice(5, 7) + " às " + iso.slice(11, 16), dados };
+      try { localStorage.setItem("hg-sub-v1", JSON.stringify(SUB)); } catch (e) {}
+      montaSub();
+    } catch (e) {
+      btn.disabled = false; btn.classList.remove("girando"); btn.lastChild.textContent = "Atualizar agora";
+      msg.textContent = msgErro(e); msg.className = "atualiza-msg erro";
+    }
   }
   // abas de Web Sites
   const WS_TITULOS = { painel: "Quais sites estão atrasados e quais esperam o cliente?", proximos: "Quais sites entregam em breve e quais estão em risco?", andamento: "Como andam as tarefas e quem está com mais?" };
