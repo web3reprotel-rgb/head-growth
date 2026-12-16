@@ -3251,18 +3251,6 @@
       if (SUB.hojeIso < hj) setTimeout(() => bt.click(), 200);
       else if (APROV.dia < hj) setTimeout(async () => { msg.textContent = "Atualizando a aprovação das tarefas…"; try { await atualizarAprov(); montaSub(); } catch (e) { msg.textContent = msgErro(e); } }, 200); }
 
-    // quadros por tipo (semana passada)
-    const res = el("div", "prox-resumo");
-    [["c", "só de copy"], ["a", "só de arte"], ["ca", "copy e arte juntas"]].forEach(([k, s]) => {
-      const q = P.filter(x => x.t === k).length, c = el("div", "kpi"); c.style.setProperty("--k", "var(" + SUB_TIPO[k][1] + ")");
-      const bar = el("div", "kpi-bar"), i = el("i"); bar.appendChild(i); requestAnimationFrame(() => { i.style.width = (P.length ? q / P.length * 100 : 0) + "%"; });
-      c.append(el("span", "kpi-l", SUB_TIPO[k][0]), el("span", "kpi-v", q), bar, el("span", "kpi-s", Math.round(P.length ? q / P.length * 100 : 0) + "% · " + s));
-      res.appendChild(c);
-    });
-    const qr = el("div", "kpi"); qr.style.setProperty("--k", "var(--crit)");
-    const br = el("div", "kpi-bar"), ir = el("i"); br.appendChild(ir); requestAnimationFrame(() => { ir.style.width = (P.length ? r2 / P.length * 100 : 0) + "%"; });
-    qr.append(el("span", "kpi-l", "Retrabalho (R2+)"), el("span", "kpi-v", r2), br, el("span", "kpi-s", Math.round(P.length ? r2 / P.length * 100 : 0) + "% voltaram mais de uma vez"));
-    res.appendChild(qr); raiz.appendChild(res);
 
     // gráfico por dia
     const sc = el("section", "card chart"), h = el("div", "ch-head"), b = el("div", "ch-body"), lg = el("div", "legenda");
