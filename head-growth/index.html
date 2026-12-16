@@ -278,6 +278,17 @@
   .csr-lab { font-size: 12px; color: var(--muted); }
   @media (max-width: 560px) { .csr-podio { grid-template-columns: 1fr; } }
   .rank-tot.crit { color: var(--crit); } .rank-tot.warn { color: var(--warn); }
+  .fech-corpo { display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 28px; align-items: center; margin-top: 8px; }
+  .fech-lado { display: flex; align-items: center; gap: 16px; }
+  .fech-res { display: flex; flex-direction: column; gap: 4px; } .fech-res b { font-size: 15px; } .fech-res span { font-size: 12.5px; color: var(--muted); }
+  .fech-rows { display: flex; flex-direction: column; gap: 14px; }
+  .fech-lin { display: grid; grid-template-columns: 100px 1fr 48px; grid-template-rows: auto auto; column-gap: 12px; row-gap: 3px; align-items: center; }
+  .fech-nome { font-weight: 600; font-size: 13.5px; }
+  .fech-trilho { height: 14px; border-radius: 7px; background: var(--hover); overflow: hidden; }
+  .fech-trilho i { display: block; height: 100%; width: 0; border-radius: 7px; background: var(--k); transition: width .8s cubic-bezier(.2,.7,.2,1); }
+  .fech-p { font-family: var(--display); font-weight: 700; font-size: 18px; text-align: right; }
+  .fech-det { grid-column: 2 / 4; font-size: 12px; color: var(--muted); }
+  @media (max-width: 760px) { .fech-corpo { grid-template-columns: 1fr; } }
   .crise-lista { display: flex; flex-direction: column; margin-top: 8px; }
   .crise-lin { display: grid; grid-template-columns: minmax(0, 1.6fr) 90px minmax(0, 1.2fr) 92px 92px 104px; gap: 10px; align-items: center; padding: 11px 10px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; border-left: 3px solid var(--k); border-radius: 4px; }
   .crise-lin:hover { background: var(--hover); }
@@ -464,7 +475,7 @@
     .altt-mes-cab { grid-template-columns: 16px minmax(0, 1fr) auto; } .altt-mes-cab .rank-trilho { grid-column: 2 / 4; grid-row: 2; } .altt-mes-det { grid-column: 2 / 4; grid-row: 3; }
     .altt-mes-corpo { padding-left: 16px; } .altt-sem { grid-template-columns: 1fr; gap: 4px; } .altt-sem-n { text-align: left; } .altt-dest { align-items: flex-start; }
   }
-  #sub-painel { --c2: var(--warn); display: flex; flex-direction: column; gap: 14px; }
+  #sub-painel { --c2: #b07cff; display: flex; flex-direction: column; gap: 14px; }
   .sub-dest { background: linear-gradient(120deg, color-mix(in srgb, var(--info) 14%, var(--card)), var(--card) 70%); }
   .cmp-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 6px 0 10px; }
   @media (max-width: 860px) { .cmp-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -757,7 +768,7 @@
     { id: "subtarefas", nome: "Subtarefas", lista: "Ads & Emkt | Arte Plan.", proprio: "sub",
       desc: "Subtarefas de ajuste do Planejamento de Arte: quantas foram fechadas por dia e por semana, de que tipo e por quem.", modos: [] },
     { id: "crise-nps", nome: "Gestão de Crise / NPS", lista: "Gestão de Crise", proprio: "crise",
-      desc: "Clientes com CSAT ou NPS baixo que estão em refazer social id & BE: se cada um está dentro do prazo.", modos: [] }
+      desc: "Clientes com CSAT ou NPS baixo que estão no plano de ação (social id / refaz social id & BE): se cada um está dentro do prazo.", modos: [] }
   ];
   CONTEUDO.forEach(c => {
     const b = el("button");
@@ -812,7 +823,7 @@
       $("cont-embed").hidden = true; $("cont-vazio").hidden = true; $("cont-modos").hidden = true; $("cont-painel").hidden = true;
       $("cont-abrir").hidden = false; $("cont-abrir").href = "https://app.clickup.com/460279/v/b/6-901321558137-2";
       $("cont-abrir").lastChild.textContent = "Abrir no ClickUp";
-      $("cont-nota").textContent = "Fonte: ClickUp, coluna refazer social id & BE do quadro de Gestão de Crise. Lê de novo ao abrir a aba (2 consultas).";
+      $("cont-nota").textContent = "Fonte: ClickUp, quadro de Gestão de Crise (social id CSAT, refaz social id & BE NPS, apresentar p/ cliente). Lê de novo ao abrir a aba (2 consultas).";
       montaCrise();
       return;
     }
@@ -2969,7 +2980,7 @@
       {"id": "17u86ttrnbx", "nome": "⚠️ CSAT 3/5 — Canastra Vibes (2026-12)", "resp": ["Giovanna Lemos"], "due": null, "entrou": 1796757538337},
       {"id": "17u86ttrzp5", "nome": "⚠️ CSAT 3/5 — Hotel Beira Rio (2026-11)", "resp": ["Giovanna Lemos", "Melissa Rocha"], "due": 1797318000000, "entrou": 1796998991072},
       {"id": "17u86tttnrf", "nome": "⚠️ NPS 1 — Varanda Boutique Hotel (2026-12)", "resp": ["Giovanna Lemos"], "due": null, "entrou": 1797007294883}]};
-  try { const g = JSON.parse(localStorage.getItem("hg-crise-v1") || "null"); if (g && g.ts > CRISE.ts && Array.isArray(g.tarefas)) CRISE = Object.assign({}, CRISE, g); } catch (e) {}
+  try { const g = JSON.parse(localStorage.getItem("hg-crise-v1") || "null"); if (g && g.ts > CRISE.ts && Array.isArray(g.tarefas) && g.v === 2) CRISE = Object.assign({}, CRISE, g); } catch (e) {}
   let criseLido = false;
   let criseAba = "entregaveis"; // aba aberta dentro de Gestão de Crise
   // pipe inteiro de CSAT/NPS (lista) — base do ranking de clientes com nota baixa
@@ -2981,7 +2992,7 @@
     for (let page = 0; page < 10;) {
       const r = await mcp.callTool("ClickUp", "clickup_filter_tasks", { view_id: CRISE.viewId, fields: ["status", "due_date", "assignees"], page }, { cache: false });
       const p = lerPayload(r) || {};
-      (p.tasks || []).forEach(t => { if (String(t.status || "").trim().toLowerCase() === CRISE.status) lst.push(t); });
+      (p.tasks || []).forEach(t => { if (!/^(conclu|complete|closed)/i.test(String(t.status || ""))) lst.push(t); });
       if (!p.has_more) break; page = typeof p.next_page === "number" ? p.next_page : page + 1;
     }
     const ent = {};
@@ -2998,8 +3009,8 @@
       if (!p.has_more) break; page = typeof p.next_page === "number" ? p.next_page : page + 1;
     }
     const agora = Date.now(), d = new Date();
-    return { ts: agora, pipe: { viewId: "6-901321558137-1", dadosTxt: d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), t: pipe }, dadosTxt: d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-      tarefas: lst.map(t => ({ id: String(t.id), nome: t.name, resp: (t.assignees || []).map(a => a.username), due: t.due_date ? +t.due_date : null, entrou: ent[t.id] || agora })) };
+    return { v: 2, ts: agora, pipe: { viewId: "6-901321558137-1", dadosTxt: d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), t: pipe }, dadosTxt: d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+      tarefas: lst.map(t => ({ id: String(t.id), nome: t.name, resp: (t.assignees || []).map(a => a.username), due: t.due_date ? +t.due_date : null, entrou: ent[t.id] || agora, st: String(t.status || "").trim().toLowerCase() })) };
   }
   // ---------- Gestão de Crise › clientes com mais CSAT ≤ 3 (status análise do produto + não preenchido) ----------
   function montaCsatRank(raiz, emPlano) {
@@ -3007,7 +3018,7 @@
     const limpa = n => String(n).replace(/\s*-?\s*\[[^\]]*\]\s*/g, " ").replace(/\s+/g, " ").trim();
     const C = {};
     P.forEach(([st, nome]) => {
-      if (/TESTE/i.test(nome) || !OLHAR.includes(st)) return;
+      if (/TESTE/i.test(nome)) return;
       const m = String(nome).match(/CSAT\s*(\d+)(?:\/5)?\s*[—-]\s*(.+?)\s*\((\d{4})-(\d{2})\)\s*$/); if (!m) return;
       const nota = +m[1]; if (nota > 3) return;
       const cli = limpa(m[2]), k = cli.toLowerCase();
@@ -3063,12 +3074,12 @@
       const prazo = t.due ? fimDoDia(t.due) : fimDoDia(t.entrou + CRISE.sla * DIA);
       const total = Math.max(DIA / 2, prazo - t.entrou), usado = agora - t.entrou, resta = (prazo - agora) / DIA;
       const sit = resta < 0 ? "atrasada" : resta <= 2 ? "vence logo" : "no prazo";
-      return Object.assign({}, t, { tipo: m ? m[1].replace(/\s+/g, " ") : "", cli: m ? m[2].trim() : String(t.nome).replace(/^⚠️\s*/, ""), prazo, total, usado, resta, sit, temDue: !!t.due });
+      return Object.assign({}, t, { tipo: m ? m[1].replace(/\s+/g, " ") : "", cli: m ? m[2].replace(/\s*-?\s*\[[^\]]*\]/g, "").trim() : String(t.nome).replace(/^⚠️\s*/, ""), prazo, total, usado, resta, sit, temDue: !!t.due });
     }).sort((a, b) => a.resta - b.resta);
     const SIT = { "atrasada": "--crit", "vence logo": "--warn", "no prazo": "--ok" };
     raiz.replaceChildren();
     const barra = el("div", "atualiza"), info = el("p", "sub");
-    info.append("Coluna ", el("b", null, "refazer social id & BE"), " · lido em " + CRISE.dadosTxt);
+    info.append("Plano de ação ", el("b", null, "(social id CSAT, refaz social id & BE NPS, apresentar p/ cliente)"), " · lido em " + CRISE.dadosTxt);
     const bt = el("button", "btn-atualiza"); bt.type = "button";
     bt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>';
     bt.append(document.createTextNode("Atualizar agora"));
@@ -3097,7 +3108,7 @@
 
     const n = s => T.filter(t => t.sit === s).length;
     const ks = el("div", "kpis k4");
-    [["Na coluna", T.length, "--fg", "tarefas em refazer social id & BE"],
+    [["No plano de ação", T.length, "--fg", "tarefas no quadro de crise"],
      ["No prazo", n("no prazo"), "--ok", "mais de 2 dias até o prazo"],
      ["Vence em até 2 dias", n("vence logo"), "--warn", "precisa andar agora"],
      ["Atrasadas", n("atrasada"), "--crit", "já passaram do prazo"]].forEach(([l, v, k, s], i) => {
@@ -3114,7 +3125,7 @@
     sc.append(hc, bc, lg); ent.appendChild(sc);
     const fmtD = v => (Math.round(v * 10) / 10).toLocaleString("pt-BR");
     const desenha = () => {
-      if (!T.length) { bc.replaceChildren(el("p", "note", "Nenhuma tarefa na coluna refazer social id & BE agora.")); return; }
+      if (!T.length) { bc.replaceChildren(el("p", "note", "Nenhuma tarefa no plano de ação agora.")); return; }
       const W = Math.max(300, bc.clientWidth), esq = Math.min(230, Math.round(W * 0.36)), dir = W < 520 ? 92 : 170, lin = 44, top = 4, H = top + T.length * lin + 22;
       const maxR = Math.max(1, ...T.map(t => Math.max(1, t.usado / t.total))), larg = W - esq - dir, x = r => r / maxR * larg;
       const svg = sv("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Prazo das tarefas de crise" });
@@ -3147,13 +3158,13 @@
       const a = el("a", "crise-lin"); a.href = "https://app.clickup.com/t/" + t.id; a.target = "_blank"; a.rel = "noopener";
       a.style.setProperty("--k", "var(" + SIT[t.sit] + ")");
       const tag = el("span", "crise-tag", t.sit);
-      a.append(el("span", "crise-nome", t.cli), el("span", "crise-tipo", t.tipo), el("span", "crise-resp", t.resp.join(", ") || "—"),
+      a.append(el("span", "crise-nome", t.cli), el("span", "crise-tipo", t.tipo + (t.st ? " · " + t.st.replace(/^refaz(er)? social id & be.*/, "refaz social id & BE").replace(/^social id \(csat\)/, "social id").replace(/^apresentar p\/ cliente/, "apresentar") : "")), el("span", "crise-resp", t.resp.join(", ") || "—"),
         el("span", "crise-dt", "entrou " + ddmm(isoBrt(t.entrou))), el("span", "crise-dt", "prazo " + ddmm(isoBrt(t.prazo)) + (t.temDue ? "" : "*")), tag);
       tb.appendChild(a);
     });
     montaCsatRank(csat, T);
     mostra();
-    ent.appendChild(el("p", "note", "Prazo = data de vencimento da tarefa no ClickUp. Quando a tarefa não tem data (*), conto " + CRISE.sla + " dias corridos a partir do dia em que ela entrou na coluna refazer social id & BE. \"Vence em até 2 dias\" = faltam 2 dias ou menos."));
+    ent.appendChild(el("p", "note", "Prazo = data de vencimento da tarefa no ClickUp. Quando a tarefa não tem data (*), conto " + CRISE.sla + " dias corridos a partir do dia em que ela entrou na coluna atual. \"Vence em até 2 dias\" = faltam 2 dias ou menos."));
     if (!criseLido) { criseLido = true; roda(); }
   }
 
@@ -3162,6 +3173,48 @@
   try { const g = JSON.parse(localStorage.getItem("hg-sub-v1") || "null"); if (g && g.hojeIso >= SUB.hojeIso && Array.isArray(g.dados)) SUB = g; } catch (e) {}
   const SUB_TIPO = { c: ["Copy", "--info"], a: ["Arte", "--warn"], ca: ["Copy + Arte", "--c2"] };
   let subResp = null, subAuto = false;
+  // taxa de fechamento das subtarefas de ajuste (criadas x fechadas), por tipo
+  let SUB_FECH = { dadosTxt: "16/12 às 16:40", t: { c: [219, 209, 10, 8], a: [185, 158, 27, 3], ca: [81, 80, 1, 1] } };
+  try { const g = JSON.parse(localStorage.getItem("hg-sub-fech-v1") || "null"); if (g && g.ts && g.t) SUB_FECH = g; } catch (e) {}
+  async function atualizarFech() {
+    const mcp = window.claude && typeof window.claude.use === "function" ? await window.claude.use("mcp") : null;
+    if (!mcp) throw { code: "sem_mcp" };
+    const hoje0 = Date.parse(isoBrt(Date.now()) + "T00:00:00-03:00");
+    const sql = "SELECT CASE WHEN regexp_like(name, ' · Copy\\+Arte( · R\\d+)?$') THEN 'ca' WHEN regexp_like(name, ' · Arte( · R\\d+)?$') THEN 'a' ELSE 'c' END AS tipo, COUNT(*) AS criadas, " +
+      "SUM(CASE WHEN closed_at IS NOT NULL THEN 1 ELSE 0 END) AS fechadas, SUM(CASE WHEN closed_at IS NULL THEN 1 ELSE 0 END) AS abertas, " +
+      "SUM(CASE WHEN closed_at IS NULL AND CAST(created_at AS bigint) < " + hoje0 + " THEN 1 ELSE 0 END) AS antigas " +
+      "FROM cu.core.task WHERE home_list_id = " + SUB.lista + " AND parent_task_id IS NOT NULL AND name LIKE 'Ajuste%' AND is_archived = false GROUP BY 1";
+    const r = await mcp.callTool("ClickUp", "clickup_execute_operator", { model: "cql", operator: "query", body: { sql }, query: "data" }, { cache: false });
+    let d = lerPayload(r); if (d && !Array.isArray(d)) d = d.data || [];
+    const t = {}; (d || []).forEach(([k, a, b, c, e]) => { t[k] = [+a, +b, +c, +e]; });
+    if (!t.c && !t.a && !t.ca) throw { code: "vazio" };
+    const iso = brt(new Date()).toISOString();
+    SUB_FECH = { ts: Date.now(), dadosTxt: iso.slice(8, 10) + "/" + iso.slice(5, 7) + " às " + iso.slice(11, 16), t };
+    try { localStorage.setItem("hg-sub-fech-v1", JSON.stringify(SUB_FECH)); } catch (e) {}
+  }
+  function montaFech(raiz) {
+    const T = SUB_FECH.t, K = ["c", "a", "ca"].filter(k => T[k]);
+    const tot = K.reduce((a, k) => [a[0] + T[k][0], a[1] + T[k][1], a[2] + T[k][2], a[3] + T[k][3]], [0, 0, 0, 0]);
+    const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+    const sc = el("section", "card fech"), hd = el("div", "ch-head");
+    hd.append(el("h2", null, "Quantas subtarefas estão sendo fechadas?"), el("span", null, "todas as subtarefas de ajuste criadas desde 27/11 · lido em " + SUB_FECH.dadosTxt));
+    const corpo = el("div", "fech-corpo");
+    const anel = el("div", "ap-anel fech-anel"); anel.style.setProperty("--p", pc(tot[1], tot[0]));
+    anel.append(el("b", null, pc(tot[1], tot[0]) + "%"), el("span", null, "fechadas"));
+    const resumo = el("div", "fech-res");
+    resumo.append(el("b", null, tot[1] + " de " + tot[0] + " subtarefas fechadas"), el("span", null, tot[2] + " abertas agora · " + (tot[2] - tot[3]) + " criadas hoje e " + tot[3] + " de dias anteriores"));
+    const lado = el("div", "fech-lado"); lado.append(anel, resumo);
+    const rows = el("div", "fech-rows");
+    K.forEach(k => {
+      const [cr, fe, ab, an] = T[k], p = pc(fe, cr), lin = el("div", "fech-lin");
+      lin.style.setProperty("--k", "var(" + SUB_TIPO[k][1] + ")");
+      const tr = el("div", "fech-trilho"), i = el("i"); tr.appendChild(i); requestAnimationFrame(() => { i.style.width = p + "%"; });
+      lin.append(el("span", "fech-nome", SUB_TIPO[k][0]), tr, el("span", "fech-p", p + "%"),
+        el("span", "fech-det", fe + " de " + cr + " fechadas · " + (ab ? ab + (ab === 1 ? " aberta" : " abertas") + (an ? " (" + an + " de dias anteriores)" : " (todas de hoje)") : "nenhuma aberta")));
+      rows.appendChild(lin);
+    });
+    corpo.append(lado, rows); sc.append(hd, corpo); raiz.appendChild(sc);
+  }
   function montaSub() {
     const raiz = $("sub-painel"), hoje = SUB.hojeIso, semAt = segundaDe(hoje), semPas = somaDias(semAt, -7);
     const cor = c => getComputedStyle(raiz).getPropertyValue(c).trim() || getComputedStyle(document.documentElement).getPropertyValue(c).trim();
@@ -3175,6 +3228,7 @@
     const msg = el("p", "atualiza-msg"); msg.setAttribute("role", "status");
     bt.addEventListener("click", () => atualizarSub(bt, msg));
     barra.append(info, bt); raiz.append(barra, msg);
+    montaFech(raiz);
 
     const semana = ini => D.filter(x => x.dia >= ini && x.dia <= somaDias(ini, 6));
     const P = semana(semPas), A = semana(semAt);
@@ -3487,6 +3541,7 @@
       }
       SUB = { lista: SUB.lista, desde: SUB.desde, hojeIso: hoje, ate: hoje, dadosTxt: iso.slice(8, 10) + "/" + iso.slice(5, 7) + " às " + iso.slice(11, 16), dados };
       try { localStorage.setItem("hg-sub-v1", JSON.stringify(SUB)); } catch (e) {}
+      try { await atualizarFech(); } catch (e) {}
       montaSub();
       if (APROV.dia < hoje) { msg.textContent = "Atualizando a aprovação das tarefas…"; msg.className = "atualiza-msg"; try { await atualizarAprov(); } catch (e) {} montaSub(); }
     } catch (e) {
