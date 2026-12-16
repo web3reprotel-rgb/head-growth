@@ -2971,6 +2971,7 @@
       {"id": "17u86tttnrf", "nome": "⚠️ NPS 1 — Varanda Boutique Hotel (2026-12)", "resp": ["Giovanna Lemos"], "due": null, "entrou": 1797007294883}]};
   try { const g = JSON.parse(localStorage.getItem("hg-crise-v1") || "null"); if (g && g.ts > CRISE.ts && Array.isArray(g.tarefas)) CRISE = Object.assign({}, CRISE, g); } catch (e) {}
   let criseLido = false;
+  let criseAba = "entregaveis"; // aba aberta dentro de Gestão de Crise
   // pipe inteiro de CSAT/NPS (lista) — base do ranking de clientes com nota baixa
   if (!CRISE.pipe) CRISE.pipe = { viewId: "6-901321558137-1", dadosTxt: "15/12/2026 às 11:35", t: [["refazer social id & be", "NPS 1 — Ritta Höppner (2026-12)"], ["refazer social id & be", "NPS 1 — Porto Pacuiba (2026-12)"], ["refazer social id & be", "NPS 1 — Itapura Eco Resort (2026-12)"], ["refazer social id & be", "NPS 0 — Hotel Dominguez Plaza (2026-12)"], ["refazer social id & be", "NPS 1 — Varanda Boutique Hotel (2026-12)"], ["refazer social id & be", "CSAT 3/5 — Pousada Figueira da Serra (2026-12)"], ["refazer social id & be", "CSAT 3/5 — Hotel Beira Rio (2026-11)"], ["refazer social id & be", "CSAT 3/5 — Canastra Vibes (2026-12)"], ["analise do produto", "NPS 6 — Villa Baepi (2026-12)"], ["analise do produto", "NPS 6 — Vilanova Parque Hotel (2026-12)"], ["analise do produto", "NPS 6 — Verona Hotel (2026-12)"], ["analise do produto", "NPS 6 — Rio do Rastro Eco Resort (2026-12)"], ["analise do produto", "NPS 6 — Pousada Verde Villas (2026-12)"], ["analise do produto", "NPS 6 — Pousada Jangadeiro (2026-12)"], ["analise do produto", "NPS 6 — LA Votuporanga (2026-12)"], ["analise do produto", "NPS 6 — Beira Mar Ubatuba (2026-12)"], ["analise do produto", "NPS 6 — Hotel Pousada Parque das Águas (2026-12)"], ["analise do produto", "NPS 5 — Ucayali (2026-12)"], ["analise do produto", "NPS 5 — Topázio Imperial Hotel (2026-12)"], ["analise do produto", "NPS 5 — Refúgio Das Aves (2026-12)"], ["analise do produto", "NPS 5 — Pousada Dom Alfredo José (2026-12)"], ["analise do produto", "NPS 5 — Poozendin (2026-12)"], ["analise do produto", "NPS 5 — Plaza Mayor (2026-12)"], ["analise do produto", "NPS 5 — Jardim Atlântico (2026-12)"], ["analise do produto", "NPS 5 — Hotel Sul América (2026-12)"], ["analise do produto", "NPS 5 — Hotel Honorato (2026-12)"], ["analise do produto", "NPS 5 — Hotel Fazenda Rancho Mineiro (2026-12)"], ["analise do produto", "NPS 5 — Hotel Golden Plaza (2026-12)"], ["analise do produto", "NPS 4 — Vila da Serra Ibitipoca (2026-12)"], ["analise do produto", "NPS 4 — Benção Hotel (2026-12)"], ["analise do produto", "NPS 4 — BellaMinas (2026-12)"], ["analise do produto", "NPS 3 — Pousada Bromélias (2026-12)"], ["analise do produto", "NPS 4 — 1986 Apparts (2026-12)"], ["analise do produto", "NPS 3 — Hotel Vieiras (2026-12)"], ["analise do produto", "NPS 2 — Primar Plaza Hotel (2026-12)"], ["analise do produto", "NPS 2 — Pousada Boutique Itaipava (2026-12)"], ["analise do produto", "CSAT 3/5 — Canto do Irerê (2026-12)"], ["analise do produto", "CSAT 2/5 — Hotel Honorato (2026-12)"], ["analise do produto", "CSAT 3/5 — Jardim Atlântico (2026-11)"], ["analise do produto", "CSAT 1/5 — La Villa (2026-11)"], ["analise do produto", "CSAT 3/5 — Hotel Vieiras (2026-10)"], ["analise do produto", "CSAT 2/5 — San Marino Hotel (2026-12)"], ["analise do produto", "CSAT 1/5 — Naalt Hotel (2026-11)"], ["analise do produto", "CSAT 3/5 — 155 Hotel (2026-12)"], ["analise do produto", "CSAT 3/5 — Pedra Torta - [Grupo Aguilar Lima] (2026-11)"], ["analise do produto", "CSAT 3/5 — Poozendin (2026-11)"], ["analise do produto", "CSAT 2/5 — Hotel Normandie (2026-09)"], ["analise do produto", "CSAT 2/5 — Familia D'Biagy Premium (2026-10)"], ["analise do produto", "CSAT 2/5 — Pousada D'Biagy Raízes (2026-08)"], ["analise do produto", "CSAT 1/5 — Hotel Bons Tempos (2026-11)"], ["analise do produto", "CSAT 3/5 — Novo Prado (2026-11)"], ["analise do produto", "CSAT 3/5 — Abricó Beach Hotel (2026-10)"], ["analise do produto", "CSAT 2/5 — Panamby - SP (2026-10)"], ["analise do produto", "CSAT 3/5 — Trindade Plaza (2026-10)"], ["não preenchido", "CSAT 3/5 — Larison Economy (2027-01)"], ["não preenchido", "CSAT 2/5 — Trindade Plaza (2027-01)"], ["não preenchido", "CSAT 3/5 — São Cristóvão (2027-01)"], ["não preenchido", "CSAT 3/5 — Pantanal Mato Grosso Eco-Lodge (2027-01)"], ["não preenchido", "CSAT 3/5 — Hotel Fazenda Mato Grosso (2026-12)"], ["não preenchido", "CSAT 3/5 — Porto Pacuiba (2027-01)"], ["não preenchido", "CSAT 3/5 — Pousada Terras Altas Visconde Mauá (2027-01)"], ["não preenchido", "CSAT 3/5 — Familia D'Biagy Premium (2026-11)"], ["não preenchido", "CSAT 3/5 — Terra Boa - [Grupo Aguilar Lima] (2026-12)"], ["não preenchido", "CSAT 3/5 — Resende Imperial [Grupo Aguilar] (2026-12)"], ["não preenchido", "CSAT 3/5 — Residencial Azul do Mar (2027-01)"], ["não preenchido", "CSAT 1/5 — Canastra Vibes (2027-01)"], ["não preenchido", "CSAT 3/5 — Vira Canoa - [Grupo Aguilar Lima] (2026-12)"], ["não preenchido", "CSAT 3/5 — Vira Canoa - [Grupo Aguilar Lima] (2026-11)"], ["não preenchido", "CSAT 3/5 — Pedra Torta - [Grupo Aguilar Lima] (2026-12)"], ["não preenchido", "CSAT 3/5 — Resende Imperial [Grupo Aguilar] (2026-11)"], ["não preenchido", "CSAT 3/5 — Primar Plaza Hotel (2027-01)"], ["não preenchido", "CSAT 3/5 — Pousada Bromélias (2026-12)"], ["não preenchido", "CSAT 3/5 — Pousada Aldeia da Serra (2027-01)"], ["não preenchido", "CSAT 3/5 — Hotel Fazenda Rancho Mineiro (2026-12)"], ["não preenchido", "CSAT 3/5 — Terra Boa - [Grupo Aguilar Lima] (2026-11)"], ["não preenchido", "CSAT 3/5 — Refúgio das Galés (2027-01)"], ["não preenchido", "CSAT 3/5 — Residencial Azul do Mar (2026-12)"], ["não preenchido", "CSAT 3/5 — Villa Azaleia Chalés (2026-10)"], ["não preenchido", "CSAT 3/5 — Piazito (2026-11)"], ["não preenchido", "CSAT 3/5 — Pousada Boutique Itaipava (2026-11)"], ["não preenchido", "CSAT 3/5 — LA Votuporanga (2026-11)"], ["não preenchido", "CSAT 3/5 — Plaza Mayor (2026-12)"], ["não preenchido", "CSAT 3/5 — 1986 Apparts (2026-11)"], ["não preenchido", "CSAT 3/5 — Castros Park Hotel (2026-11)"], ["não preenchido", "CSAT 3/5 — Villa Verde (2026-10)"], ["não preenchido", "CSAT 3/5 — Hotel Sesi Aruanã (2026-10)"], ["não preenchido", "CSAT 3/5 — Le Renard (2026-11)"], ["não preenchido", "CSAT 3/5 — Casa na Praia (Jeri) (2026-11)"], ["não preenchido", "CSAT 3/5 — Vira Canoa - [Grupo Aguilar Lima] (2026-10)"], ["não preenchido", "CSAT 3/5 — You Hotel (2026-11)"], ["não preenchido", "CSAT 3/5 — Royal Collection Paulista (2026-10)"], ["não preenchido", "CSAT 3/5 — Adega Cipó (2026-10)"], ["não preenchido", "CSAT 3/5 — Royal Golden Savassi (2026-10)"], ["não preenchido", "CSAT 3/5 — Velinn (2026-09)"], ["não preenchido", "CSAT 3/5 — Estrada Real (2026-10)"], ["não preenchido", "CSAT 3/5 — TESTE RAI | Arte Extra | Fluxo assistido (2026-09)"], ["não preenchido", "CSAT 3/5 — Pinot Hotel (2026-10)"], ["não preenchido", "CSAT 3/5 — Golden Lis (2026-08)"], ["não preenchido", "CSAT 3/5 — Catalina Hotel (2026-09)"], ["não preenchido", "CSAT 3/5 — Pousada Verde Villas (2026-09)"]] };
   async function buscaCrise() {
@@ -3080,6 +3081,20 @@
     bt.addEventListener("click", roda);
     barra.append(info, bt); raiz.append(barra, msg);
 
+    // abas internas, como o menu de um site: Entregáveis (prazos da coluna) e Notas ruins (ranking de CSAT)
+    const abas = el("div", "seg"); abas.setAttribute("role", "tablist"); abas.setAttribute("aria-label", "O que ver em Gestão de Crise");
+    const ent = el("div", "view"), csat = el("div", "view");
+    const mostra = () => {
+      abas.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.aba === criseAba)));
+      ent.hidden = criseAba !== "entregaveis"; csat.hidden = criseAba !== "csat";
+    };
+    [["entregaveis", "Entregáveis"], ["csat", "Notas ruins (CSAT)"]].forEach(([k, t]) => {
+      const b = el("button", null, t); b.type = "button"; b.setAttribute("role", "tab"); b.dataset.aba = k;
+      b.addEventListener("click", () => { criseAba = k; mostra(); });
+      abas.appendChild(b);
+    });
+    raiz.append(abas, ent, csat);
+
     const n = s => T.filter(t => t.sit === s).length;
     const ks = el("div", "kpis k4");
     [["Na coluna", T.length, "--fg", "tarefas em refazer social id & BE"],
@@ -3091,12 +3106,12 @@
       c.append(el("span", "kpi-l", l), el("span", "kpi-v", String(v)), bar, el("span", "kpi-s", s));
       ks.appendChild(c); requestAnimationFrame(() => { bi.style.width = (i === 0 ? 100 : T.length ? v / T.length * 100 : 0) + "%"; });
     });
-    raiz.appendChild(ks);
+    ent.appendChild(ks);
 
     const sc = el("section", "card chart"), hc = el("div", "ch-head"), bc = el("div", "ch-body"), lg = el("div", "legenda");
     hc.append(el("h2", null, "Está dentro do prazo?"), el("span", null, "quanto do prazo cada tarefa já usou desde que entrou na coluna"));
     lg.innerHTML = '<span><i style="background:var(--ok)"></i>no prazo</span><span><i style="background:var(--warn)"></i>vence em até 2 dias</span><span><i style="background:var(--crit)"></i>atrasada</span><span><i style="background:var(--hover)"></i>prazo total</span>';
-    sc.append(hc, bc, lg); raiz.appendChild(sc);
+    sc.append(hc, bc, lg); ent.appendChild(sc);
     const fmtD = v => (Math.round(v * 10) / 10).toLocaleString("pt-BR");
     const desenha = () => {
       if (!T.length) { bc.replaceChildren(el("p", "note", "Nenhuma tarefa na coluna refazer social id & BE agora.")); return; }
@@ -3124,10 +3139,10 @@
       svg.append(ln, tx); bc.replaceChildren(svg);
     };
     desenha();
-    let ult = raiz.clientWidth; new ResizeObserver(() => { if (raiz.clientWidth !== ult) { ult = raiz.clientWidth; desenha(); } }).observe(raiz);
+    let ult = ent.clientWidth; new ResizeObserver(() => { if (ent.clientWidth !== ult) { ult = ent.clientWidth; desenha(); } }).observe(ent);
 
     const lc = el("section", "card"), tb = el("div", "crise-lista");
-    lc.append(el("h2", null, "Tarefas na coluna"), tb); raiz.appendChild(lc);
+    lc.append(el("h2", null, "Tarefas na coluna"), tb); ent.appendChild(lc);
     T.forEach(t => {
       const a = el("a", "crise-lin"); a.href = "https://app.clickup.com/t/" + t.id; a.target = "_blank"; a.rel = "noopener";
       a.style.setProperty("--k", "var(" + SIT[t.sit] + ")");
@@ -3136,8 +3151,9 @@
         el("span", "crise-dt", "entrou " + ddmm(isoBrt(t.entrou))), el("span", "crise-dt", "prazo " + ddmm(isoBrt(t.prazo)) + (t.temDue ? "" : "*")), tag);
       tb.appendChild(a);
     });
-    montaCsatRank(raiz, T);
-    raiz.appendChild(el("p", "note", "Prazo = data de vencimento da tarefa no ClickUp. Quando a tarefa não tem data (*), conto " + CRISE.sla + " dias corridos a partir do dia em que ela entrou na coluna refazer social id & BE. \"Vence em até 2 dias\" = faltam 2 dias ou menos."));
+    montaCsatRank(csat, T);
+    mostra();
+    ent.appendChild(el("p", "note", "Prazo = data de vencimento da tarefa no ClickUp. Quando a tarefa não tem data (*), conto " + CRISE.sla + " dias corridos a partir do dia em que ela entrou na coluna refazer social id & BE. \"Vence em até 2 dias\" = faltam 2 dias ou menos."));
     if (!criseLido) { criseLido = true; roda(); }
   }
 
